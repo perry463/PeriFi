@@ -104,6 +104,7 @@ import { getCurrencyRates } from "./services/currencyService.js";
 const app = express();
 const port = process.env.PORT || 3000;
 
+
 if (!process.env.SESSION_SECRET) {
   throw new Error("SESSION_SECRET is missing from your .env file.");
 }
@@ -1973,6 +1974,4 @@ startPortfolioSnapshotTracking();
 
 // Start server
 // export default app;
-app.listen(port, "0.0.0.0", () => {
-  console.log(`Server running on port ${port}`);
-});
+app.listen(port, ()=> {console.log(`Server successfully running!`)})
