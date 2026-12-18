@@ -385,32 +385,52 @@ export async function resendVerification(req, res) {
 
 
 // LOGIN
+
 export async function login(req, res) {
+  let loginStage = "starting";
+
   try {
     const email = req.body.email?.trim().toLowerCase();
     const password = req.body.password;
 
+    console.log("[LOGIN DEBUG] Request received");
+
     if (!email || !password) {
+      console.log("[LOGIN DEBUG] Missing email or password");
+
       setFlash(req, "error", "Please enter your email and password.");
       return res.redirect("/login");
     }
 
+    loginStage = "finding user";
+
     const user = await findUserByEmail(email);
 
-    // Existing actual account.
+    console.log("[LOGIN DEBUG] User found:", Boolean(user));
+
     if (user) {
+      loginStage = "checking user password";
+
+      console.log(
+        "[LOGIN DEBUG] Password hash exists:",
+        Boolean(user.password_hash)
+      );
+
       const passwordMatches = await bcrypt.compare(
         password,
         user.password_hash
       );
+
+      console.log("[LOGIN DEBUG] Password matches:", passwordMatches);
 
       if (!passwordMatches) {
         setFlash(req, "error", "Invalid email or password.");
         return res.redirect("/login");
       }
 
-      // Older unverified accounts.
       if (!user.email_verified) {
+        loginStage = "saving pending verification session";
+
         await updateSession(req, {
           pendingVerificationUserId: user.id
         });
@@ -441,9 +461,8 @@ export async function login(req, res) {
             "success",
             "Please verify your email. We've sent you a new code."
           );
-
         } catch (emailError) {
-          console.error("Verification email failed:", emailError);
+          console.error("[LOGIN DEBUG] Verification email failed:", emailError);
 
           setFlash(
             req,
@@ -455,32 +474,53 @@ export async function login(req, res) {
         return res.redirect("/verify-email");
       }
 
+      loginStage = "saving authenticated session";
+
       await updateSession(req, {
         userId: user.id
       });
 
+      console.log("[LOGIN DEBUG] Authenticated session saved");
+
       setFlash(req, "success", "Welcome back!");
+
+      console.log("[LOGIN DEBUG] Redirecting to dashboard");
 
       return res.redirect("/dashboard");
     }
 
-    // No actual account? Check for a temporary registration.
+    loginStage = "finding pending registration";
+
     const registration = await findPendingRegistrationByEmail(email);
+
+    console.log(
+      "[LOGIN DEBUG] Pending registration found:",
+      Boolean(registration)
+    );
 
     if (!registration) {
       setFlash(req, "error", "Invalid email or password.");
       return res.redirect("/login");
     }
 
+    loginStage = "checking pending registration password";
+
     const passwordMatches = await bcrypt.compare(
       password,
       registration.password_hash
+    );
+
+    console.log(
+      "[LOGIN DEBUG] Pending password matches:",
+      passwordMatches
     );
 
     if (!passwordMatches) {
       setFlash(req, "error", "Invalid email or password.");
       return res.redirect("/login");
     }
+
+    loginStage = "saving pending registration session";
 
     await updateSession(req, {
       pendingRegistrationId: registration.id
@@ -512,9 +552,8 @@ export async function login(req, res) {
         "success",
         "Your registration is waiting for verification. We've sent you a new code."
       );
-
     } catch (emailError) {
-      console.error("Verification email failed:", emailError);
+      console.error("[LOGIN DEBUG] Verification email failed:", emailError);
 
       await deletePendingVerificationCode(registration.id);
 
@@ -528,13 +567,15 @@ export async function login(req, res) {
     return res.redirect("/verify-email");
 
   } catch (error) {
-    console.error("Login error:", error);
+    console.error("[LOGIN DEBUG] Failed at stage:", loginStage);
+    console.error("[LOGIN DEBUG] Error:", error);
 
     setFlash(req, "error", "Something went wrong. Please try again.");
 
     return res.redirect("/login");
   }
 }
+
 
 
 // LOGOUT
