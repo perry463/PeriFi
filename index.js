@@ -1972,4 +1972,7 @@ async function startPortfolioSnapshotTracking() {
 startPortfolioSnapshotTracking();
 
 // Start server
-export default app;
+// export default app;
+app.listen(port, "0.0.0.0", () => {
+  console.log(`Server running on port ${port}`);
+});
