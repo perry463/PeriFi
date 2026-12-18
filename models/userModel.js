@@ -124,12 +124,83 @@ for (const asset of assetResult.rows) {
   }
 }
 
+// Create a Google account and automatically generate its PeriFi wallets.
+export async function createGoogleUser(fullName, email, googleId) {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Reuse the existing wallet creation process.
+    const user = await createUser(
+      fullName,
+      email,
+      null,
+      client
+    );
+
+    const result = await client.query(
+      `UPDATE users
+       SET google_id = $1,
+           email_verified = TRUE
+       WHERE id = $2
+       RETURNING id, full_name, email, email_verified`,
+      [googleId, user.id]
+    );
+
+    await client.query("COMMIT");
+
+    return result.rows[0];
+
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+
+  } finally {
+    client.release();
+  }
+}
+
+// Find a user by their Google account ID.
+export async function findUserByGoogleId(googleId) {
+  const result = await pool.query(
+    `SELECT id, full_name, email, password_hash,
+            email_verified, google_id
+     FROM users
+     WHERE google_id = $1`,
+    [googleId]
+  );
+
+  return result.rows[0];
+}
 
 
+// Link a verified Google account to an existing PeriFi account.
+export async function linkGoogleAccount(userId, googleId) {
+  const result = await pool.query(
+    `UPDATE users
+     SET google_id = $1,
+         email_verified = TRUE
+     WHERE id = $2
+       AND (google_id IS NULL OR google_id = $1)
+     RETURNING id, full_name, email, email_verified, google_id`,
+    [googleId, userId]
+  );
+
+  return result.rows[0];
+}
+
+// Find a user by email.
 // Find a user by email.
 export async function findUserByEmail(email) {
   const result = await pool.query(
-    `SELECT id, full_name, email, password_hash, email_verified
+    `SELECT
+      id,
+      full_name,
+      email,
+      password_hash,
+      email_verified,
+      google_id
      FROM users
      WHERE email = $1`,
     [email]

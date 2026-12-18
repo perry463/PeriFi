@@ -7,6 +7,10 @@ import { getVerificationCooldown } from "../models/verificationModel.js";
 import {
   findPendingRegistrationById
 } from "../models/pendingRegistrationModel.js";
+import {
+  startGoogleLogin,
+  handleGoogleCallback
+} from "../controllers/googleAuthController.js";
 
 import {
   getPendingVerificationCooldown
@@ -30,6 +34,10 @@ const router = express.Router();
 router.get("/register", requireGuest, (req, res) => {
   res.render("auth/register");
 });
+
+// Google authentication.
+router.get("/auth/google", startGoogleLogin);
+router.get("/auth/google/callback", handleGoogleCallback);
 
 // Login page.
 router.get("/login", requireGuest, (req, res) => {

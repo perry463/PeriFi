@@ -77,8 +77,7 @@ function getDeviceInfo(req) {
 
 
 
-function updateSession(req, sessionData) {
-  return new Promise((resolve, reject) => {
+export function updateSession(req, sessionData) {  return new Promise((resolve, reject) => {
     req.session.regenerate((error) => {
       if (error) return reject(error);
 
