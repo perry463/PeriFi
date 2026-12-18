@@ -1,0 +1,790 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-theme="<%= currentUser?.theme_preference || 'dark' %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>PeriFi | Markets</title>
+
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/main-navigation.css">
+  <link rel="stylesheet" href="/css/markets.css">
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  >
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+  <%- include("../partial/main-navigation", {
+    activePage: "markets",
+    returnTo: "/markets"
+  }) %>
+
+  <%
+    const currencySymbols = {
+      USD: "$",
+      EUR: "€",
+      GBP: "£",
+      NGN: "₦"
+    };
+
+    const currencySymbol = currencySymbols[displayCurrency] || "$";
+  %>
+
+  <main class="markets-page">
+
+    <!-- PAGE HEADING -->
+    <section class="markets-heading">
+      <div>
+        <span class="markets-eyebrow">
+          <i class="fa-solid fa-chart-line"></i>
+          MARKET OVERVIEW
+        </span>
+
+        <h1>Crypto Markets</h1>
+
+        <p>
+          Explore cryptocurrency prices, market movements and live market trends.
+        </p>
+      </div>
+
+      <div class="markets-heading-meta">
+        <span class="market-data-status">
+          <span class="status-dot"></span>
+          Market data
+        </span>
+
+        <span class="currency-label">
+          <i class="fa-solid fa-coins"></i>
+          <%= displayCurrency %>
+        </span>
+      </div>
+    </section>
+
+
+    <!-- MARKET OVERVIEW -->
+    <section class="market-overview">
+
+      <article class="overview-card">
+        <div class="overview-card-top">
+          <span class="overview-icon">
+            <i class="fa-solid fa-layer-group"></i>
+          </span>
+
+          <span class="overview-label">Tracked assets</span>
+        </div>
+
+        <div class="overview-card-bottom">
+          <h2><%= marketPrices.length %></h2>
+          <p>Cryptocurrencies</p>
+        </div>
+      </article>
+
+
+      <article class="overview-card">
+        <div class="overview-card-top">
+          <span class="overview-icon overview-icon-secondary">
+            <i class="fa-solid fa-arrow-trend-up"></i>
+          </span>
+
+          <span class="overview-label">Market coverage</span>
+        </div>
+
+        <div class="overview-card-bottom">
+          <h2>Live</h2>
+          <p>Price updates available</p>
+        </div>
+      </article>
+
+
+      <article class="overview-card overview-card-highlight">
+        <div class="overview-card-top">
+          <span class="overview-icon">
+            <i class="fa-solid fa-globe"></i>
+          </span>
+
+          <span class="overview-label">Data provider</span>
+        </div>
+
+        <div class="overview-card-bottom">
+          <h2>CoinGecko</h2>
+          <p>Cryptocurrency market data</p>
+        </div>
+      </article>
+
+    </section>
+
+
+    <!-- PRICE CHART -->
+    <section class="chart-card">
+
+      <div class="chart-card-heading">
+
+        <div>
+          <span class="section-eyebrow">PRICE PERFORMANCE</span>
+          <h2>Market trends</h2>
+          <p>Follow the price movement of selected cryptocurrencies.</p>
+        </div>
+
+        <div class="chart-coin-selector">
+          <label for="chartCoin">Asset</label>
+
+          <select id="chartCoin">
+            <option value="bitcoin">Bitcoin</option>
+            <option value="ethereum">Ethereum</option>
+            <option value="tether">Tether</option>
+            <option value="solana">Solana</option>
+            <option value="ripple">XRP</option>
+          </select>
+        </div>
+
+      </div>
+
+
+      <div class="chart-summary">
+        <div>
+          <span class="chart-price-label">Current price</span>
+          <h3 id="chartPrice">Loading price...</h3>
+        </div>
+
+        <span class="chart-live-indicator">
+          <span class="status-dot"></span>
+          Live price
+        </span>
+      </div>
+
+
+      <div class="chart-toolbar">
+        <span class="chart-period-label">Time period</span>
+
+        <div class="chart-periods">
+          <button type="button" class="active" data-days="1">1D</button>
+          <button type="button" data-days="7">1W</button>
+          <button type="button" data-days="30">1M</button>
+          <button type="button" data-days="365">1Y</button>
+        </div>
+      </div>
+
+
+      <div class="chart-container">
+        <canvas id="marketChart"></canvas>
+      </div>
+
+      <p id="chartStatus" class="chart-status">
+        Loading market chart...
+      </p>
+
+    </section>
+
+
+    <!-- MARKET ASSETS -->
+    <section class="market-card">
+
+      <div class="market-card-heading">
+
+        <div>
+          <span class="section-eyebrow">EXPLORE CRYPTO</span>
+          <h2>Market assets</h2>
+          <p>Compare cryptocurrency prices and market performance.</p>
+        </div>
+
+        <div class="market-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+
+          <input
+            type="search"
+            id="marketSearch"
+            placeholder="Search assets..."
+            autocomplete="off"
+          >
+        </div>
+
+      </div>
+
+
+      <% if (marketPrices.length > 0) { %>
+
+        <div class="market-table-wrapper">
+
+          <table class="market-table">
+
+            <thead>
+              <tr>
+                <th>Asset</th>
+                <th>Price</th>
+                <th>24h change</th>
+                <th>Market cap</th>
+              </tr>
+            </thead>
+
+            <tbody id="marketTableBody">
+
+              <% marketPrices.forEach(coin => { %>
+
+                <tr class="coin-row" data-coin-id="<%= coin.id %>">
+
+                  <td>
+                    <div class="coin-cell">
+
+                      <img
+                        src="<%= coin.image %>"
+                        alt="<%= coin.name %>"
+                        class="coin-image"
+                        loading="lazy"
+                      >
+
+                      <div class="coin-details">
+                        <span class="coin-name"><%= coin.name %></span>
+                        <span class="coin-symbol">
+                          <%= coin.symbol.toUpperCase() %>
+                        </span>
+                      </div>
+
+                    </div>
+                  </td>
+
+
+                  <td>
+                    <span class="coin-price">
+                      <%= currencySymbol %><%= (Number(coin.price || 0) * Number(exchangeRate || 1)).toLocaleString("en-US", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                      }) %>
+                    </span>
+                  </td>
+
+
+                  <td>
+                    <span class="price-change <%= Number(coin.change24h) >= 0 ? 'positive' : 'negative' %>">
+                      <i class="fa-solid <%= Number(coin.change24h) >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down' %>"></i>
+
+                      <%= Number(coin.change24h || 0).toFixed(2) %>%
+                    </span>
+                  </td>
+
+
+                  <td>
+                    <span class="market-cap">
+                      <%= currencySymbol %><%= (Number(coin.marketCap || 0) * Number(exchangeRate || 1)).toLocaleString("en-US", {
+                        notation: "compact",
+                        maximumFractionDigits: 2
+                      }) %>
+                    </span>
+                  </td>
+
+                </tr>
+
+              <% }) %>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+
+        <div id="noSearchResults" class="no-search-results" hidden>
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <h3>No assets found</h3>
+          <p>Try searching with another asset name or symbol.</p>
+        </div>
+
+
+      <% } else { %>
+
+        <div class="market-empty-state">
+          <span>
+            <i class="fa-solid fa-chart-line"></i>
+          </span>
+
+          <h3>Market data unavailable</h3>
+
+          <p>
+            Cryptocurrency prices could not be loaded right now.
+            Please try again later.
+          </p>
+        </div>
+
+      <% } %>
+
+
+      <div class="market-card-footer">
+        <span>
+          <i class="fa-solid fa-circle-info"></i>
+          Prices and market caps are displayed in <%= displayCurrency %>.
+        </span>
+
+        <span>Data by CoinGecko</span>
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <script src="/js/main-navigation.js" defer></script>
+
+  <script>
+    const displayCurrency = <%- JSON.stringify(displayCurrency) %>;
+    const exchangeRate = <%- JSON.stringify(Number(exchangeRate) || 1) %>;
+    const currencySymbol = <%- JSON.stringify(currencySymbol) %>;
+
+    // -----------------------------------------------------
+    // MARKET SEARCH
+    // -----------------------------------------------------
+
+    const marketSearch = document.getElementById("marketSearch");
+    const coinRows = document.querySelectorAll(".coin-row");
+    const noSearchResults = document.getElementById("noSearchResults");
+
+    marketSearch?.addEventListener("input", () => {
+      const searchValue = marketSearch.value.trim().toLowerCase();
+      let visibleRows = 0;
+
+      coinRows.forEach(row => {
+        const rowText = row.textContent.toLowerCase();
+        const matches = rowText.includes(searchValue);
+
+        row.hidden = !matches;
+
+        if (matches) {
+          visibleRows++;
+        }
+      });
+
+      if (noSearchResults) {
+        noSearchResults.hidden = visibleRows !== 0;
+      }
+    });
+
+
+    // -----------------------------------------------------
+    // CHART ELEMENTS
+    // -----------------------------------------------------
+
+    const chartCanvas = document.getElementById("marketChart");
+    const chartCoin = document.getElementById("chartCoin");
+    const chartPrice = document.getElementById("chartPrice");
+    const chartStatus = document.getElementById("chartStatus");
+    const periodButtons = document.querySelectorAll(".chart-periods button");
+
+    let marketChart = null;
+    let selectedDays = "1";
+    let lastDisplayedPrice = null;
+    let currentRequest = 0;
+    let currentPriceRequest = 0;
+
+
+    // -----------------------------------------------------
+    // PRICE FORMATTING
+    // -----------------------------------------------------
+
+    function formatPrice(price) {
+      return currencySymbol + Number(price || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 6
+      });
+    }
+
+
+    function formatChartLabels(timestamp) {
+      const date = new Date(timestamp);
+
+      if (selectedDays === "1") {
+        return date.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+
+      return date.toLocaleDateString([], {
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+
+    // -----------------------------------------------------
+    // CREATE CHART
+    // -----------------------------------------------------
+
+    function createMarketChart(labels, prices) {
+      if (!chartCanvas || typeof Chart === "undefined") {
+        if (chartStatus) {
+          chartStatus.textContent = "Chart could not be displayed.";
+        }
+
+        return;
+      }
+
+      const context = chartCanvas.getContext("2d");
+
+      if (marketChart) {
+        marketChart.destroy();
+      }
+
+      marketChart = new Chart(context, {
+        type: "line",
+
+        data: {
+          labels,
+
+          datasets: [{
+            label: "Price",
+            data: prices,
+
+            borderColor: "#b5f36b",
+            backgroundColor: "rgba(181, 243, 107, 0.10)",
+
+            borderWidth: 2,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            pointHoverBackgroundColor: "#b5f36b",
+
+            fill: true,
+            tension: 0.35
+          }]
+        },
+
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+
+          interaction: {
+            intersect: false,
+            mode: "index"
+          },
+
+          plugins: {
+            legend: {
+              display: false
+            },
+
+            tooltip: {
+              backgroundColor: "#171a20",
+              titleColor: "#aeb5c2",
+              bodyColor: "#ffffff",
+              padding: 12,
+              displayColors: false,
+
+              callbacks: {
+                label: context => formatPrice(context.parsed.y)
+              }
+            }
+          },
+
+          scales: {
+            x: {
+              grid: {
+                display: false
+              },
+
+              ticks: {
+                color: "#9299a6",
+                maxTicksLimit: 7,
+                maxRotation: 0
+              },
+
+              border: {
+                display: false
+              }
+            },
+
+            y: {
+              grid: {
+                color: "rgba(140, 150, 165, 0.12)"
+              },
+
+              ticks: {
+                color: "#9299a6",
+                maxTicksLimit: 6,
+
+                callback: value => {
+                  return currencySymbol + Number(value).toLocaleString();
+                }
+              },
+
+              border: {
+                display: false
+              }
+            }
+          }
+        }
+      });
+    }
+
+
+    // -----------------------------------------------------
+    // UPDATE EXISTING CHART
+    // -----------------------------------------------------
+
+    function updateMarketChart(labels, prices) {
+      if (!marketChart) {
+        createMarketChart(labels, prices);
+        return;
+      }
+
+      marketChart.data.labels = labels;
+      marketChart.data.datasets[0].data = prices;
+      marketChart.update();
+    }
+
+
+    // -----------------------------------------------------
+    // UPDATE CURRENT PRICE ON CHART
+    // -----------------------------------------------------
+
+    function updateLiveChartPoint(price) {
+      if (!marketChart || !Number.isFinite(price)) {
+        return;
+      }
+
+      const labels = marketChart.data.labels;
+      const prices = marketChart.data.datasets[0].data;
+
+      const nowLabel = "Now";
+
+      if (labels.length && labels[labels.length - 1] === nowLabel) {
+        prices[prices.length - 1] = price;
+      } else {
+        labels.push(nowLabel);
+        prices.push(price);
+      }
+
+      marketChart.update("none");
+    }
+
+
+    // -----------------------------------------------------
+    // REFRESH SELECTED COIN PRICE
+    // -----------------------------------------------------
+
+    async function refreshChartPrice() {
+      if (!chartCoin || !chartPrice) return;
+
+      const requestId = ++currentPriceRequest;
+      const selectedCoin = chartCoin.value;
+
+      try {
+        const response = await fetch("/api/market-prices", {
+          cache: "no-store"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !Array.isArray(data.marketPrices)) {
+          throw new Error(data.message || "Unable to load current price.");
+        }
+
+        if (requestId !== currentPriceRequest) return;
+
+        const coin = data.marketPrices.find(item => item.id === selectedCoin);
+
+        if (!coin) {
+          chartPrice.textContent = "Price unavailable";
+          return;
+        }
+
+        const currentPrice = Number(coin.price) * exchangeRate;
+
+        if (!Number.isFinite(currentPrice)) {
+          chartPrice.textContent = "Price unavailable";
+          return;
+        }
+
+        chartPrice.textContent = formatPrice(currentPrice);
+
+        if (lastDisplayedPrice !== null && currentPrice !== lastDisplayedPrice) {
+          chartPrice.classList.toggle("price-updated", currentPrice > lastDisplayedPrice);
+        }
+
+        lastDisplayedPrice = currentPrice;
+
+        updateLiveChartPoint(currentPrice);
+
+      } catch (error) {
+        console.error("Market price refresh error:", error);
+      }
+    }
+
+
+    // -----------------------------------------------------
+    // LOAD MARKET CHART
+    // -----------------------------------------------------
+
+    async function loadMarketChart() {
+      if (!chartCoin || !chartStatus) return;
+
+      const requestId = ++currentRequest;
+      const selectedCoin = chartCoin.value;
+
+      lastDisplayedPrice = null;
+
+      chartStatus.textContent = "Loading market chart...";
+
+      if (chartPrice) {
+        chartPrice.textContent = "Loading price...";
+      }
+
+      try {
+        const response = await fetch(
+          `/api/market-chart?coin=${encodeURIComponent(selectedCoin)}&days=${encodeURIComponent(selectedDays)}`,
+          {
+            cache: "no-store"
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !Array.isArray(data.chartData)) {
+          throw new Error(data.message || "Unable to load chart data.");
+        }
+
+        if (requestId !== currentRequest) return;
+
+        if (data.chartData.length === 0) {
+          chartStatus.textContent = "No chart data is available for this period.";
+
+          if (marketChart) {
+            marketChart.destroy();
+            marketChart = null;
+          }
+
+          return;
+        }
+
+        const labels = data.chartData.map(point => {
+          return formatChartLabels(point.time);
+        });
+
+        const prices = data.chartData.map(point => {
+          return Number(point.price) * exchangeRate;
+        });
+
+        createMarketChart(labels, prices);
+
+        chartStatus.textContent = "Market chart updated.";
+
+        await refreshChartPrice();
+
+      } catch (error) {
+        if (requestId !== currentRequest) return;
+
+        console.error("Market chart error:", error);
+
+        chartStatus.textContent = "Unable to load market chart. Please try again.";
+      }
+    }
+
+
+    // -----------------------------------------------------
+    // CHART COIN SELECTOR
+    // -----------------------------------------------------
+
+    chartCoin?.addEventListener("change", () => {
+      lastDisplayedPrice = null;
+      loadMarketChart();
+    });
+
+
+    // -----------------------------------------------------
+    // CHART PERIOD SELECTOR
+    // -----------------------------------------------------
+
+    periodButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        periodButtons.forEach(item => {
+          item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        selectedDays = button.dataset.days;
+
+        loadMarketChart();
+      });
+    });
+
+
+    // -----------------------------------------------------
+    // REFRESH MARKET TABLE PRICES
+    // -----------------------------------------------------
+
+    async function refreshMarketPrices() {
+      try {
+        const response = await fetch("/api/market-prices", {
+          cache: "no-store"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !Array.isArray(data.marketPrices)) {
+          throw new Error(data.message || "Unable to refresh market prices.");
+        }
+
+        data.marketPrices.forEach(coin => {
+          const row = document.querySelector(
+            `.coin-row[data-coin-id="${CSS.escape(coin.id)}"]`
+          );
+
+          if (!row) return;
+
+          const priceElement = row.querySelector(".coin-price");
+          const changeElement = row.querySelector(".price-change");
+          const marketCapElement = row.querySelector(".market-cap");
+
+          const convertedPrice = Number(coin.price) * exchangeRate;
+          const convertedMarketCap = Number(coin.marketCap) * exchangeRate;
+          const change = Number(coin.change24h || 0);
+
+          if (priceElement && Number.isFinite(convertedPrice)) {
+            priceElement.textContent = formatPrice(convertedPrice);
+          }
+
+          if (changeElement) {
+            changeElement.classList.remove("positive", "negative");
+
+            changeElement.classList.add(change >= 0 ? "positive" : "negative");
+
+            changeElement.innerHTML = `
+              <i class="fa-solid ${change >= 0 ? "fa-arrow-trend-up" : "fa-arrow-trend-down"}"></i>
+              ${change.toFixed(2)}%
+            `;
+          }
+
+          if (marketCapElement && Number.isFinite(convertedMarketCap)) {
+            marketCapElement.textContent =
+              currencySymbol + convertedMarketCap.toLocaleString("en-US", {
+                notation: "compact",
+                maximumFractionDigits: 2
+              });
+          }
+        });
+
+      } catch (error) {
+        console.error("Market table refresh error:", error);
+      }
+    }
+
+
+    // -----------------------------------------------------
+    // INITIAL LOAD AND AUTOMATIC UPDATES
+    // -----------------------------------------------------
+
+    loadMarketChart();
+
+    setInterval(refreshMarketPrices, 120000);
+    setInterval(refreshChartPrice, 120000);
+    setInterval(loadMarketChart, 300000);
+
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,467 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="<%= currentUser.theme_preference || 'dark' %>"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PeriFi | Notifications</title>
+
+  <link rel="stylesheet" href="/css/global.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: "Inter", sans-serif;
+    }
+
+    .topbar {
+      min-height: 72px;
+      padding: 0 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 25px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand {
+      color: var(--text-primary);
+      font-size: 21px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .topbar-nav a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .topbar-nav a.active,
+    .topbar-nav a:hover {
+      color: var(--text-primary);
+    }
+
+    .topbar-right a {
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 20px;
+    }
+
+    .notifications-page {
+      width: min(1000px, calc(100% - 40px));
+      margin: 45px auto;
+    }
+
+    .page-heading {
+      margin-bottom: 28px;
+    }
+
+    .page-heading h1 {
+      margin: 0 0 9px;
+      font-size: 29px;
+    }
+
+    .page-heading p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .summary-card {
+      padding: 21px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 13px;
+    }
+
+    .summary-card span {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .summary-card strong {
+      font-size: 25px;
+    }
+
+    .notifications-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    .notifications-header {
+      padding: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .notifications-header h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .mark-all-btn {
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .mark-all-btn:hover {
+      background: var(--hover-bg);
+    }
+
+    .mark-all-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .notification-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .notification-item:last-child {
+      border-bottom: none;
+    }
+
+    .notification-item:hover {
+      background: var(--hover-bg);
+    }
+
+    .notification-item.unread {
+      background: rgba(145, 115, 255, 0.08);
+      border-left: 3px solid #9173ff;
+    }
+
+    .notification-icon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: rgba(145, 115, 255, 0.12);
+      font-size: 19px;
+    }
+
+    .notification-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .notification-content strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .notification-content p {
+      margin: 0 0 9px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .notification-content small {
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+
+    .unread-indicator {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      margin-top: 6px;
+      border-radius: 50%;
+      background: #9173ff;
+    }
+
+    .notification-item:not(.unread) .unread-indicator {
+      visibility: hidden;
+    }
+
+    .empty-state {
+      padding: 65px 20px;
+      text-align: center;
+    }
+
+    .empty-state .empty-icon {
+      font-size: 35px;
+      margin-bottom: 15px;
+    }
+
+    .empty-state h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .empty-state p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        flex-wrap: wrap;
+        padding: 18px 5%;
+      }
+
+      .topbar-nav {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 5px;
+      }
+
+      .notifications-page {
+        margin: 30px auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page-heading h1 {
+        font-size: 25px;
+      }
+
+      .notifications-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .notification-item {
+        padding: 17px 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <a href="/dashboard" class="brand">PeriFi</a>
+
+    <nav class="topbar-nav">
+      <a href="/dashboard">Overview</a>
+      <a href="/wallets">My Wallets</a>
+      <a href="/transactions">Transactions</a>
+      <a href="/markets">Markets</a>
+    </nav>
+
+    <div class="topbar-right">
+      <a href="/settings" aria-label="Settings">⚙</a>
+    </div>
+  </header>
+
+  <main class="notifications-page">
+
+    <div class="page-heading">
+      <h1>Notifications</h1>
+      <p>Stay updated on your wallet activity and transactions.</p>
+    </div>
+
+    <section class="summary-grid">
+      <div class="summary-card">
+        <span>Recent notifications</span>
+        <strong id="totalNotifications"><%= notifications.length %></strong>
+      </div>
+
+      <div class="summary-card">
+        <span>Unread notifications</span>
+        <strong id="unreadNotifications"><%= unreadCount %></strong>
+      </div>
+    </section>
+
+    <section class="notifications-card">
+
+      <div class="notifications-header">
+        <h2>Recent activity</h2>
+
+        <button
+          type="button"
+          class="mark-all-btn"
+          id="markAllReadBtn"
+          <%= unreadCount === 0 ? "disabled" : "" %>
+        >
+          Mark all as read
+        </button>
+      </div>
+
+      <div id="notificationsList">
+
+        <% if (notifications.length === 0) { %>
+
+          <div class="empty-state">
+            <div class="empty-icon">🔔</div>
+            <h3>You're all caught up</h3>
+            <p>You don't have any notifications yet.</p>
+          </div>
+
+        <% } else { %>
+
+          <% notifications.forEach(notification => { %>
+
+            <div
+              class="notification-item <%= notification.is_read ? '' : 'unread' %>"
+              data-notification-id="<%= notification.id %>"
+            >
+
+              <div class="notification-icon">
+                <% if (notification.notification_type === "incoming_transfer") { %>
+                  ↔
+                <% } else if (notification.notification_type === "transfer_rejected") { %>
+                  ×
+                <% } else if (notification.notification_type === "transfer_sent") { %>
+                  ↗
+                <% } else if (notification.notification_type === "deposit_confirmed") { %>
+                  ↓
+                <% } else if (notification.notification_type === "withdrawal_confirmed") { %>
+                  ↑
+                <% } else if (notification.notification_type === "sale_completed") { %>
+                  $
+                <% } else if (notification.notification_type === "swap_completed") { %>
+                  ⇄
+                <% } else { %>
+                  🔔
+                <% } %>
+              </div>
+
+              <div class="notification-content">
+                <strong><%= notification.title %></strong>
+                <p><%= notification.message %></p>
+                <small>
+                  <%= new Date(notification.created_at).toLocaleString() %>
+                </small>
+              </div>
+
+              <span class="unread-indicator"></span>
+
+            </div>
+
+          <% }); %>
+
+        <% } %>
+
+      </div>
+    </section>
+
+  </main>
+<script>
+  const notificationsList = document.getElementById("notificationsList");
+  const unreadNotifications = document.getElementById("unreadNotifications");
+  const markAllReadBtn = document.getElementById("markAllReadBtn");
+
+  // Update unread notification count
+  function updateUnreadCount(count) {
+    unreadNotifications.textContent = count;
+
+    markAllReadBtn.disabled = count === 0;
+  }
+
+  // Mark one notification as read
+  notificationsList.addEventListener("click", async event => {
+    const notification = event.target.closest(".notification-item");
+
+    if (!notification || !notification.classList.contains("unread")) {
+      return;
+    }
+
+    const notificationId = notification.dataset.notificationId;
+
+    try {
+      const response = await fetch(
+        `/api/notifications/${notificationId}/read`,
+        { method: "POST" }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to update notification.");
+      }
+
+      notification.classList.remove("unread");
+
+      const currentCount = Number(unreadNotifications.textContent) || 0;
+
+      updateUnreadCount(Math.max(0, currentCount - 1));
+
+    } catch (error) {
+      console.error("Mark notification as read error:", error);
+    }
+  });
+
+  // Mark all notifications as read
+  markAllReadBtn.addEventListener("click", async () => {
+    if (markAllReadBtn.disabled) return;
+
+    markAllReadBtn.disabled = true;
+
+    try {
+      const response = await fetch("/api/notifications/read-all", {
+        method: "POST"
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to update notifications.");
+      }
+
+      notificationsList
+        .querySelectorAll(".notification-item.unread")
+        .forEach(notification => {
+          notification.classList.remove("unread");
+        });
+
+      updateUnreadCount(0);
+
+    } catch (error) {
+      console.error("Mark all notifications as read error:", error);
+      markAllReadBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="<%= currentUser.theme_preference || 'dark' %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="perifi-account-id" content="<%= currentUser.id %>">
+
+  <title>PeriFi | Analytics</title>
+
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/main-navigation.css">
+  <link rel="stylesheet" href="/css/analytics.css">
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  >
+</head>
+
+<body>
+
+  <%- include("../partial/main-navigation", {
+    activePage: "analytics",
+    returnTo: "/analytics"
+  }) %>
+
+  <main class="analytics-page">
+
+    <!-- PAGE HEADER -->
+    <section class="analytics-page-heading">
+      <div class="analytics-heading-copy">
+        <span class="analytics-page-eyebrow">
+          FINANCIAL OVERVIEW
+        </span>
+
+        <h1>Analytics</h1>
+
+        <p>
+          Explore your wallet activity, understand transaction patterns
+          and stay informed about your financial movements.
+        </p>
+      </div>
+
+      <div class="analytics-range-control">
+        <label for="analyticsRange">Reporting period</label>
+
+        <div class="analytics-select-wrap">
+          <i class="fa-regular fa-calendar"></i>
+
+          <select id="analyticsRange">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="365">Last 12 months</option>
+            <option value="all">All time</option>
+          </select>
+
+          <i class="fa-solid fa-chevron-down select-chevron"></i>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- SUMMARY -->
+    <section class="analytics-summary-grid">
+
+      <article class="analytics-summary-card">
+        <div class="analytics-card-top">
+          <div class="analytics-summary-icon">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+
+          <span class="analytics-card-label">TOTAL ACTIVITY</span>
+        </div>
+
+        <strong id="totalActivity">0</strong>
+
+        <small>Completed activity events</small>
+      </article>
+
+
+      <article class="analytics-summary-card">
+        <div class="analytics-card-top">
+          <div class="analytics-summary-icon incoming">
+            <i class="fa-solid fa-arrow-down"></i>
+          </div>
+
+          <span class="analytics-card-label">INCOMING</span>
+        </div>
+
+        <strong id="incomingActivity">0</strong>
+
+        <small>Incoming transaction entries</small>
+      </article>
+
+
+      <article class="analytics-summary-card">
+        <div class="analytics-card-top">
+          <div class="analytics-summary-icon outgoing">
+            <i class="fa-solid fa-arrow-up"></i>
+          </div>
+
+          <span class="analytics-card-label">OUTGOING</span>
+        </div>
+
+        <strong id="outgoingActivity">0</strong>
+
+        <small>Outgoing transaction entries</small>
+      </article>
+
+
+      <article class="analytics-summary-card">
+        <div class="analytics-card-top">
+          <div class="analytics-summary-icon assets">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+
+          <span class="analytics-card-label">ACTIVE ASSETS</span>
+        </div>
+
+        <strong id="activeAssets">0</strong>
+
+        <small>Assets used during this period</small>
+      </article>
+
+    </section>
+
+
+    <!-- ACTIVITY CHART -->
+    <section class="analytics-panel analytics-activity-panel">
+
+      <div class="analytics-panel-heading">
+        <div>
+          <span class="analytics-section-label">PERFORMANCE</span>
+          <h2>Activity over time</h2>
+          <p>
+            Track incoming and outgoing movements across your asset wallets.
+          </p>
+        </div>
+
+        <div class="analytics-chart-legend">
+          <span>
+            <i class="legend-dot incoming"></i>
+            Incoming
+          </span>
+
+          <span>
+            <i class="legend-dot outgoing"></i>
+            Outgoing
+          </span>
+        </div>
+      </div>
+
+      <div
+        id="activityChart"
+        class="analytics-chart"
+        aria-live="polite"
+        aria-atomic="false"
+      >
+        <p class="analytics-empty">Loading activity...</p>
+      </div>
+
+    </section>
+
+
+    <!-- ASSET ACTIVITY + BREAKDOWN -->
+    <section class="analytics-lower-grid">
+
+      <article class="analytics-panel">
+
+        <div class="analytics-panel-heading">
+          <div>
+            <span class="analytics-section-label">PORTFOLIO MOVEMENT</span>
+            <h2>Asset activity</h2>
+            <p>Movement grouped by asset and network.</p>
+          </div>
+        </div>
+
+        <div class="analytics-table-wrap">
+          <table class="analytics-asset-table">
+
+            <thead>
+              <tr>
+                <th>Asset</th>
+                <th>Received</th>
+                <th>Sent</th>
+                <th>Entries</th>
+              </tr>
+            </thead>
+
+            <tbody id="assetActivityBody">
+              <tr>
+                <td colspan="4" class="analytics-empty">
+                  Loading assets...
+                </td>
+              </tr>
+            </tbody>
+
+          </table>
+        </div>
+
+      </article>
+
+
+      <article class="analytics-panel">
+
+        <div class="analytics-panel-heading">
+          <div>
+            <span class="analytics-section-label">TRANSACTION MIX</span>
+            <h2>Activity breakdown</h2>
+            <p>Completed activity by transaction type.</p>
+          </div>
+        </div>
+
+        <div id="activityBreakdown" class="analytics-breakdown">
+          <p class="analytics-empty">Loading breakdown...</p>
+        </div>
+
+      </article>
+
+    </section>
+
+
+    <!-- INSIGHTS -->
+    <section class="analytics-panel analytics-insight-panel">
+
+      <div class="analytics-panel-heading">
+        <div>
+          <span class="analytics-section-label">YOUR WALLET SUMMARY</span>
+          <h2>Activity insights</h2>
+          <p>
+            A closer look at your wallet usage during this period.
+          </p>
+        </div>
+
+        <div class="analytics-insight-heading-icon">
+          <i class="fa-solid fa-lightbulb"></i>
+        </div>
+      </div>
+
+      <div id="analyticsInsights" class="analytics-insights-list">
+        <p class="analytics-empty">Preparing your insights...</p>
+      </div>
+
+    </section>
+
+
+    <!-- TRANSACTION DATABASE -->
+    <section class="analytics-panel analytics-database-panel">
+
+      <div class="analytics-panel-heading database-heading">
+
+        <div>
+          <span class="analytics-section-label">LEDGER INTELLIGENCE</span>
+          <h2>Transaction Database</h2>
+          <p>
+            Search, investigate, filter and export your wallet records.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          id="exportAnalyticsCsv"
+          class="analytics-export-button"
+        >
+          <i class="fa-solid fa-download"></i>
+          Export CSV
+        </button>
+
+      </div>
+
+
+      <!-- SEARCH AND FILTERS -->
+      <div class="analytics-database-toolbar">
+
+        <div class="analytics-search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+
+          <input
+            type="search"
+            id="transactionSearch"
+            placeholder="Search reference, description, asset..."
+            autocomplete="off"
+          >
+        </div>
+
+
+        <div class="analytics-database-filters">
+
+          <select id="filterType">
+            <option value="">All transaction types</option>
+          </select>
+
+          <select id="filterAsset">
+            <option value="">All assets</option>
+          </select>
+
+          <select id="filterNetwork">
+            <option value="">All networks</option>
+          </select>
+
+          <select id="filterDirection">
+            <option value="">All directions</option>
+            <option value="incoming">Incoming</option>
+            <option value="outgoing">Outgoing</option>
+            <option value="other">Other</option>
+          </select>
+
+        </div>
+
+      </div>
+
+
+      <!-- DATABASE COUNT -->
+      <div class="analytics-database-meta">
+
+        <div>
+          <strong id="databaseRecordCount">0</strong>
+          <span>ledger entries found</span>
+        </div>
+
+        <button type="button" id="clearAnalyticsFilters">
+          <i class="fa-solid fa-rotate-left"></i>
+          Clear filters
+        </button>
+
+      </div>
+
+
+      <!-- DATABASE TABLE -->
+      <div class="analytics-database-table-wrap">
+
+        <table class="analytics-database-table">
+
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Transaction</th>
+              <th>Reference</th>
+              <th>Asset</th>
+              <th>Amount</th>
+              <th>Direction</th>
+              <th>Status</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+
+          <tbody id="transactionDatabaseBody">
+            <tr>
+              <td colspan="8" class="analytics-empty">
+                Loading transaction records...
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <!-- PAGINATION -->
+      <div class="analytics-database-footer">
+
+        <div class="analytics-page-size">
+          <label for="databasePageSize">Rows per page</label>
+
+          <select id="databasePageSize">
+            <option value="10">10</option>
+            <option value="25" selected>25</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+
+
+        <div class="analytics-pagination">
+
+          <button
+            type="button"
+            id="databasePrevious"
+            aria-label="Previous page"
+          >
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+
+          <span id="databasePageInfo">Page 1 of 1</span>
+
+          <button
+            type="button"
+            id="databaseNext"
+            aria-label="Next page"
+          >
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- DISCLAIMER -->
+    <p class="analytics-disclaimer">
+      Amounts are shown in their original asset units. Different assets are
+      not combined into a single monetary total.
+    </p>
+
+  </main>
+
+
+  <script src="/js/main-navigation.js" defer></script>
+
+  <script id="analyticsData" type="application/json"><%- JSON.stringify(analyticsTransactions).replace(/</g, "\\u003c") %></script>
+
+  <script type="module" src="/js/dashboard.js"></script>
+  <script src="/js/analytics.js" defer></script>
+
+</body>
+</html>

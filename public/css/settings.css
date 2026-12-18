@@ -1,0 +1,540 @@
+
+.settings-page {
+  width: min(1200px, 94%);
+  margin: 45px auto;
+  color: var(--text-primary);
+}
+
+.settings-header {
+  margin-bottom: 30px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 22px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 13px;
+  transition: 0.2s;
+}
+
+.back-link:hover {
+  color: var(--success);
+}
+
+.settings-header h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.settings-header p {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* Main settings layout */
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: 235px minmax(0, 1fr);
+  gap: 25px;
+  align-items: start;
+}
+
+/* Navigation */
+
+.settings-nav {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 13px;
+  padding: 17px 12px;
+  position: sticky;
+  top: 25px;
+}
+
+.settings-nav-heading {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 14px 10px 9px;
+}
+
+.settings-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  margin-bottom: 3px;
+  border-radius: 7px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-decoration: none;
+  transition: 0.2s;
+}
+
+.settings-nav-link span {
+  width: 19px;
+  text-align: center;
+  font-size: 15px;
+}
+
+.settings-nav-link:hover,
+.settings-nav-link.active {
+  background: rgba(48, 201, 151, 0.1);
+  color: var(--success);
+}
+
+/* Settings content */
+
+.settings-content {
+  min-width: 0;
+}
+
+.settings-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 13px;
+  padding: 26px;
+  margin-bottom: 20px;
+  scroll-margin-top: 25px;
+}
+
+.settings-card-header {
+  margin-bottom: 25px;
+}
+
+.settings-card-header h2 {
+  font-size: 17px;
+  margin-bottom: 7px;
+}
+
+.settings-card-header p {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Profile */
+
+.profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 23px;
+  margin-bottom: 23px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.profile-avatar {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(48, 201, 151, 0.13);
+  color: var(--success);
+  border-radius: 50%;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.profile-summary strong {
+  font-size: 14px;
+}
+
+.profile-summary p {
+  color: var(--text-secondary);
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+/* Form */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  font-size: 12px;
+  color: var(--text-primary);
+  margin-bottom: 9px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 13px 14px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  outline: none;
+  font-size: 13px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--accent);
+}
+
+.form-group small {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.save-button {
+  padding: 12px 22px;
+  background: var(--success);
+  color: #111;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.save-button:hover {
+  opacity: 0.85;
+}
+
+/* Security and preference rows */
+
+.settings-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.settings-option strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.settings-option p {
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.status-pill,
+.coming-soon {
+  flex-shrink: 0;
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.status-pill.verified {
+  color: var(--success);
+  background: rgba(48, 201, 151, 0.1);
+}
+
+.status-pill.unverified {
+  color: #ffb86c;
+  background: rgba(255, 184, 108, 0.1);
+}
+
+.coming-soon {
+  color: var(--text-secondary);
+  background: var(--bg-card);
+}
+
+/* Account management */
+
+.danger-card {
+  border-color: rgba(255, 90, 90, 0.2);
+}
+
+.danger-card .settings-card-header h2 {
+  color: var(--danger);
+}
+
+/* Flash messages */
+
+.flash-message {
+  padding: 13px 16px;
+  border-radius: 8px;
+  margin-bottom: 22px;
+  font-size: 13px;
+}
+
+.flash-message.success {
+  background: rgba(48, 201, 151, 0.1);
+  color: var(--success);
+}
+
+.flash-message.error {
+  background: rgba(255, 80, 80, 0.1);
+  color: var(--danger);
+}
+
+/* Mobile layout */
+
+@media (max-width: 800px) {
+  .settings-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .settings-nav-heading {
+    width: 100%;
+  }
+
+  .settings-nav-link {
+    margin: 0;
+  }
+}
+
+@media (max-width: 500px) {
+  .settings-page {
+    margin: 30px auto;
+  }
+
+  .settings-header h1 {
+    font-size: 25px;
+  }
+
+  .settings-card {
+    padding: 19px;
+  }
+
+  .settings-option {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+.settings-nav {
+  z-index: 10;
+}
+
+.settings-nav-link {
+  scroll-behavior: smooth;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (max-width: 800px) {
+  .settings-nav {
+    position: sticky;
+    top: 10px;
+    background: var(--bg-secondary);
+    z-index: 10;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+
+  .settings-nav-link {
+    flex: 0 0 auto;
+  }
+}
+
+
+/* Notification Settings */
+
+.notification-group {
+  margin-top: 22px;
+}
+
+.notification-group h3 {
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.notification-group > p {
+  color: var(--text-secondary);
+  font-size: 11px;
+  margin-bottom: 12px;
+}
+
+.notification-group .settings-option {
+  align-items: center;
+}
+
+.notification-group .settings-option form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.notification-toggle {
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.notification-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.notification-toggle span {
+  position: absolute;
+  inset: 0;
+  background: var(--border-color);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.notification-toggle span::before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 2px;
+  top: 2px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.25s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.notification-toggle input:checked + span {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.notification-toggle input:checked + span::before {
+  transform: translateX(20px);
+}
+
+.notification-toggle input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 500px) {
+  .notification-group .settings-option {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+
+
+/* Account Deletion Modal */
+
+.settings-modal {
+  width: min(440px, 92%);
+  max-width: 440px;
+  padding: 28px;
+  margin: auto;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.settings-modal::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+}
+
+.settings-modal h3 {
+  font-size: 19px;
+  margin-bottom: 12px;
+  color: var(--danger);
+}
+
+.settings-modal p {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.7;
+  margin-bottom: 22px;
+}
+
+.settings-modal label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.settings-modal input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 18px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  outline: none;
+  font-size: 13px;
+}
+
+.settings-modal input:focus {
+  border-color: var(--accent);
+}
+
+.settings-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.settings-modal-actions button {
+  padding: 11px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.settings-modal-actions button:hover {
+  opacity: 0.85;
+}
+
+.settings-modal-actions button[type="button"] {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.settings-modal-actions button[type="submit"] {
+  background: var(--danger);
+  color: #fff;
+}
+
+@media (max-width: 500px) {
+  .settings-modal {
+    padding: 22px;
+  }
+
+  .settings-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .settings-modal-actions button {
+    width: 100%;
+  }
+}

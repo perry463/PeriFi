@@ -1,0 +1,26 @@
+<div class="notification-wrapper">
+    <button
+        type="button"
+        class="notification-bell"
+        id="notificationBell"
+        aria-label="Notifications"
+    >
+        <span style="font-size: 20px;">🔔</span>        
+    <span class="notification-count hidden" id="notificationCount">0</span>
+    </button>
+
+    <div class="notification-dropdown hidden" id="notificationDropdown">
+        <div class="notification-header">
+            <h3>Notifications</h3>
+            <span id="notificationUnreadText">0 unread</span>
+        </div>
+
+        <div class="notification-list" id="notificationList">
+            <p class="notification-empty">Loading notifications...</p>
+        </div>
+
+        <a href="/notifications" class="notification-view-all">
+            View all notifications
+        </a>
+    </div>
+</div>

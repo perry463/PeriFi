@@ -1,0 +1,1679 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="<%= typeof currentUser !== 'undefined' ? (currentUser.theme_preference || 'dark') : 'dark' %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Send | PeriFi</title>
+
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/wallet-navigation.css">
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.wallet-page {
+  width: min(1250px, 100%);
+  margin: 0 auto;
+  padding: 28px 24px 55px;
+}
+
+.wallet-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.wallet-heading h1 {
+  font-size: clamp(25px, 4vw, 32px);
+  margin: 0 0 7px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+
+.wallet-heading p {
+  color: var(--text-secondary);
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 13px;
+  margin-bottom: 20px;
+  transition: color .2s ease;
+}
+
+.back-link:hover {
+  color: #b5f36b;
+}
+
+.send-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.send-card,
+.send-side-card {
+  min-width: 0;
+  padding: 25px;
+  border: 1px solid var(--wallet-border, var(--border-color));
+  border-radius: 20px;
+  background: var(--wallet-panel, var(--bg-card));
+}
+
+.send-card-heading {
+  margin-bottom: 25px;
+}
+
+.send-card-heading h2 {
+  font-size: 18px;
+  margin-bottom: 7px;
+}
+
+.send-card-heading p {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.field {
+  margin-bottom: 21px;
+}
+
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text-secondary);
+  margin-bottom: 9px;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 15px;
+  border-radius: 11px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  outline: none;
+  font-size: 13px;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: #b5f36b;
+  box-shadow: 0 0 0 3px rgba(181, 243, 107, .10);
+}
+
+.field input::placeholder {
+  color: var(--text-secondary);
+  opacity: .7;
+}
+
+.recipient-input-row {
+  display: flex;
+  gap: 10px;
+}
+
+.recipient-input-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.scan-wallet-button {
+  width: auto;
+  min-width: 125px;
+  padding: 0 15px;
+  border: 1px solid rgba(181, 243, 107, .3);
+  border-radius: 11px;
+  background: rgba(181, 243, 107, .09);
+  color: #b5f36b;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.scan-wallet-button:hover {
+  background: rgba(181, 243, 107, .16);
+}
+
+.saved-address-link {
+  display: inline-flex;
+  margin-top: 11px;
+  color: #b5f36b;
+  font-size: 12px;
+  text-decoration: none;
+  font-weight: 650;
+}
+
+.saved-address-link:hover {
+  text-decoration: underline;
+}
+
+.send-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 23px;
+}
+
+.info-box {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 13px;
+  background: var(--bg-card);
+}
+
+.info-box span {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
+.info-box strong {
+  display: block;
+  color: #b5f36b;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.wallet-section {
+  border-top: 1px solid var(--border-color);
+  padding-top: 22px;
+  margin-top: 5px;
+}
+
+.wallet-section h3 {
+  font-size: 15px;
+  margin-bottom: 18px;
+}
+
+.status {
+  display: none;
+  padding: 13px 14px;
+  border-radius: 11px;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-bottom: 17px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.status.success {
+  display: block;
+  background: rgba(34, 197, 94, .10);
+  border: 1px solid rgba(34, 197, 94, .25);
+  color: #22c55e;
+}
+
+.status.error {
+  display: block;
+  background: rgba(239, 68, 68, .10);
+  border: 1px solid rgba(239, 68, 68, .25);
+  color: #ef7777;
+}
+
+.status.info {
+  display: block;
+  background: rgba(59, 130, 246, .10);
+  border: 1px solid rgba(59, 130, 246, .25);
+  color: #60a5fa;
+}
+
+.send-button {
+  width: 100%;
+  min-height: 49px;
+  border: 0;
+  border-radius: 11px;
+  padding: 14px;
+  background: #b5f36b;
+  color: #111b0b;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.send-button:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.send-button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.send-side-card {
+  position: sticky;
+  top: 22px;
+}
+
+.side-card-icon {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: rgba(181, 243, 107, .12);
+  color: #b5f36b;
+  font-size: 20px;
+  margin-bottom: 18px;
+}
+
+.send-side-card h3 {
+  font-size: 16px;
+  margin-bottom: 9px;
+}
+
+.send-side-card > p {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.7;
+  margin-bottom: 21px;
+}
+
+.transfer-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.transfer-step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.transfer-step-number {
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: rgba(181, 243, 107, .12);
+  color: #b5f36b;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.transfer-step strong {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.transfer-step span {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.simulation-warning {
+  margin-top: 20px;
+  padding: 15px;
+  border: 1px solid rgba(234, 179, 8, .25);
+  border-radius: 13px;
+  background: rgba(234, 179, 8, .07);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.simulation-warning strong {
+  display: block;
+  color: #eab308;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.footer {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 11px;
+  margin-top: 28px;
+}
+
+/* QR scanner modal */
+
+.scanner-modal,
+.confirm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(0, 0, 0, .78);
+  backdrop-filter: blur(8px);
+}
+
+.scanner-modal.hidden,
+.confirm-modal.hidden {
+  display: none;
+}
+
+.scanner-content,
+.confirm-modal-content {
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 25px;
+  border: 1px solid var(--wallet-border, var(--border-color));
+  border-radius: 20px;
+  background: var(--wallet-panel, var(--bg-card));
+  color: var(--text-primary);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+}
+
+.scanner-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 12px;
+}
+
+.scanner-header h2,
+.confirm-modal-content h2 {
+  font-size: 20px;
+}
+
+.scanner-close {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.scanner-description,
+.confirm-modal-content > p {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.7;
+  margin-bottom: 18px;
+}
+
+#qr-reader {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #080d0a;
+}
+
+#qr-reader video {
+  border-radius: 12px;
+}
+
+#qr-reader__dashboard_section_csr button {
+  width: auto;
+  background: #b5f36b;
+  color: #111b0b;
+  padding: 10px;
+  margin: 5px;
+}
+
+.scanner-message {
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 13px;
+  text-align: center;
+}
+
+.scanner-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.gallery-button,
+.accept-confirm {
+  background: #b5f36b;
+  color: #111b0b;
+}
+
+.gallery-button,
+.scanner-cancel,
+.cancel-confirm,
+.accept-confirm {
+  border: 0;
+  border-radius: 10px;
+  padding: 13px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scanner-cancel,
+.cancel-confirm {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+/* Transfer confirmation */
+
+.confirm-modal-content {
+  max-width: 430px;
+}
+
+.confirm-modal-content h2 {
+  margin-bottom: 10px;
+}
+
+.confirm-details {
+  padding: 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-card);
+  margin-bottom: 20px;
+}
+
+.confirm-detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.confirm-detail-row:last-child {
+  border-bottom: none;
+}
+
+.confirm-detail-row span {
+  color: var(--text-secondary);
+}
+
+.confirm-detail-row strong {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.confirm-modal-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.confirm-modal-actions button {
+  flex: 1;
+}
+
+/* Transfer notification */
+
+.transfer-toast {
+  position: fixed;
+  top: 24px;
+  left: 24px;
+  z-index: 10001;
+  width: calc(100% - 48px);
+  max-width: 370px;
+  padding: 18px;
+  border: 1px solid var(--wallet-border, var(--border-color));
+  border-radius: 15px;
+  background: var(--wallet-panel, var(--bg-card));
+  color: var(--text-primary);
+  box-shadow: 0 15px 45px rgba(0, 0, 0, .25);
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-12px);
+  transition: .25s ease;
+}
+
+.transfer-toast.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.transfer-toast-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(181, 243, 107, .15);
+  color: #b5f36b;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.transfer-toast-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.transfer-toast-content strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.transfer-toast-content p {
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.transfer-toast-action {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  background: #b5f36b;
+  color: #111b0b;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.transfer-toast.error .transfer-toast-icon {
+  background: rgba(239, 68, 68, .13);
+  color: #ef7777;
+}
+
+@media (max-width: 850px) {
+  .send-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .send-side-card {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .wallet-page {
+    padding: 22px 15px 40px;
+  }
+
+  .wallet-heading {
+    align-items: flex-start;
+  }
+
+  .wallet-heading h1 {
+    font-size: 25px;
+  }
+
+  .send-card,
+  .send-side-card {
+    padding: 19px;
+  }
+
+  .send-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .recipient-input-row {
+    flex-direction: column;
+  }
+
+  .scan-wallet-button {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .confirm-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .transfer-toast {
+    top: 15px;
+    left: 15px;
+    width: calc(100% - 30px);
+  }
+
+  .scanner-content,
+  .confirm-modal-content {
+    padding: 19px;
+  }
+}
+</style>
+
+</head>
+
+
+<body data-account-id="<%= accountId %>">
+
+  <%- include('../partial/wallet-navigation', { activePage: 'send' }) %>
+
+  <main class="wallet-page">
+
+    <a href="/wallets" class="back-link">
+      <i class="fas fa-arrow-left"></i>
+      Back to My Wallets
+    </a>
+
+    <header class="wallet-heading">
+      <div>
+        <h1>Send Money</h1>
+        <p>Transfer assets securely to another PeriFi wallet.</p>
+      </div>
+    </header>
+
+    <div class="send-layout">
+
+      <!-- Main transfer form -->
+
+      <section class="send-card">
+
+        <div class="send-card-heading">
+          <h2>Transfer details</h2>
+          <p>Choose your wallet, enter the recipient and specify the amount.</p>
+        </div>
+
+        <form id="sendForm">
+
+          <div class="field">
+            <label for="walletSelect">Send from</label>
+
+            <select id="walletSelect" required>
+              <option value="">Loading your wallets...</option>
+            </select>
+          </div>
+
+          <div class="send-info-grid">
+
+            <div class="info-box">
+              <span>Selected asset & network</span>
+              <strong id="selectedAsset">Select a wallet</strong>
+            </div>
+
+            <div class="info-box">
+              <span>Available balance</span>
+              <strong id="availableBalance">--</strong>
+            </div>
+
+          </div>
+
+          <div class="field">
+            <label for="recipientAddress">Recipient wallet address</label>
+
+            <div class="recipient-input-row">
+              <input
+                type="text"
+                id="recipientAddress"
+                placeholder="Enter recipient's PeriFi wallet address"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="150"
+                required
+              >
+
+              <button
+                type="button"
+                class="scan-wallet-button"
+                id="openScannerButton"
+              >
+                <i class="fas fa-qrcode"></i>
+                Scan wallet
+              </button>
+            </div>
+
+            <a href="/wallet/saved-addresses" class="saved-address-link">
+              <i class="fas fa-bookmark"></i>
+              Manage saved addresses
+              <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+
+          <div class="field">
+            <label for="amount">Amount</label>
+
+            <input
+              type="text"
+              id="amount"
+              placeholder="0.00"
+              inputmode="decimal"
+              autocomplete="off"
+              required
+            >
+          </div>
+
+          <div class="wallet-section">
+
+            <h3>Authorize transfer</h3>
+
+            <div class="field">
+              <label for="pin">Transaction PIN</label>
+
+              <input
+                type="password"
+                id="pin"
+                placeholder="Enter your 6-digit PIN"
+                inputmode="numeric"
+                maxlength="6"
+                pattern="[0-9]{6}"
+                autocomplete="off"
+                required
+              >
+            </div>
+
+            <div id="status" class="status"></div>
+
+            <button
+              type="submit"
+              class="send-button"
+              id="sendButton"
+              disabled
+            >
+              <i class="fas fa-paper-plane"></i>
+              Send transfer
+            </button>
+
+          </div>
+
+        </form>
+
+      </section>
+
+      <!-- Transfer information panel -->
+
+      <aside class="send-side-card">
+
+        <div class="side-card-icon">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+
+        <h3>Before you send</h3>
+
+        <p>
+          Take a moment to check your transfer details before submitting.
+          Transfers cannot be completed until the recipient approves them.
+        </p>
+
+        <div class="transfer-steps">
+
+          <div class="transfer-step">
+            <div class="transfer-step-number">01</div>
+            <div>
+              <strong>Select your wallet</strong>
+              <span>Choose the asset and network you want to send from.</span>
+            </div>
+          </div>
+
+          <div class="transfer-step">
+            <div class="transfer-step-number">02</div>
+            <div>
+              <strong>Enter recipient details</strong>
+              <span>Check the recipient's wallet address carefully.</span>
+            </div>
+          </div>
+
+          <div class="transfer-step">
+            <div class="transfer-step-number">03</div>
+            <div>
+              <strong>Confirm your transfer</strong>
+              <span>Review the details and authorize with your transaction PIN.</span>
+            </div>
+          </div>
+
+          <div class="transfer-step">
+            <div class="transfer-step-number">04</div>
+            <div>
+              <strong>Wait for approval</strong>
+              <span>The recipient must approve the pending transfer.</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="simulation-warning">
+          <strong>
+            <i class="fas fa-info-circle"></i>
+            PeriFi internal transfers
+          </strong>
+
+          Transfers currently take place between PeriFi user accounts.
+          They do not involve real cryptocurrency, bank payments or
+          blockchain transactions. No network fees are charged.
+        </div>
+
+      </aside>
+
+    </div>
+
+    <footer class="footer">
+      PeriFi · Your money, your control.
+    </footer>
+
+  </main>
+
+  <!-- QR scanner modal -->
+
+  <div id="scannerModal" class="scanner-modal hidden">
+    <div class="scanner-content">
+
+      <div class="scanner-header">
+        <h2>Scan Wallet</h2>
+
+        <button
+          type="button"
+          class="scanner-close"
+          id="closeScannerButton"
+          aria-label="Close scanner"
+        >
+          &times;
+        </button>
+      </div>
+
+      <p class="scanner-description">
+        Scan another PeriFi user's wallet QR code using your camera,
+        or choose a QR image from your device.
+      </p>
+
+      <div id="qr-reader"></div>
+
+      <p class="scanner-message" id="scannerMessage">
+        Starting camera scanner...
+      </p>
+
+      <div class="scanner-actions">
+        <button
+          type="button"
+          class="gallery-button"
+          id="uploadQrButton"
+        >
+          Choose QR image
+        </button>
+
+        <input
+          type="file"
+          id="qrImageInput"
+          accept="image/*"
+          hidden
+        >
+
+        <button
+          type="button"
+          class="scanner-cancel"
+          id="cancelScannerButton"
+        >
+          Cancel
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Transfer confirmation modal -->
+
+  <div id="confirmModal" class="confirm-modal hidden">
+    <div class="confirm-modal-content">
+
+      <h2>Confirm transfer</h2>
+
+      <p>
+        Review these details carefully. Your transfer will remain pending
+        until the recipient approves it.
+      </p>
+
+      <div id="confirmDetails" class="confirm-details"></div>
+
+      <div class="confirm-modal-actions">
+        <button
+          type="button"
+          class="cancel-confirm"
+          id="cancelConfirm"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="accept-confirm"
+          id="acceptConfirm"
+        >
+          Confirm transfer
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Transfer notification popup -->
+
+  <div id="transferToast" class="transfer-toast" role="status" aria-live="polite">
+    <div class="transfer-toast-icon" id="transferToastIcon">✓</div>
+
+    <div class="transfer-toast-content">
+      <strong id="transferToastTitle">Transfer submitted</strong>
+
+      <p id="transferToastMessage"></p>
+
+      <a href="/dashboard" class="transfer-toast-action">
+        Go to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- QR scanner library -->
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <script>
+    const walletSelect = document.getElementById("walletSelect");
+    const recipientInput = document.getElementById("recipientAddress");
+    const amountInput = document.getElementById("amount");
+    const pinInput = document.getElementById("pin");
+
+    const balanceDisplay = document.getElementById("availableBalance");
+    const assetDisplay = document.getElementById("selectedAsset");
+
+    const sendButton = document.getElementById("sendButton");
+    const statusBox = document.getElementById("status");
+
+    const confirmModal = document.getElementById("confirmModal");
+    const confirmDetails = document.getElementById("confirmDetails");
+    const cancelConfirm = document.getElementById("cancelConfirm");
+    const acceptConfirm = document.getElementById("acceptConfirm");
+
+    const scannerModal = document.getElementById("scannerModal");
+    const openScannerButton = document.getElementById("openScannerButton");
+    const closeScannerButton = document.getElementById("closeScannerButton");
+    const cancelScannerButton = document.getElementById("cancelScannerButton");
+    const uploadQrButton = document.getElementById("uploadQrButton");
+    const qrImageInput = document.getElementById("qrImageInput");
+    const scannerMessage = document.getElementById("scannerMessage");
+
+    let wallets = [];
+    let selectedWallet = null;
+    let pendingTransferDetails = null;
+    let isSubmitting = false;
+
+    let appliedSavedAddress = null;
+
+    let transferToastTimeout = null;
+    let transferStatusInterval = null;
+
+    let qrScanner = null;
+    let scannerRunning = false;
+
+    const networkNames = {
+      cash: "PeriFi Cash",
+      bitcoin: "Bitcoin Testnet4",
+      ethereum: "Ethereum Sepolia",
+      tron: "TRON Nile"
+    };
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[character]);
+    }
+
+    function showStatus(message, type) {
+      statusBox.textContent = message;
+      statusBox.className = `status ${type}`;
+    }
+
+    function clearStatus() {
+      statusBox.textContent = "";
+      statusBox.className = "status";
+    }
+
+    function showTransferToast(title, message, type = "pending") {
+      const toast = document.getElementById("transferToast");
+      const toastTitle = document.getElementById("transferToastTitle");
+      const toastMessage = document.getElementById("transferToastMessage");
+      const toastIcon = document.getElementById("transferToastIcon");
+
+      if (!toast) return;
+
+      toastTitle.textContent = title;
+      toastMessage.textContent = message;
+
+      toast.classList.remove("error", "success");
+
+      if (type === "success") {
+        toastIcon.textContent = "✓";
+        toast.classList.add("success");
+      } else if (type === "error") {
+        toastIcon.textContent = "!";
+        toast.classList.add("error");
+      } else {
+        toastIcon.textContent = "↗";
+      }
+
+      toast.classList.add("show");
+
+      clearTimeout(transferToastTimeout);
+
+      transferToastTimeout = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 6000);
+    }
+
+    function formatBalance(balance, symbol) {
+      const value = Number(balance);
+
+      if (!Number.isFinite(value)) {
+        return `${balance} ${symbol}`;
+      }
+
+      return `${value.toLocaleString(undefined, {
+        maximumFractionDigits: 12
+      })} ${symbol}`;
+    }
+
+    function updateSelectedWallet() {
+      const walletId = walletSelect.value;
+
+      selectedWallet = wallets.find(
+        wallet => String(wallet.id) === walletId
+      ) || null;
+
+      if (!selectedWallet) {
+        assetDisplay.textContent = "Select a wallet";
+        balanceDisplay.textContent = "--";
+        sendButton.disabled = true;
+        return;
+      }
+
+      const networkName =
+        networkNames[selectedWallet.network] ||
+        selectedWallet.network;
+
+      assetDisplay.textContent =
+        `${selectedWallet.name} (${selectedWallet.symbol}) · ${networkName}`;
+
+      balanceDisplay.textContent =
+        formatBalance(selectedWallet.balance, selectedWallet.symbol);
+
+      sendButton.disabled = false;
+
+      clearStatus();
+    }
+
+    function applySavedAddressFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+
+  const address = params.get("address");
+  const symbol = params.get("symbol");
+  const network = params.get("network");
+
+  // No saved address was selected.
+  if (!address && !symbol && !network) return;
+
+  // Remove the parameters after reading them.
+  const cleanUrl = new URL(window.location.href);
+
+  cleanUrl.searchParams.delete("address");
+  cleanUrl.searchParams.delete("symbol");
+  cleanUrl.searchParams.delete("network");
+
+  window.history.replaceState(
+    {},
+    document.title,
+    cleanUrl.pathname + cleanUrl.search + cleanUrl.hash
+  );
+
+  if (!address || !symbol || !network) {
+    showStatus("The saved address information is incomplete.", "error");
+    return;
+  }
+
+  // Find a wallet matching both asset and network.
+  const matchingWallet = wallets.find(wallet =>
+    String(wallet.symbol).toUpperCase() === symbol.toUpperCase() &&
+    String(wallet.network) === network
+  );
+
+  if (!matchingWallet) {
+    showStatus(
+      `You don't have a ${symbol} wallet on ${networkNames[network] || network}. Please select the correct wallet.`,
+      "error"
+    );
+    return;
+  }
+
+  // Select the matching wallet.
+  walletSelect.value = String(matchingWallet.id);
+
+  updateSelectedWallet();
+
+  // Fill the recipient address.
+  recipientInput.value = address;
+
+  appliedSavedAddress = {
+    symbol,
+    network
+  };
+
+  showStatus(
+    "Saved address loaded successfully. Please check the recipient before continuing.",
+    "success"
+  );
+}
+
+    async function loadWallets() {
+      try {
+        const response = await fetch("/api/wallet/balances", {
+          method: "GET",
+          headers: {
+            "Accept": "application/json"
+          },
+          cache: "no-store"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(
+            data.message || "Unable to load your wallets."
+          );
+        }
+
+        wallets = data.wallets || [];
+
+        walletSelect.innerHTML = "";
+
+        if (wallets.length === 0) {
+          walletSelect.innerHTML =
+            '<option value="">No wallets available</option>';
+
+          throw new Error("You do not have any available wallets.");
+        }
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Choose a wallet";
+        walletSelect.appendChild(placeholder);
+
+        wallets.forEach(wallet => {
+          const option = document.createElement("option");
+
+          option.value = wallet.id;
+          option.textContent =
+            `${wallet.symbol} · ${networkNames[wallet.network] || wallet.network}`;
+
+          walletSelect.appendChild(option);
+        });
+
+        walletSelect.value = "";
+
+        updateSelectedWallet();
+
+        // Apply a saved address if one was selected.
+        applySavedAddressFromUrl();
+
+      } catch (error) {
+        walletSelect.innerHTML =
+          '<option value="">Unable to load wallets</option>';
+
+        showStatus(error.message, "error");
+      }
+    }
+
+    /* QR scanner functions */
+
+    function setScannerMessage(message) {
+      scannerMessage.textContent = message;
+    }
+
+    async function stopQrScanner() {
+      if (!qrScanner) return;
+
+      try {
+        if (scannerRunning) {
+          await qrScanner.stop();
+          scannerRunning = false;
+        }
+
+        await qrScanner.clear();
+
+      } catch (error) {
+        console.error("Scanner cleanup error:", error);
+      }
+
+      qrScanner = null;
+    }
+
+    async function closeScanner() {
+      await stopQrScanner();
+
+      scannerModal.classList.add("hidden");
+      qrImageInput.value = "";
+    }
+
+    async function handleScannedAddress(decodedText) {
+      const address = String(decodedText || "").trim();
+
+      if (!address || address.length > 150) {
+        setScannerMessage("This QR code does not contain a valid wallet address.");
+        return;
+      }
+
+      // PeriFi receive QR codes currently contain the wallet address itself.
+      // Only fill the field; the existing transfer backend validates the recipient.
+
+      await stopQrScanner();
+
+      recipientInput.value = address;
+      recipientInput.dispatchEvent(new Event("input", { bubbles: true }));
+
+      scannerModal.classList.add("hidden");
+      qrImageInput.value = "";
+
+      showStatus(
+        "Wallet address scanned. Please check the address before continuing.",
+        "success"
+      );
+
+      recipientInput.focus();
+    }
+
+    async function openScanner() {
+      scannerModal.classList.remove("hidden");
+      setScannerMessage("Starting camera scanner...");
+
+      if (typeof Html5Qrcode === "undefined") {
+        setScannerMessage(
+          "The QR scanner library could not load. Check your internet connection and try again."
+        );
+        return;
+      }
+
+      try {
+        await stopQrScanner();
+
+        qrScanner = new Html5Qrcode("qr-reader");
+
+        await qrScanner.start(
+          { facingMode: "environment" },
+          {
+            fps: 10,
+            qrbox: {
+              width: 230,
+              height: 230
+            },
+            aspectRatio: 1
+          },
+          decodedText => {
+            handleScannedAddress(decodedText);
+          },
+          () => {
+            // Normal scanning frame: no QR code detected yet.
+          }
+        );
+
+        scannerRunning = true;
+        setScannerMessage("Point your camera at a PeriFi wallet QR code.");
+
+      } catch (error) {
+        console.error("Camera scanner error:", error);
+
+        setScannerMessage(
+          "Unable to start the camera. Allow camera permission, or choose a QR image instead."
+        );
+      }
+    }
+
+    async function scanQrImage(file) {
+      if (!file) return;
+
+      if (typeof Html5Qrcode === "undefined") {
+        setScannerMessage("The QR scanner library could not load.");
+        return;
+      }
+
+      setScannerMessage("Reading your QR image...");
+
+      try {
+        await stopQrScanner();
+
+        qrScanner = new Html5Qrcode("qr-reader");
+
+        const decodedText = await qrScanner.scanFile(file, true);
+
+        await handleScannedAddress(decodedText);
+
+      } catch (error) {
+        console.error("QR image scan error:", error);
+
+        setScannerMessage(
+          "No readable QR code was found in that image. Try another image."
+        );
+
+        if (qrScanner) {
+          try {
+            await qrScanner.clear();
+          } catch (clearError) {
+            console.error("Scanner cleanup error:", clearError);
+          }
+
+          qrScanner = null;
+        }
+      }
+    }
+
+    openScannerButton.addEventListener("click", openScanner);
+
+    closeScannerButton.addEventListener("click", closeScanner);
+    cancelScannerButton.addEventListener("click", closeScanner);
+
+    scannerModal.addEventListener("click", event => {
+      if (event.target === scannerModal) {
+        closeScanner();
+      }
+    });
+
+    uploadQrButton.addEventListener("click", () => {
+      qrImageInput.click();
+    });
+
+    qrImageInput.addEventListener("change", event => {
+      const file = event.target.files?.[0];
+
+      if (file) {
+        scanQrImage(file);
+      }
+    });
+
+    /* Existing transfer functions */
+
+    function openConfirmationModal() {
+      const networkName =
+        networkNames[selectedWallet.network] ||
+        selectedWallet.network;
+
+      const recipientAddress = recipientInput.value.trim();
+      const amount = amountInput.value.trim();
+
+      confirmDetails.innerHTML = `
+        <div class="confirm-detail-row">
+          <span>Asset</span>
+          <strong>${escapeHTML(selectedWallet.symbol)}</strong>
+        </div>
+
+        <div class="confirm-detail-row">
+          <span>Network</span>
+          <strong>${escapeHTML(networkName)}</strong>
+        </div>
+
+        <div class="confirm-detail-row">
+          <span>Amount</span>
+          <strong>${escapeHTML(amount)} ${escapeHTML(selectedWallet.symbol)}</strong>
+        </div>
+
+        <div class="confirm-detail-row">
+          <span>Recipient</span>
+          <strong>${escapeHTML(recipientAddress)}</strong>
+        </div>
+      `;
+
+      confirmModal.classList.remove("hidden");
+    }
+
+    function closeConfirmationModal() {
+      confirmModal.classList.add("hidden");
+      pendingTransferDetails = null;
+    }
+
+    async function submitTransfer() {
+      if (!pendingTransferDetails || isSubmitting) return;
+
+      isSubmitting = true;
+      acceptConfirm.disabled = true;
+      cancelConfirm.disabled = true;
+      acceptConfirm.textContent = "Submitting...";
+
+      try {
+        const response = await fetch("/api/wallet/transfer", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(pendingTransferDetails)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(
+            data.message || "Unable to submit your transfer request."
+          );
+        }
+
+        const transfer = data.transfer;
+
+        const outgoingReference =
+          transfer.sentTransaction.reference;
+
+        closeConfirmationModal();
+
+        recipientInput.value = "";
+        amountInput.value = "";
+        pinInput.value = "";
+
+        showTransferToast(
+          "Transfer submitted",
+          `${transfer.amount} ${transfer.symbol} is waiting for recipient approval. Your balance has not been deducted yet.`,
+          "pending"
+        );
+
+        if (outgoingReference) {
+          startTransferStatusCheck(outgoingReference);
+        }
+
+      } catch (error) {
+        showStatus(error.message, "error");
+
+      } finally {
+        isSubmitting = false;
+        acceptConfirm.disabled = false;
+        cancelConfirm.disabled = false;
+        acceptConfirm.textContent = "Confirm transfer";
+        sendButton.disabled = !selectedWallet;
+        sendButton.textContent = "Send";
+      }
+    }
+
+    function startTransferStatusCheck(reference) {
+      if (transferStatusInterval) {
+        clearInterval(transferStatusInterval);
+        transferStatusInterval = null;
+      }
+
+      async function checkStatus() {
+        try {
+          const response = await fetch(
+            `/api/wallet/transfer-status?reference=${encodeURIComponent(reference)}`
+          );
+
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            throw new Error(
+              data.message || "Unable to check transfer status."
+            );
+          }
+
+          const transfer = data.transfer;
+
+          if (transfer.status === "completed") {
+            clearInterval(transferStatusInterval);
+            transferStatusInterval = null;
+
+            await loadWallets();
+
+            showTransferToast(
+              "Transfer approved",
+              `${transfer.amount} ${transfer.symbol} has been sent to the recipient.`,
+              "success"
+            );
+
+          } else if (
+            transfer.status === "rejected" ||
+            transfer.status === "failed"
+          ) {
+            clearInterval(transferStatusInterval);
+            transferStatusInterval = null;
+
+            await loadWallets();
+
+            showTransferToast(
+              "Transfer rejected",
+              "Your transfer was rejected. Your balance was not deducted.",
+              "error"
+            );
+          }
+
+        } catch (error) {
+          console.error("Transfer status check failed:", error);
+        }
+      }
+
+      checkStatus();
+
+      transferStatusInterval = setInterval(checkStatus, 5000);
+    }
+
+    walletSelect.addEventListener("change", () => {
+  updateSelectedWallet();
+
+  if (!appliedSavedAddress || !selectedWallet) return;
+
+  const matchesSavedAddress =
+    String(selectedWallet.symbol).toUpperCase() ===
+      appliedSavedAddress.symbol.toUpperCase() &&
+    String(selectedWallet.network) === appliedSavedAddress.network;
+
+  if (!matchesSavedAddress) {
+    recipientInput.value = "";
+    appliedSavedAddress = null;
+
+    showStatus(
+      "Recipient address cleared because you selected a different asset or network.",
+      "info"
+    );
+  }
+});
+
+    document.getElementById("sendForm").addEventListener(
+      "submit",
+      event => {
+        event.preventDefault();
+
+        clearStatus();
+
+        if (!selectedWallet) {
+          showStatus("Please select a wallet.", "error");
+          return;
+        }
+
+        const recipientAddress = recipientInput.value.trim();
+        const amount = amountInput.value.trim();
+        const pin = pinInput.value;
+
+        if (!recipientAddress) {
+          showStatus("Enter the recipient's wallet address.", "error");
+          return;
+        }
+
+        if (
+          selectedWallet.wallet_address &&
+          recipientAddress === selectedWallet.wallet_address
+        ) {
+          showStatus(
+            "You cannot send funds to your own wallet address.",
+            "error"
+          );
+          return;
+        }
+
+        if (
+          !/^(0|[1-9]\d{0,17})(\.\d{1,12})?$/.test(amount) ||
+          Number(amount) <= 0
+        ) {
+          showStatus("Enter a valid amount greater than zero.", "error");
+          return;
+        }
+
+        if (!/^\d{6}$/.test(pin)) {
+          showStatus("Enter your 6-digit Transaction PIN.", "error");
+          return;
+        }
+
+        pendingTransferDetails = {
+          walletId: selectedWallet.id,
+          recipientAddress,
+          amount,
+          pin
+        };
+
+        openConfirmationModal();
+      }
+    );
+
+    cancelConfirm.addEventListener("click", () => {
+      closeConfirmationModal();
+    });
+
+    acceptConfirm.addEventListener("click", () => {
+      submitTransfer();
+    });
+
+    confirmModal.addEventListener("click", event => {
+      if (event.target === confirmModal && !isSubmitting) {
+        closeConfirmationModal();
+      }
+    });
+
+    loadWallets();
+  </script>
+
+</body>
+</html>

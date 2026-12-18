@@ -1,0 +1,461 @@
+
+/* =========================================================
+   PERIFI — SHARED MAIN NAVIGATION
+   Matches Dashboard Navigation
+   Dark / Light Theme Compatible
+========================================================= */
+
+/* Dashboard theme variables */
+:root {
+  --wallet-panel: var(--bg-secondary);
+  --wallet-panel-light: var(--bg-card);
+  --wallet-border: var(--border-color);
+  --wallet-text: var(--text-primary);
+  --wallet-muted: var(--text-secondary);
+  --wallet-purple: var(--accent);
+  --wallet-purple-light: var(--accent);
+  --wallet-transition: .25s ease;
+}
+
+/* ---------------------------------------------------------
+   TOPBAR
+--------------------------------------------------------- */
+
+.topbar {
+  min-height: 78px;
+  padding: 0 max(5%, calc((100% - 1440px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: color-mix(in srgb, var(--wallet-panel) 91%, transparent);
+  border-bottom: 1px solid var(--wallet-border);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+/* ---------------------------------------------------------
+   BRAND
+--------------------------------------------------------- */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--wallet-text);
+  text-decoration: none;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -1.3px;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  color: var(--wallet-text);
+}
+
+.brand > span:last-child > span {
+  color: var(--wallet-purple-light);
+}
+
+.brand-mark {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #a58aff, #6342d9);
+  box-shadow: 0 5px 22px rgba(129, 92, 255, 0.32);
+  color: white;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: 0;
+}
+
+/* ---------------------------------------------------------
+   NAVIGATION LINKS
+--------------------------------------------------------- */
+
+.main-nav,
+.topbar-nav {
+  height: 78px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.main-nav a,
+.topbar-nav a {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  position: relative;
+  color: var(--wallet-muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color var(--wallet-transition);
+}
+
+.main-nav a:hover,
+.main-nav a.active,
+.topbar-nav a:hover,
+.topbar-nav a.active {
+  color: var(--wallet-text);
+}
+
+/* Purple active underline */
+
+.main-nav a.active::after,
+.topbar-nav a.active::after {
+  content: "";
+  height: 3px;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(
+    90deg,
+    var(--wallet-purple),
+    #b49aff
+  );
+  border-radius: 5px 5px 0 0;
+  box-shadow: 0 0 13px
+    color-mix(in srgb, var(--wallet-purple) 55%, transparent);
+}
+
+/* ---------------------------------------------------------
+   RIGHT SIDE CONTROLS
+--------------------------------------------------------- */
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex-shrink: 0;
+}
+
+.topbar-right form {
+  margin: 0;
+}
+
+.theme-toggle-form {
+  margin: 0;
+}
+
+.logout-button,
+.settings-link,
+.theme-toggle-button {
+  width: 41px;
+  height: 41px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--wallet-border);
+  border-radius: 12px;
+  background: var(--wallet-panel-light);
+  color: var(--wallet-muted);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all var(--wallet-transition);
+}
+
+.logout-button {
+  font-size: 20px;
+}
+
+.settings-link,
+.theme-toggle-button {
+  font-size: 19px;
+}
+
+.logout-button:hover,
+.settings-link:hover,
+.theme-toggle-button:hover {
+  color: var(--wallet-purple);
+  border-color: var(--wallet-purple);
+  background: color-mix(
+    in srgb,
+    var(--wallet-purple) 9%,
+    var(--wallet-panel)
+  );
+  transform: translateY(-2px);
+}
+
+/* ---------------------------------------------------------
+   NOTIFICATION BELL
+--------------------------------------------------------- */
+
+.notification-wrapper {
+  position: relative;
+}
+
+.notification-bell {
+  position: relative;
+  width: 41px;
+  height: 41px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--wallet-text);
+  font-size: 19px;
+  cursor: pointer;
+  transition: all var(--wallet-transition);
+}
+
+.notification-bell:hover {
+  background: color-mix(
+    in srgb,
+    var(--wallet-purple) 9%,
+    transparent
+  );
+  border-color: var(--wallet-border);
+  color: var(--wallet-purple);
+}
+
+.notification-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 20px;
+  background: #e05252;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 750;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--wallet-panel);
+}
+
+.notification-wrapper .hidden {
+  display: none;
+}
+
+/* ---------------------------------------------------------
+   NOTIFICATION DROPDOWN
+--------------------------------------------------------- */
+
+.notification-dropdown {
+  position: absolute;
+  top: calc(100% + 13px);
+  right: 0;
+  width: 360px;
+  max-width: calc(100vw - 30px);
+  background: var(--wallet-panel);
+  color: var(--wallet-text);
+  border: 1px solid var(--wallet-border);
+  border-radius: 17px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px;
+  border-bottom: 1px solid var(--wallet-border);
+}
+
+.notification-header h3 {
+  margin: 0;
+  color: var(--wallet-text);
+  font-size: 15px;
+}
+
+.notification-header span {
+  color: var(--wallet-muted);
+  font-size: 12px;
+}
+
+.notification-list {
+  max-height: 370px;
+  overflow-y: auto;
+}
+
+.notification-empty {
+  padding: 30px 15px;
+  text-align: center;
+  color: var(--wallet-muted);
+  font-size: 13px;
+}
+
+.notification-view-all {
+  display: block;
+  padding: 15px;
+  text-align: center;
+  color: var(--wallet-purple);
+  text-decoration: none;
+  border-top: 1px solid var(--wallet-border);
+  font-size: 13px;
+  font-weight: 650;
+  transition: background var(--wallet-transition);
+}
+
+.notification-view-all:hover {
+  background: var(--wallet-panel-light);
+}
+
+.notification-item {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--wallet-border);
+  color: var(--wallet-text);
+  cursor: pointer;
+  transition: background var(--wallet-transition);
+}
+
+.notification-item:hover {
+  background: var(--wallet-panel-light);
+}
+
+.notification-item.unread {
+  background: color-mix(
+    in srgb,
+    var(--wallet-purple) 9%,
+    transparent
+  );
+  border-left: 3px solid var(--wallet-purple);
+}
+
+.notification-item-content strong {
+  display: block;
+  color: var(--wallet-text);
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.notification-item-content p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--wallet-muted);
+  margin: 0 0 8px;
+}
+
+.notification-item-content small {
+  font-size: 10px;
+  color: var(--wallet-muted);
+}
+
+/* ---------------------------------------------------------
+   RESPONSIVE NAVIGATION
+--------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  .topbar {
+    padding: 0 4%;
+  }
+
+  .main-nav,
+  .topbar-nav {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 850px) {
+  .topbar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 15px 24px 0;
+  }
+
+  .main-nav,
+  .topbar-nav {
+    order: 3;
+    width: 100%;
+    height: 48px;
+    justify-content: flex-start;
+    gap: 28px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .main-nav::-webkit-scrollbar,
+  .topbar-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .main-nav a,
+  .topbar-nav a {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    padding: 14px 18px 0;
+    gap: 12px;
+  }
+
+  .brand {
+    font-size: 23px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .topbar-right {
+    gap: 7px;
+  }
+
+  .user-details {
+    display: none;
+  }
+
+  .user-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .main-nav,
+  .topbar-nav {
+    gap: 24px;
+    height: 45px;
+  }
+
+  .main-nav a,
+  .topbar-nav a {
+    font-size: 12px;
+  }
+
+  .notification-dropdown {
+    right: -48px;
+    max-width: calc(100vw - 25px);
+  }
+}
+
+@media (max-width: 420px) {
+  .brand {
+    font-size: 21px;
+  }
+
+  .logout-button,
+  .settings-link,
+  .theme-toggle-button {
+    width: 33px;
+    height: 33px;
+  }
+}
+
+/* ---------------------------------------------------------
+   ACCESSIBILITY
+--------------------------------------------------------- */
+
+.topbar a:focus-visible,
+.topbar button:focus-visible {
+  outline: 2px solid var(--wallet-purple);
+  outline-offset: 3px;
+}

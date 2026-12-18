@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account | PeriFi</title>
+
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body class="auth-page">
+
+  <main class="auth-layout">
+
+    <!-- Left branding section -->
+    <section class="auth-visual">
+
+      <a href="/" class="brand">
+        peri<span>fi</span>
+      </a>
+
+      <div class="visual-content">
+        <span class="visual-label">YOUR FINANCIAL SPACE</span>
+
+        <h1>
+          Your assets.<br>
+          Your <span>control.</span>
+        </h1>
+
+        <p>
+          A simpler way to manage your digital assets,
+          track your portfolio and stay in control of your money.
+        </p>
+
+        <div class="visual-preview">
+          <div class="preview-top">
+            <span>PORTFOLIO OVERVIEW</span>
+            <span class="preview-indicator">● LIVE MARKET</span>
+          </div>
+
+          <div class="preview-balance">
+            <span>Total balance</span>
+            <h2>$24,680.50</h2>
+            <span class="preview-change">+4.28% this month</span>
+          </div>
+
+          <div class="preview-chart">
+            <div class="chart-line"></div>
+          </div>
+
+          <div class="preview-assets">
+            <span>BTC <strong>Bitcoin</strong></span>
+            <span>ETH <strong>Ethereum</strong></span>
+            <span>USDT <strong>Tether</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="visual-footer">
+        <span>© 2026 PeriFi</span>
+        <span>Built for better financial control.</span>
+      </div>
+
+    </section>
+
+
+    <!-- Right registration section -->
+    <section class="auth-form-section">
+
+      <div class="auth-form-container">
+
+        <div class="auth-mobile-brand">
+          <a href="/" class="brand">peri<span>fi</span></a>
+        </div>
+
+        <div class="form-heading">
+          <span class="form-eyebrow">GET STARTED</span>
+          <h2>Create your account</h2>
+          <p>Enter your details to get started with PeriFi.</p>
+        </div>
+
+        <% if (flashMessage) { %>
+          <div class="alert <%= flashType %>">
+            <%= flashMessage %>
+          </div>
+        <% } %>
+
+        <form action="/register" method="POST">
+
+          <div class="form-group">
+            <label for="fullName">Full name</label>
+            <input
+              type="text"
+              id="fullName"
+              name="fullName"
+              placeholder="Your full name"
+              autocomplete="name"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="At least 8 characters"
+              minlength="8"
+              autocomplete="new-password"
+              required
+            >
+          </div>
+
+          <button type="submit" class="auth-submit">
+            Create account
+            <span>→</span>
+          </button>
+
+        </form>
+
+        <p class="auth-switch">
+          Already have an account?
+          <a href="/login">Sign in</a>
+        </p>
+
+        <p class="auth-legal">
+          By creating an account, you agree to use PeriFi responsibly.
+        </p>
+
+      </div>
+
+    </section>
+
+  </main>
+<script src="/js/auth.js"></script>
+</body>
+</html>

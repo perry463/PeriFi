@@ -1,0 +1,2070 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="<%= currentUser.theme_preference || 'dark' %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Settings | PeriFi</title>
+
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/settings.css">
+
+  <style>
+  .pin-security {
+    margin-top: 22px;
+    padding: 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--card-bg);
+  }
+
+  .pin-security h3 {
+    margin: 0 0 8px;
+  }
+
+  .pin-security p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .pin-status {
+    margin: 12px 0;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .pin-form {
+    display: none;
+    margin-top: 18px;
+  }
+
+  .pin-form .form-group {
+    margin-bottom: 16px;
+  }
+
+  .pin-form input {
+    width: 100%;
+  }
+
+  .pin-message {
+    display: none;
+    margin-top: 14px;
+    font-size: 13px;
+  }
+
+  .pin-message.success {
+    display: block;
+    color: #b5f36b;
+  }
+
+  .pin-message.error {
+    display: block;
+    color: #ff7777;
+  }
+  .pin-recovery {
+  margin-top: 24px;
+}
+
+
+.active-sessions-section {
+  margin-top: 22px;
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--card-bg);
+}
+
+.active-sessions-header,
+.sessions-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.active-sessions-header h3 {
+  margin: 0 0 8px;
+}
+
+.active-sessions-header p,
+.sessions-footer p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.sessions-list {
+  margin-top: 22px;
+}
+
+.session-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.session-device {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.session-device-icon {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(181, 243, 107, 0.10);
+  font-size: 21px;
+}
+
+.session-device-info {
+  min-width: 0;
+}
+
+.session-device-info strong {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.session-device-info p {
+  margin: 5px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.current-session-label {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: rgba(181, 243, 107, 0.12);
+  color: #b5f36b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.session-logout-button,
+.sessions-logout-all {
+  padding: 9px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: transparent;
+  color: #ff7777;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.session-logout-button:hover,
+.sessions-logout-all:hover {
+  background: rgba(255, 119, 119, 0.10);
+}
+
+.session-logout-button:disabled,
+.sessions-logout-all:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sessions-footer {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
+}
+
+.sessions-footer strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+.sessions-message {
+  display: none;
+  margin-top: 15px;
+  font-size: 13px;
+}
+
+.sessions-message.success {
+  display: block;
+  color: #b5f36b;
+}
+
+.sessions-message.error {
+  display: block;
+  color: #ff7777;
+}
+
+.sessions-loading,
+.sessions-empty {
+  color: var(--text-secondary);
+  font-size: 13px;
+  padding: 18px 0;
+}
+
+@media (max-width: 600px) {
+  .active-sessions-header,
+  .sessions-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .session-item {
+    align-items: flex-start;
+  }
+
+  .session-logout-button {
+    margin-top: 5px;
+  }
+}
+
+
+.confirmation-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(5px);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.confirmation-overlay.active {
+  display: flex;
+}
+
+.confirmation-modal {
+  width: 100%;
+  max-width: 400px;
+  padding: 25px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+}
+
+.confirmation-modal h3 {
+  margin: 0 0 10px;
+  color: var(--text-primary);
+}
+
+.confirmation-modal p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.confirmation-actions button {
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.confirmation-cancel {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.confirmation-danger {
+  background: #ff7777;
+  border: 1px solid #ff7777;
+  color: #fff;
+}
+
+
+
+/* Password & Login */
+.password-option {
+  display: block;
+  width: 100%;
+}
+
+.password-option-heading {
+  margin-bottom: 22px;
+}
+
+.password-option-heading strong {
+  color: var(--text-primary);
+  font-size: 15px;
+}
+
+.password-option-heading p,
+.password-code-info p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin-top: 6px;
+  line-height: 1.6;
+}
+
+.password-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.password-option .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 17px;
+}
+
+.password-option .form-group label {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.password-option .form-group input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  outline: none;
+  font-size: 14px;
+}
+
+.password-option .form-group input:focus {
+  border-color: #22c55e;
+}
+
+.settings-btn {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 9px;
+  background: #16a34a;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.settings-btn:hover {
+  background: #15803d;
+}
+
+.settings-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.password-message {
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.password-message.success {
+  background: rgba(34, 197, 94, 0.12);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.25);
+}
+
+.password-message.error {
+  background: rgba(239, 68, 68, 0.10);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.password-code-info {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  padding: 16px;
+  border-radius: 9px;
+  margin-bottom: 18px;
+}
+
+.password-code-info strong {
+  color: var(--text-primary);
+}
+
+.password-resend-btn {
+  display: block;
+  margin-top: 14px;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: #22c55e;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.password-resend-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.password-option [hidden] {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .password-fields {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .password-option .settings-btn {
+    width: 100%;
+  }
+}
+
+
+</style>
+</head>
+
+<body>
+
+  <main class="settings-page">
+
+    <header class="settings-header">
+      <div>
+        <a href="/dashboard" class="back-link">
+          ← Back to Dashboard
+        </a>
+
+        <h1>Settings</h1>
+        <p>Manage your PeriFi account and preferences.</p>
+      </div>
+    </header>
+
+    <% if (flashMessage) { %>
+      <div class="flash-message <%= flashType %>">
+        <%= flashMessage %>
+      </div>
+    <% } %>
+
+    <div class="settings-layout">
+
+      <!-- Settings Navigation -->
+      <aside class="settings-nav">
+
+        <div class="settings-nav-heading">
+          ACCOUNT SETTINGS
+        </div>
+
+        <a href="#profile" class="settings-nav-link active">
+          <span>👤</span>
+          Profile
+        </a>
+
+        <a href="#security" class="settings-nav-link">
+          <span>🛡</span>
+          Security
+        </a>
+
+        <a href="#appearance" class="settings-nav-link">
+          <span>◐</span>
+          Appearance
+        </a>
+
+        <a href="#preferences" class="settings-nav-link">
+          <span>⚙</span>
+          Preferences
+        </a>
+
+        <a href="#notifications" class="settings-nav-link">
+          <span>♧</span>
+          Notifications
+        </a>
+
+        <div class="settings-nav-heading">
+          WALLET
+        </div>
+
+        <a href="#wallet-preferences" class="settings-nav-link">
+          <span>◈</span>
+          Wallet Preferences
+        </a>
+
+        <div class="settings-nav-heading">
+          ACCOUNT
+        </div>
+
+        <a href="#account-management" class="settings-nav-link">
+          <span>▣</span>
+          Account Management
+        </a>
+
+      </aside>
+
+      <!-- Settings Content -->
+      <div class="settings-content">
+
+       
+<!-- Profile -->
+<section class="settings-card" id="profile">
+
+  <div class="settings-card-header">
+    <div>
+      <h2>Profile Information</h2>
+      <p>Manage the personal information associated with your account.</p>
+    </div>
+  </div>
+
+  <div class="profile-summary">
+    <div class="profile-avatar">
+      <%= currentUser.full_name.charAt(0).toUpperCase() %>
+    </div>
+
+    <div>
+      <strong><%= currentUser.full_name %></strong>
+      <p><%= currentUser.email %></p>
+    </div>
+  </div>
+
+  <form action="/settings/profile" method="POST">
+
+    <div class="form-group">
+      <label for="fullName">Full Name</label>
+
+      <input
+        type="text"
+        id="fullName"
+        name="fullName"
+        value="<%= currentUser.full_name %>"
+        maxlength="120"
+        required
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email Address</label>
+
+      <input
+        type="email"
+        id="email"
+        value="<%= currentUser.email %>"
+        readonly
+        aria-describedby="emailNotice"
+      >
+
+      <small id="emailNotice">
+        Your email address is linked to your account and cannot currently be changed.
+      </small>
+    </div>
+
+    <button type="submit" class="save-button">
+      Save Changes
+    </button>
+
+  </form>
+
+</section>
+
+
+        <!-- Security -->
+        <section class="settings-card" id="security">
+
+          <div class="settings-card-header">
+            <div>
+              <h2>Security</h2>
+              <p>Keep your PeriFi account protected.</p>
+            </div>
+          </div>
+
+          <div class="settings-option">
+            <div>
+              <strong>Email Verification</strong>
+              <p>Your email verification status.</p>
+            </div>
+
+            <span class="status-pill <%= currentUser.email_verified ? 'verified' : 'unverified' %>">
+              <%= currentUser.email_verified ? "Verified" : "Not Verified" %>
+            </span>
+          </div>
+          <div class="pin-security">
+
+  <h3>Transaction PIN</h3>
+
+  <p>
+    Protect your PeriFi transactions with a six-digit security PIN.
+    You'll need it when performing sensitive transactions.
+  </p>
+
+  <div id="pinStatus" class="pin-status">
+    Checking PIN status...
+  </div>
+
+  <form id="pinSetupForm" class="pin-form">
+
+    <div class="form-group">
+      <label for="transactionPin">Create 6-digit PIN</label>
+
+      <input
+        type="password"
+        id="transactionPin"
+        inputmode="numeric"
+        pattern="[0-9]{6}"
+        maxlength="6"
+        minlength="6"
+        autocomplete="new-password"
+        placeholder="Enter your PIN"
+        required
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="confirmTransactionPin">Confirm PIN</label>
+
+      <input
+        type="password"
+        id="confirmTransactionPin"
+        inputmode="numeric"
+        pattern="[0-9]{6}"
+        maxlength="6"
+        minlength="6"
+        autocomplete="new-password"
+        placeholder="Confirm your PIN"
+        required
+      >
+    </div>
+
+    <button type="submit" class="save-button" id="pinSubmitButton">
+      Set Transaction PIN
+    </button>
+
+  </form>
+  <div id="pinChangeContainer" style="display: none;">
+  <button
+    type="button"
+    class="save-button"
+    id="showChangePinButton"
+  >
+    Change Transaction PIN
+  </button>
+
+  <form id="pinChangeForm" class="pin-form">
+    <div class="form-group">
+      <label for="currentPin">Current PIN</label>
+      <input
+        type="password"
+        id="currentPin"
+        inputmode="numeric"
+        pattern="[0-9]{6}"
+        maxlength="6"
+        autocomplete="current-password"
+        placeholder="Enter current PIN"
+        required
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="newPin">New PIN</label>
+      <input
+        type="password"
+        id="newPin"
+        inputmode="numeric"
+        pattern="[0-9]{6}"
+        maxlength="6"
+        autocomplete="new-password"
+        placeholder="Enter new PIN"
+        required
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="confirmNewPin">Confirm New PIN</label>
+      <input
+        type="password"
+        id="confirmNewPin"
+        inputmode="numeric"
+        pattern="[0-9]{6}"
+        maxlength="6"
+        autocomplete="new-password"
+        placeholder="Confirm new PIN"
+        required
+      >
+    </div>
+
+    <button
+      type="submit"
+      class="save-button"
+      id="changePinSubmitButton"
+    >
+      Update PIN
+    </button>
+  </form>
+  <div class="pin-recovery">
+  <button
+    type="button"
+    class="save-button"
+    id="showForgotPinButton"
+  >
+    Forgot PIN?
+  </button>
+
+  <div id="pinRecoveryForm" class="pin-form">
+
+    <p>
+      We'll send a six-digit verification code to your registered email.
+    </p>
+
+    <button
+      type="button"
+      class="save-button"
+      id="sendPinCodeButton"
+    >
+      Send Verification Code
+    </button>
+
+    <form id="resetPinForm" style="display: none; margin-top: 20px;">
+
+      <div class="form-group">
+        <label for="pinResetCode">Email Verification Code</label>
+        <input
+          type="text"
+          id="pinResetCode"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          maxlength="6"
+          placeholder="Enter 6-digit code"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="resetNewPin">New Transaction PIN</label>
+        <input
+          type="password"
+          id="resetNewPin"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          maxlength="6"
+          autocomplete="new-password"
+          placeholder="Enter new PIN"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="confirmResetPin">Confirm New PIN</label>
+        <input
+          type="password"
+          id="confirmResetPin"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          maxlength="6"
+          autocomplete="new-password"
+          placeholder="Confirm new PIN"
+          required
+        >
+      </div>
+
+      <button
+        type="submit"
+        class="save-button"
+        id="resetPinSubmitButton"
+      >
+        Reset Transaction PIN
+      </button>
+
+      <button
+        type="button"
+        class="save-button"
+        id="resendPinCodeButton"
+        style="margin-top: 12px;"
+      >
+        Resend Code
+      </button>
+
+    </form>
+  </div>
+</div>
+</div>
+
+  <div id="pinMessage" class="pin-message"></div>
+
+</div>
+
+
+<div class="settings-option password-option">
+  <div class="password-option-heading">
+    <strong>Password & Login</strong>
+    <p>Change your account password and keep your account secure.</p>
+  </div>
+
+  <div id="passwordMessage" class="password-message" role="status" aria-live="polite" hidden></div>
+
+  <form id="passwordChangeForm">
+    <div class="password-fields">
+      <div class="form-group">
+        <label for="currentPassword">Current password</label>
+        <input
+          type="password"
+          id="currentPassword"
+          autocomplete="current-password"
+          placeholder="Enter your current password"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="newPassword">New password</label>
+        <input
+          type="password"
+          id="newPassword"
+          autocomplete="new-password"
+          minlength="8"
+          placeholder="At least 8 characters"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm new password</label>
+        <input
+          type="password"
+          id="confirmPassword"
+          autocomplete="new-password"
+          minlength="8"
+          placeholder="Enter your new password again"
+          required
+        >
+      </div>
+    </div>
+
+    <button type="submit" id="requestPasswordCodeBtn" class="settings-btn">
+      Send verification code
+    </button>
+  </form>
+
+  <div id="passwordCodePanel" hidden>
+    <div class="password-code-info">
+      <strong>Email verification required</strong>
+      <p>We've sent a six-digit verification code to your registered email address.</p>
+    </div>
+
+    <form id="passwordCodeForm">
+      <div class="form-group">
+        <label for="passwordVerificationCode">Verification code</label>
+        <input
+          type="text"
+          id="passwordVerificationCode"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="[0-9]{6}"
+          placeholder="Enter 6-digit code"
+          required
+        >
+      </div>
+
+      <button type="submit" id="verifyPasswordCodeBtn" class="settings-btn">
+        Verify and change password
+      </button>
+
+      <button type="button" id="resendPasswordCodeBtn" class="password-resend-btn">
+        Resend verification code
+      </button>
+    </form>
+  </div>
+</div>
+
+                     
+<div class="active-sessions-section">
+
+  <div class="active-sessions-header">
+    <div>
+      <h3>Active Sessions</h3>
+      <p>
+        Review devices signed into your PeriFi account and remove
+        any sessions you don't recognize.
+      </p>
+    </div>
+
+    <button type="button" class="save-button" id="refreshSessionsButton">
+      Refresh
+    </button>
+  </div>
+
+  <div id="sessionsMessage" class="sessions-message"></div>
+
+  <div id="sessionsList" class="sessions-list">
+    <p class="sessions-loading">Loading your active devices...</p>
+  </div>
+
+  <div class="sessions-footer">
+    <div>
+      <strong>Sign out other devices</strong>
+      <p>Keep this device signed in and end all other sessions.</p>
+    </div>
+
+    <button
+      type="button"
+      class="sessions-logout-all"
+      id="logoutOtherSessionsButton"
+    >
+      Sign Out All Other Devices
+    </button>
+  </div>
+
+</div>
+
+
+         
+
+        </section>
+
+        <!-- Appearance -->
+        <section class="settings-card" id="appearance">
+
+          <div class="settings-card-header">
+            <div>
+              <h2>Appearance</h2>
+              <p>Personalize how PeriFi looks on your device.</p>
+            </div>
+          </div>
+
+          <form action="/settings/theme" method="POST">
+
+            <div class="form-group">
+              <label for="theme">Choose Theme</label>
+
+              <select id="theme" name="theme">
+                <option
+                  value="dark"
+                  <%= currentUser.theme_preference === "dark" ? "selected" : "" %>
+                >
+                  Dark Mode
+                </option>
+
+                <option
+                  value="light"
+                  <%= currentUser.theme_preference === "light" ? "selected" : "" %>
+                >
+                  Light Mode
+                </option>
+
+                <option
+                  value="system"
+                  <%= currentUser.theme_preference === "system" ? "selected" : "" %>
+                >
+                  System Default
+                </option>
+              </select>
+
+              <small>
+                System Default automatically follows your device's appearance setting.
+              </small>
+            </div>
+
+            <button type="submit" class="save-button">
+              Save Appearance
+            </button>
+
+          </form>
+
+        </section>
+
+        <!-- Preferences -->
+        <section class="settings-card" id="preferences">
+
+          <div class="settings-card-header">
+            <div>
+              <h2>Preferences</h2>
+              <p>Customize your general account preferences.</p>
+            </div>
+          </div>
+
+          <!-- Display Currency -->
+          <form action="/settings/currency" method="POST">
+
+            <div class="form-group">
+              <label for="currency">Display Currency</label>
+
+              <select id="currency" name="currency" required>
+                <option value="USD" <%= (currentUser.display_currency || "USD") === "USD" ? "selected" : "" %>>
+                  US Dollar (USD)
+                </option>
+
+                <option value="EUR" <%= currentUser.display_currency === "EUR" ? "selected" : "" %>>
+                  Euro (EUR)
+                </option>
+
+                <option value="GBP" <%= currentUser.display_currency === "GBP" ? "selected" : "" %>>
+                  British Pound (GBP)
+                </option>
+
+                <option value="NGN" <%= currentUser.display_currency === "NGN" ? "selected" : "" %>>
+                  Nigerian Naira (NGN)
+                </option>
+              </select>
+            </div>
+
+            <button type="submit" class="save-button">
+              Save Currency
+            </button>
+
+          </form>
+
+        </section>
+
+       <!-- Notifications -->
+<section class="settings-card" id="notifications">
+
+  <div class="settings-card-header">
+    <div>
+      <h2>Notifications</h2>
+      <p>Choose which updates you want to receive from PeriFi.</p>
+    </div>
+  </div>
+
+  <form action="/settings/notifications" method="POST">
+
+    <div class="notification-group">
+      <h3>Transaction Notifications</h3>
+      <p>Stay updated on activity involving your wallets.</p>
+
+      <div class="settings-option">
+        <div>
+          <strong>Deposits Received</strong>
+          <p>Get notified when a deposit is confirmed.</p>
+        </div>
+        <label class="notification-toggle">
+          <input
+            type="checkbox"
+            name="depositNotifications"
+            <%= notificationPreferences?.deposit_notifications !== false ? "checked" : "" %>
+          >
+          <span></span>
+        </label>
+      </div>
+
+      <div class="settings-option">
+        <div>
+          <strong>Withdrawals</strong>
+          <p>Get notified when a withdrawal is completed.</p>
+        </div>
+        <label class="notification-toggle">
+          <input
+            type="checkbox"
+            name="withdrawalNotifications"
+            <%= notificationPreferences?.withdrawal_notifications !== false ? "checked" : "" %>
+          >
+          <span></span>
+        </label>
+      </div>
+
+      <div class="settings-option">
+        <div>
+          <strong>Transaction Activity</strong>
+          <p>Get notified about crypto sales, swaps and transfers.</p>
+        </div>
+        <label class="notification-toggle">
+          <input
+            type="checkbox"
+            name="transactionNotifications"
+            <%= notificationPreferences?.transaction_notifications !== false ? "checked" : "" %>
+          >
+          <span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="notification-group">
+      <h3>Security Notifications</h3>
+      <p>Manage alerts relating to your account security.</p>
+
+      <div class="settings-option">
+        <div>
+          <strong>Security Changes</strong>
+          <p>Control notifications for important account security changes.</p>
+        </div>
+        <label class="notification-toggle">
+          <input
+            type="checkbox"
+            name="securityNotifications"
+            <%= notificationPreferences?.security_notifications !== false ? "checked" : "" %>
+          >
+          <span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="notification-group">
+      <h3>Market Notifications</h3>
+      <p>Manage cryptocurrency price alert preferences.</p>
+
+      <div class="settings-option">
+        <div>
+          <strong>Price Alerts</strong>
+          <p>Control notifications for cryptocurrency price alerts.</p>
+        </div>
+        <label class="notification-toggle">
+          <input
+            type="checkbox"
+            name="priceNotifications"
+            <%= notificationPreferences?.price_notifications === true ? "checked" : "" %>
+          >
+          <span></span>
+        </label>
+      </div>
+    </div>
+
+    <button type="submit" class="save-button">
+      Save Notification Preferences
+    </button>
+
+  </form>
+
+</section>
+
+     
+<!-- Wallet Preferences -->
+
+<section class="settings-card" id="wallet-preferences">
+  <div class="settings-card-header">
+    <div>
+      <h2>Wallet Preferences</h2>
+      <p>Manage how your wallets behave and how you interact with them.</p>
+    </div>
+  </div>
+
+  <div class="notification-group">
+    <h3>Wallet Display</h3>
+    <p>Personalize how your wallet information is displayed.</p>
+
+    <div class="settings-option">
+      <div>
+        <strong>Default Wallet</strong>
+        <p>Choose your preferred wallet for quick access.</p>
+      </div>
+
+      <form action="/settings/default-wallet" method="POST"
+            style="display: flex; align-items: center; gap: 10px;">
+
+        <select name="assetId" required
+                style="padding: 9px; border-radius: 8px; background: var(--card-bg); color: var(--text-primary); border: 1px solid var(--border-color);">
+
+          <option value="">Choose wallet</option>
+
+          <% wallets.forEach(wallet => { %>
+            <option
+              value="<%= wallet.asset_id %>"
+              <%= String(currentUser.default_wallet_asset_id) === String(wallet.asset_id) ? "selected" : "" %>>
+              <%= wallet.symbol %> - <%= wallet.network %>
+            </option>
+          <% }) %>
+
+        </select>
+
+        <button type="submit" class="save-button">Save</button>
+      </form>
+    </div>
+
+    <div class="settings-option">
+      <div>
+        <strong>Hide Wallet Balances</strong>
+        <p>Keep your wallet balances hidden when viewing your dashboard.</p>
+      </div>
+
+      <form action="/settings/hide-balances" method="POST">
+        <label class="notification-toggle">
+          <input
+            type="checkbox"
+            name="hideBalances"
+            <%= currentUser.hide_wallet_balances ? "checked" : "" %>
+            onchange="this.form.submit()"
+          >
+          <span></span>
+        </label>
+      </form>
+    </div>
+  </div>
+
+  <!-- <div class="notification-group">
+    <h3>Wallet Management</h3>
+    <p>Manage your saved addresses and supported networks.</p>
+
+    <div class="settings-option">
+      <div>
+        <strong>Address Book</strong>
+        <p>Save trusted wallet addresses for future transactions.</p>
+      </div>
+      <span class="coming-soon">Coming next</span>
+    </div>
+  </div> -->
+
+  <div class="notification-group">
+    <h3>Transaction Preferences</h3>
+    <p>Manage additional transaction safeguards.</p>
+
+   
+  </div>
+</section>
+
+
+
+<!-- Account Management -->
+<section class="settings-card danger-card" id="account-management">
+
+  <div class="settings-card-header">
+    <div>
+      <h2>Account Management</h2>
+      <p>Manage your account data and account lifecycle.</p>
+    </div>
+  </div>
+
+    <div class="settings-option">
+      <div>
+        <strong>Export Account Data</strong>
+        <p>Download a copy of your PeriFi account information.</p>
+      </div>
+
+      <a href="/settings/export"      class="sessions-logout-all">
+      <i class="fas fa-download"></i>
+       Export Data
+       </a>
+    </div>
+
+
+<div class="settings-option">
+  <div>
+    <strong>Delete Account</strong>
+    <p>Permanently close your PeriFi account. This action cannot be undone.</p>
+  </div>
+
+  <button
+    type="button"
+    class="sessions-logout-all"
+    onclick="document.getElementById('delete-account-modal').showModal()"
+  >
+    Delete Account
+  </button>
+</div>
+
+<dialog id="delete-account-modal" class="settings-modal">
+  <form action="/settings/delete-account" method="POST">
+    <h3>Delete your account?</h3>
+
+    <p>
+  This action is permanent. Your account and personal information
+  will be removed. Some transaction records may be retained for
+  financial record-keeping, without your account details.
+  You must withdraw or transfer all remaining balances first.
+</p>
+
+    <label for="delete-password">Current password</label>
+    <input
+      type="password"
+      id="delete-password"
+      name="password"
+      autocomplete="current-password"
+      required
+    >
+
+    <label for="delete-confirmation">Type DELETE to confirm</label>
+    <input
+      type="text"
+      id="delete-confirmation"
+      name="confirmation"
+      autocomplete="off"
+      required
+    >
+
+    <div class="settings-modal-actions">
+      <button type="button"
+        onclick="document.getElementById('delete-account-modal').close()">
+        Cancel
+      </button>
+
+      <button type="submit">
+        Permanently Delete
+      </button>
+    </div>
+  </form>
+</dialog>
+
+  <div class="settings-option">
+    <div>
+      <strong>Log Out</strong>
+      <p>Securely sign out of your PeriFi account on this device.</p>
+    </div>
+
+    <form action="/logout" method="POST">
+      <button type="submit" class="sessions-logout-all">
+        Log Out
+      </button>
+    </form>
+  </div>
+
+</section>
+
+
+      </div>
+
+    </div>
+
+  </main>
+
+
+<div id="confirmationModal" class="confirmation-overlay">
+  <div class="confirmation-modal">
+    <h3 id="confirmationTitle">Confirm Action</h3>
+    <p id="confirmationMessage"></p>
+
+    <div class="confirmation-actions">
+      <button type="button" id="cancelConfirmation" class="confirmation-cancel">
+        Cancel
+      </button>
+
+      <button type="button" id="confirmConfirmation" class="confirmation-danger">
+        Confirm
+      </button>
+    </div>
+  </div>
+</div>
+
+  <script>
+    const settingsSections = document.querySelectorAll(".settings-card");
+    const settingsLinks = document.querySelectorAll(".settings-nav-link");
+
+    window.addEventListener("scroll", () => {
+      let currentSection = "";
+
+      settingsSections.forEach((section) => {
+        const sectionTop = section.offsetTop - 150;
+
+        if (window.scrollY >= sectionTop) {
+          currentSection = section.getAttribute("id");
+        }
+      });
+
+      settingsLinks.forEach((link) => {
+        link.classList.remove("active");
+
+        if (link.getAttribute("href") === `#${currentSection}`) {
+          link.classList.add("active");
+        }
+      });
+    });
+  </script>
+  <script>
+  const pinStatus = document.getElementById("pinStatus");
+  const pinSetupForm = document.getElementById("pinSetupForm");
+  const pinMessage = document.getElementById("pinMessage");
+  const pinSubmitButton = document.getElementById("pinSubmitButton");
+
+  async function checkPinStatus() {
+    try {
+      const response = await fetch("/api/security/pin-status");
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to check PIN status.");
+      }
+
+     if (result.hasPin) {
+  pinStatus.textContent = "✓ Transaction PIN is set";
+  pinStatus.style.color = "#b5f36b";
+  pinSetupForm.style.display = "none";
+  document.getElementById("pinChangeContainer").style.display = "block";
+} else {
+  pinStatus.textContent = "No transaction PIN set";
+  pinStatus.style.color = "#e5b85c";
+  pinSetupForm.style.display = "block";
+  document.getElementById("pinChangeContainer").style.display = "none";
+}
+
+    } catch (error) {
+      pinStatus.textContent = error.message;
+      pinStatus.style.color = "#ff7777";
+    }
+  }
+
+  pinSetupForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    pinMessage.textContent = "";
+    pinMessage.className = "pin-message";
+
+    const pin = document.getElementById("transactionPin").value;
+    const confirmPin = document.getElementById("confirmTransactionPin").value;
+
+    if (!/^\d{6}$/.test(pin)) {
+      pinMessage.textContent = "Your PIN must contain exactly 6 digits.";
+      pinMessage.className = "pin-message error";
+      return;
+    }
+
+    if (pin !== confirmPin) {
+      pinMessage.textContent = "Your PINs do not match.";
+      pinMessage.className = "pin-message error";
+      return;
+    }
+
+    pinSubmitButton.disabled = true;
+    pinSubmitButton.textContent = "Setting PIN...";
+
+    try {
+      const response = await fetch("/api/security/set-pin", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ pin, confirmPin })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to set your PIN.");
+      }
+
+      pinMessage.textContent = result.message;
+      pinMessage.className = "pin-message success";
+
+      pinSetupForm.reset();
+
+      await checkPinStatus();
+
+    } catch (error) {
+      pinMessage.textContent = error.message;
+      pinMessage.className = "pin-message error";
+
+    } finally {
+      pinSubmitButton.disabled = false;
+      pinSubmitButton.textContent = "Set Transaction PIN";
+    }
+  });
+
+  // checkPinStatus();
+  const pinChangeContainer = document.getElementById("pinChangeContainer");
+const showChangePinButton = document.getElementById("showChangePinButton");
+const pinChangeForm = document.getElementById("pinChangeForm");
+const changePinSubmitButton = document.getElementById("changePinSubmitButton");
+
+showChangePinButton.addEventListener("click", () => {
+  pinChangeForm.style.display = "block";
+  showChangePinButton.style.display = "none";
+});
+
+pinChangeForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const currentPin = document.getElementById("currentPin").value;
+  const newPin = document.getElementById("newPin").value;
+  const confirmPin = document.getElementById("confirmNewPin").value;
+
+  pinMessage.textContent = "";
+  pinMessage.className = "pin-message";
+
+  if (!/^\d{6}$/.test(currentPin) || !/^\d{6}$/.test(newPin)) {
+    pinMessage.textContent = "All PINs must contain exactly 6 digits.";
+    pinMessage.className = "pin-message error";
+    return;
+  }
+
+  if (newPin !== confirmPin) {
+    pinMessage.textContent = "Your new PINs do not match.";
+    pinMessage.className = "pin-message error";
+    return;
+  }
+
+  changePinSubmitButton.disabled = true;
+  changePinSubmitButton.textContent = "Updating PIN...";
+
+  try {
+    const response = await fetch("/api/security/change-pin", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        currentPin,
+        newPin,
+        confirmPin
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Unable to change your PIN.");
+    }
+
+    pinMessage.textContent = result.message;
+    pinMessage.className = "pin-message success";
+
+    pinChangeForm.reset();
+    pinChangeForm.style.display = "none";
+    showChangePinButton.style.display = "block";
+
+  } catch (error) {
+    pinMessage.textContent = error.message;
+    pinMessage.className = "pin-message error";
+
+  } finally {
+    changePinSubmitButton.disabled = false;
+    changePinSubmitButton.textContent = "Update PIN";
+  }
+});
+
+// Forgot PIN elements
+const showForgotPinButton = document.getElementById("showForgotPinButton");
+const pinRecoveryForm = document.getElementById("pinRecoveryForm");
+const sendPinCodeButton = document.getElementById("sendPinCodeButton");
+const resendPinCodeButton = document.getElementById("resendPinCodeButton");
+const resetPinForm = document.getElementById("resetPinForm");
+const resetPinSubmitButton = document.getElementById("resetPinSubmitButton");
+
+// Show the recovery form.
+showForgotPinButton.addEventListener("click", () => {
+  pinRecoveryForm.style.display = "block";
+  showForgotPinButton.style.display = "none";
+});
+
+// Request an email verification code.
+async function requestPinResetCode(button) {
+  button.disabled = true;
+  button.textContent = "Sending code...";
+
+  try {
+    const response = await fetch("/api/security/request-pin-reset", {
+      method: "POST"
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Unable to send verification code.");
+    }
+
+    pinMessage.textContent = result.message;
+    pinMessage.className = "pin-message success";
+
+    resetPinForm.style.display = "block";
+
+  } catch (error) {
+    pinMessage.textContent = error.message;
+    pinMessage.className = "pin-message error";
+
+  } finally {
+    button.disabled = false;
+    button.textContent =
+      button.id === "sendPinCodeButton"
+        ? "Send Verification Code"
+        : "Resend Code";
+  }
+}
+
+sendPinCodeButton.addEventListener("click", () => {
+  requestPinResetCode(sendPinCodeButton);
+});
+
+resendPinCodeButton.addEventListener("click", () => {
+  requestPinResetCode(resendPinCodeButton);
+});
+
+// Submit the verification code and new PIN.
+resetPinForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const code = document.getElementById("pinResetCode").value;
+  const newPin = document.getElementById("resetNewPin").value;
+  const confirmPin = document.getElementById("confirmResetPin").value;
+
+  pinMessage.textContent = "";
+  pinMessage.className = "pin-message";
+
+  if (!/^\d{6}$/.test(code) || !/^\d{6}$/.test(newPin)) {
+    pinMessage.textContent = "Enter valid six-digit values.";
+    pinMessage.className = "pin-message error";
+    return;
+  }
+
+  if (newPin !== confirmPin) {
+    pinMessage.textContent = "Your new PINs do not match.";
+    pinMessage.className = "pin-message error";
+    return;
+  }
+
+  resetPinSubmitButton.disabled = true;
+  resetPinSubmitButton.textContent = "Resetting PIN...";
+
+  try {
+    const response = await fetch("/api/security/reset-pin", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        code,
+        newPin,
+        confirmPin
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Unable to reset your PIN.");
+    }
+
+    pinMessage.textContent = result.message;
+    pinMessage.className = "pin-message success";
+
+    resetPinForm.reset();
+    resetPinForm.style.display = "none";
+    pinRecoveryForm.style.display = "none";
+    showForgotPinButton.style.display = "block";
+
+    pinChangeForm.reset();
+    pinChangeForm.style.display = "none";
+    showChangePinButton.style.display = "block";
+
+    await checkPinStatus();
+
+  } catch (error) {
+    pinMessage.textContent = error.message;
+    pinMessage.className = "pin-message error";
+
+  } finally {
+    resetPinSubmitButton.disabled = false;
+    resetPinSubmitButton.textContent = "Reset Transaction PIN";
+  }
+});
+
+// Check PIN status after all event listeners are ready.
+checkPinStatus();
+</script>
+
+<script>
+
+const sessionsList = document.getElementById("sessionsList");
+const sessionsMessage = document.getElementById("sessionsMessage");
+const refreshSessionsButton = document.getElementById("refreshSessionsButton");
+const logoutOtherSessionsButton = document.getElementById("logoutOtherSessionsButton");
+
+
+const confirmationModal = document.getElementById("confirmationModal");
+const confirmationTitle = document.getElementById("confirmationTitle");
+const confirmationMessage = document.getElementById("confirmationMessage");
+const cancelConfirmation = document.getElementById("cancelConfirmation");
+const confirmConfirmation = document.getElementById("confirmConfirmation");
+
+
+
+// ========================================
+// ACCOUNT PASSWORD CHANGE
+// ========================================
+
+const passwordChangeForm = document.getElementById("passwordChangeForm");
+const passwordCodeForm = document.getElementById("passwordCodeForm");
+
+const passwordCodePanel = document.getElementById("passwordCodePanel");
+const passwordMessage = document.getElementById("passwordMessage");
+
+const requestPasswordCodeBtn = document.getElementById("requestPasswordCodeBtn");
+const verifyPasswordCodeBtn = document.getElementById("verifyPasswordCodeBtn");
+const resendPasswordCodeBtn = document.getElementById("resendPasswordCodeBtn");
+
+let pendingPasswordChange = null;
+
+function showPasswordMessage(message, type) {
+  passwordMessage.textContent = message;
+  passwordMessage.className = `password-message ${type}`;
+  passwordMessage.hidden = false;
+}
+
+function clearPasswordMessage() {
+  passwordMessage.textContent = "";
+  passwordMessage.hidden = true;
+  passwordMessage.className = "password-message";
+}
+
+// Request or resend the password verification code.
+async function requestPasswordVerificationCode() {
+  if (!pendingPasswordChange) {
+    pendingPasswordChange = {
+      currentPassword: document.getElementById("currentPassword").value,
+      newPassword: document.getElementById("newPassword").value,
+      confirmPassword: document.getElementById("confirmPassword").value
+    };
+  }
+
+  requestPasswordCodeBtn.disabled = true;
+  resendPasswordCodeBtn.disabled = true;
+
+  clearPasswordMessage();
+
+  try {
+    const response = await fetch("/api/security/request-password-change", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      credentials: "same-origin",
+      body: JSON.stringify(pendingPasswordChange)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Unable to send verification code.");
+    }
+
+    passwordChangeForm.hidden = true;
+    passwordCodePanel.hidden = false;
+
+    showPasswordMessage(result.message, "success");
+
+    document.getElementById("passwordVerificationCode").focus();
+
+  } catch (error) {
+    showPasswordMessage(error.message, "error");
+
+  } finally {
+    requestPasswordCodeBtn.disabled = false;
+    resendPasswordCodeBtn.disabled = false;
+  }
+}
+
+// Submit the initial password-change request.
+passwordChangeForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  clearPasswordMessage();
+
+  const currentPassword = document.getElementById("currentPassword").value;
+  const newPassword = document.getElementById("newPassword").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (newPassword !== confirmPassword) {
+    showPasswordMessage("Your new passwords do not match.", "error");
+    return;
+  }
+
+  if (newPassword.length < 8) {
+    showPasswordMessage("Your new password must contain at least 8 characters.", "error");
+    return;
+  }
+
+  pendingPasswordChange = {
+    currentPassword,
+    newPassword,
+    confirmPassword
+  };
+
+  await requestPasswordVerificationCode();
+});
+
+// Verify the six-digit email code.
+passwordCodeForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  clearPasswordMessage();
+
+  const code = document.getElementById("passwordVerificationCode").value.trim();
+
+  if (!/^\d{6}$/.test(code)) {
+    showPasswordMessage("Please enter your six-digit verification code.", "error");
+    return;
+  }
+
+  verifyPasswordCodeBtn.disabled = true;
+
+  try {
+    const response = await fetch("/api/security/verify-password-change", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      credentials: "same-origin",
+      body: JSON.stringify({ code })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Unable to verify your code.");
+    }
+
+    passwordCodePanel.hidden = true;
+    passwordChangeForm.hidden = true;
+
+    passwordChangeForm.reset();
+    passwordCodeForm.reset();
+
+    pendingPasswordChange = null;
+
+    showPasswordMessage(result.message, "success");
+
+  } catch (error) {
+    showPasswordMessage(error.message, "error");
+
+  } finally {
+    verifyPasswordCodeBtn.disabled = false;
+  }
+});
+
+// Resend the verification code.
+resendPasswordCodeBtn.addEventListener("click", async () => {
+  await requestPasswordVerificationCode();
+});
+
+
+
+function showConfirmation(title, message, buttonText = "Confirm") {
+  return new Promise((resolve) => {
+    confirmationTitle.textContent = title;
+    confirmationMessage.textContent = message;
+    confirmConfirmation.textContent = buttonText;
+
+    confirmationModal.classList.add("active");
+
+    function close(result) {
+      confirmationModal.classList.remove("active");
+      confirmConfirmation.removeEventListener("click", confirm);
+      cancelConfirmation.removeEventListener("click", cancel);
+      resolve(result);
+    }
+
+    function confirm() {
+      close(true);
+    }
+
+    function cancel() {
+      close(false);
+    }
+
+    confirmConfirmation.addEventListener("click", confirm);
+    cancelConfirmation.addEventListener("click", cancel);
+  });
+}
+
+function showSessionsMessage(message, type) {
+  sessionsMessage.textContent = message;
+  sessionsMessage.className = `sessions-message ${type}`;
+}
+
+function formatSessionDate(date) {
+  if (!date) return "Not available";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Not available";
+  }
+
+  return parsedDate.toLocaleString();
+}
+
+async function loadActiveSessions() {
+  sessionsList.replaceChildren();
+
+  const loading = document.createElement("p");
+  loading.className = "sessions-loading";
+  loading.textContent = "Loading your active devices...";
+
+  sessionsList.appendChild(loading);
+
+  refreshSessionsButton.disabled = true;
+
+  try {
+    const response = await fetch("/api/security/sessions");
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Unable to load active sessions.");
+    }
+
+    sessionsList.replaceChildren();
+
+    if (!result.sessions.length) {
+      const emptyMessage = document.createElement("p");
+      emptyMessage.className = "sessions-empty";
+      emptyMessage.textContent = "No active sessions found.";
+
+      sessionsList.appendChild(emptyMessage);
+      logoutOtherSessionsButton.disabled = true;
+      return;
+    }
+
+    logoutOtherSessionsButton.disabled = !result.sessions.some(
+      (session) => !session.isCurrent
+    );
+
+    result.sessions.forEach((session) => {
+      const item = document.createElement("div");
+      item.className = "session-item";
+
+      const device = document.createElement("div");
+      device.className = "session-device";
+
+      const icon = document.createElement("div");
+      icon.className = "session-device-icon";
+
+      icon.textContent =
+        session.deviceType === "Mobile" ? "📱" :
+        session.deviceType === "Tablet" ? "📲" : "💻";
+
+      const info = document.createElement("div");
+      info.className = "session-device-info";
+
+      const name = document.createElement("strong");
+      name.textContent = session.device || "Unknown device";
+
+      const details = document.createElement("p");
+      details.textContent =
+        `${session.browser} · ${session.operatingSystem}`;
+
+      const created = document.createElement("p");
+      created.textContent =
+        `Signed in: ${formatSessionDate(session.createdAt)}`;
+
+      const activity = document.createElement("p");
+      activity.textContent =
+        `Last recorded: ${formatSessionDate(session.lastActivity)}`;
+
+      info.append(name, details, created, activity);
+
+      if (session.isCurrent) {
+        const currentLabel = document.createElement("span");
+        currentLabel.className = "current-session-label";
+        currentLabel.textContent = "Current Device";
+        info.appendChild(currentLabel);
+      }
+
+      device.append(icon, info);
+      item.appendChild(device);
+
+      if (!session.isCurrent) {
+        const logoutButton = document.createElement("button");
+
+        logoutButton.type = "button";
+        logoutButton.className = "session-logout-button";
+        logoutButton.textContent = "Sign Out";
+
+        logoutButton.addEventListener("click", async () => {
+const confirmed = await showConfirmation(
+  "Sign Out Device",
+  "Are you sure you want to sign out this device?",
+  "Sign Out"
+);
+
+if (!confirmed) return;
+          logoutButton.disabled = true;
+          logoutButton.textContent = "Signing out...";
+
+          try {
+            const response = await fetch(
+              `/api/security/sessions/${encodeURIComponent(session.id)}`,
+              { method: "DELETE" }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+              throw new Error(result.message || "Unable to sign out device.");
+            }
+
+            showSessionsMessage(result.message, "success");
+            await loadActiveSessions();
+
+          } catch (error) {
+            showSessionsMessage(error.message, "error");
+            logoutButton.disabled = false;
+            logoutButton.textContent = "Sign Out";
+          }
+        });
+
+        item.appendChild(logoutButton);
+      }
+
+      sessionsList.appendChild(item);
+    });
+
+  } catch (error) {
+    sessionsList.replaceChildren();
+
+    const errorMessage = document.createElement("p");
+    errorMessage.className = "sessions-empty";
+    errorMessage.textContent = error.message;
+
+    sessionsList.appendChild(errorMessage);
+
+  } finally {
+    refreshSessionsButton.disabled = false;
+  }
+}
+
+// Refresh the device list.
+refreshSessionsButton.addEventListener("click", () => {
+  loadActiveSessions();
+});
+
+// Sign out all other devices.
+logoutOtherSessionsButton.addEventListener("click", async () => {
+  const confirmed = await showConfirmation(
+  "Sign Out Other Devices",
+  "This will sign out every other device connected to your PeriFi account.",
+  "Sign Out All"
+);
+
+  if (!confirmed) return;
+
+  logoutOtherSessionsButton.disabled = true;
+  logoutOtherSessionsButton.textContent = "Signing out...";
+
+  try {
+    const response = await fetch(
+      "/api/security/sessions/logout-others",
+      { method: "POST" }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Unable to sign out other devices.");
+    }
+
+    showSessionsMessage(
+      `${result.signedOutCount} other device(s) signed out successfully.`,
+      "success"
+    );
+
+    await loadActiveSessions();
+
+  } catch (error) {
+    showSessionsMessage(error.message, "error");
+
+  } finally {
+    logoutOtherSessionsButton.textContent = "Sign Out All Other Devices";
+  }
+});
+
+// Load sessions when the settings page opens.
+loadActiveSessions();
+
+</script>
+</body>
+</html>

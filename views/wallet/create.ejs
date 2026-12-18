@@ -1,0 +1,583 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="<%= currentUser?.theme_preference || 'dark' %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PeriFi | Create Wallet</title>
+  <meta name="perifi-account-id" content="<%= currentUser.id %>">
+
+  <link rel="stylesheet" href="/css/global.css">
+
+  <style>
+      * {
+  box-sizing: border-box;
+}
+
+:root {
+  --setup-accent: #b5f36b;
+  --setup-panel: var(--wallet-panel, var(--bg-card));
+  --setup-border: var(--wallet-border, var(--border-color));
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 40px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: "Inter", sans-serif;
+}
+
+.wallet-setup {
+  width: 100%;
+  max-width: 720px;
+  padding: 32px;
+  border: 1px solid var(--setup-border);
+  border-radius: 22px;
+  background: var(--setup-panel);
+  box-shadow: 0 20px 65px rgba(0, 0, 0, 0.12);
+}
+
+.setup-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 38px;
+}
+
+.brand {
+  color: var(--text-primary);
+  font-size: 25px;
+  font-weight: 850;
+  letter-spacing: -1px;
+  text-decoration: none;
+}
+
+.brand span {
+  color: var(--setup-accent);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-toggle-form {
+  margin: 0;
+}
+
+.theme-toggle-button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--setup-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 18px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.theme-toggle-button:hover {
+  color: var(--setup-accent);
+  border-color: var(--setup-accent);
+  background: rgba(181, 243, 107, 0.08);
+}
+
+.step-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 11px;
+  border: 1px solid rgba(181, 243, 107, 0.2);
+  border-radius: 30px;
+  background: rgba(181, 243, 107, 0.08);
+  color: var(--setup-accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 17px 0 11px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.description {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 23px 0;
+  padding: 16px;
+  border: 1px solid rgba(245, 166, 35, 0.25);
+  border-radius: 13px;
+  background: rgba(245, 166, 35, 0.07);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.warning::before {
+  content: "!";
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(245, 166, 35, 0.15);
+  color: #e9a83f;
+  font-weight: 800;
+}
+
+.phrase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 25px 0;
+}
+
+.phrase-word {
+  min-width: 0;
+  min-height: 49px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid var(--setup-border);
+  border-radius: 10px;
+  background: var(--bg-primary);
+}
+
+.phrase-word span {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.phrase-word strong {
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.confirmation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 25px 0;
+}
+
+.confirmation-grid label,
+.password-field label {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 47px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--setup-border);
+  border-radius: 10px;
+  outline: none;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:not([type="checkbox"]):focus {
+  border-color: var(--setup-accent);
+  box-shadow: 0 0 0 3px rgba(181, 243, 107, 0.09);
+}
+
+.password-field {
+  margin: 19px 0;
+}
+
+button,
+.dashboard-link {
+  display: block;
+  width: 100%;
+  min-height: 49px;
+  margin-top: 15px;
+  padding: 14px;
+  border: none;
+  border-radius: 11px;
+  background: var(--setup-accent);
+  color: #101510;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s, opacity 0.2s, background 0.2s;
+}
+
+button:hover:not(:disabled),
+.dashboard-link:hover {
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.secondary-button {
+  border: 1px solid var(--setup-border);
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.secondary-button:hover:not(:disabled) {
+  border-color: var(--setup-accent);
+  background: rgba(181, 243, 107, 0.06);
+}
+
+.check-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 20px 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+  cursor: pointer;
+}
+
+.check-line input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  margin: 2px 0 0;
+  accent-color: var(--setup-accent);
+  cursor: pointer;
+}
+
+.message {
+  min-height: 20px;
+  margin-top: 15px;
+  color: #ef7777;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.success {
+  color: var(--setup-accent);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.setup-complete {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.complete-icon {
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 22px;
+  border: 1px solid rgba(181, 243, 107, 0.25);
+  border-radius: 50%;
+  background: rgba(181, 243, 107, 0.1);
+  color: var(--setup-accent);
+  font-size: 30px;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 20px 13px;
+    align-items: flex-start;
+  }
+
+  .wallet-setup {
+    padding: 23px 18px;
+    border-radius: 17px;
+  }
+
+  .setup-topbar {
+    margin-bottom: 30px;
+  }
+
+  h1 {
+    font-size: 25px;
+  }
+
+  .phrase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .phrase-word {
+    padding: 10px 8px;
+  }
+
+  .confirmation-grid {
+    gap: 11px;
+  }
+}
+
+@media (max-width: 360px) {
+  .confirmation-grid {
+    grid-template-columns: 1fr;
+  }
+}
+  </style>
+</head>
+
+<body>
+
+  <main class="wallet-setup">
+
+    <header class="setup-topbar">
+
+      <a href="/dashboard" class="brand">
+        Peri<span>Fi</span>
+      </a>
+
+      <div class="topbar-actions">
+
+        <form class="theme-toggle-form" id="setupThemeForm" action="/settings/theme" method="POST">
+          <input
+            type="hidden"
+            name="theme"
+            id="setupThemeValue"
+            value="<%= currentUser?.theme_preference === 'light' ? 'dark' : 'light' %>"
+          >
+
+          <input
+            type="hidden"
+            name="returnTo"
+            value="/settings"
+          >
+
+          <button
+            type="button"
+            class="theme-toggle-button"
+            id="setupThemeToggle"
+            aria-label="Toggle light and dark theme"
+            title="Toggle theme"
+          >
+            <%= currentUser?.theme_preference === 'light' ? '☾' : '☀' %>
+          </button>
+        </form>
+
+      </div>
+
+    </header>
+
+    <!-- STEP 1 -->
+    <section id="introStep">
+
+      <div class="step-label">Wallet setup · Step 1 of 3</div>
+
+      <h1>Create your wallet</h1>
+
+      <p class="description">
+        Your wallet gives you control over your cryptocurrency.
+        You'll receive a recovery phrase that can restore your
+        wallet if you lose access to this device.
+      </p>
+
+      <div class="warning">
+        Your recovery phrase is extremely important.
+        Anyone who obtains it can access your funds.
+        PeriFi cannot recover it for you.
+      </div>
+
+      <button id="generateWallet">
+        Generate my wallet
+      </button>
+
+    </section>
+
+    <!-- STEP 2 -->
+    <section id="phraseStep" class="hidden">
+
+      <div class="step-label">Wallet setup · Step 2 of 3</div>
+
+      <h1>Your recovery phrase</h1>
+
+      <p class="description">
+        Write these 12 words down in the correct order.
+        Keep them somewhere private and secure.
+      </p>
+
+      <div class="warning">
+        Never share this phrase with anyone. PeriFi support
+        will never ask you for it. Don't take screenshots
+        or save it in ordinary notes or cloud storage.
+      </div>
+
+      <div id="phraseGrid" class="phrase-grid"></div>
+
+      <label class="check-line">
+        <input type="checkbox" id="phraseSaved">
+
+        <span>
+          I have written down my recovery phrase and stored
+          it somewhere safe.
+        </span>
+      </label>
+
+      <button id="continueToConfirmation" disabled>
+        Continue
+      </button>
+
+      <button id="cancelWallet" class="secondary-button">
+        Cancel
+      </button>
+
+    </section>
+
+    <!-- STEP 3 -->
+    <section id="confirmationStep" class="hidden">
+
+      <div class="step-label">Wallet setup · Step 3 of 3</div>
+
+      <h1>Confirm your recovery phrase</h1>
+
+      <p class="description">
+        Enter all 12 words in the correct order to confirm
+        that you have saved your recovery phrase.
+      </p>
+
+      <div id="confirmationGrid" class="confirmation-grid"></div>
+
+      <div class="password-field">
+        <label for="walletPassword">Create wallet password</label>
+
+        <input
+          type="password"
+          id="walletPassword"
+          minlength="12"
+          autocomplete="new-password"
+          placeholder="At least 12 characters"
+        >
+      </div>
+
+      <div class="password-field">
+        <label for="confirmPassword">Confirm wallet password</label>
+
+        <input
+          type="password"
+          id="confirmPassword"
+          minlength="12"
+          autocomplete="new-password"
+          placeholder="Enter password again"
+        >
+      </div>
+
+      <div class="warning">
+        This password encrypts your wallet on this device.
+        Forgetting it means you'll need your recovery phrase
+        to restore access.
+      </div>
+
+      <button id="finishWallet">
+        Secure my wallet
+      </button>
+
+      <button id="backToPhrase" class="secondary-button">
+        Go back
+      </button>
+
+      <div id="walletMessage" class="message"></div>
+
+    </section>
+
+    <!-- COMPLETE -->
+    <section id="completeStep" class="hidden setup-complete">
+
+      <div class="complete-icon">✓</div>
+
+      <div class="step-label">Wallet setup complete</div>
+
+      <h1>Your wallet is ready!</h1>
+
+      <p class="description success">
+        Your encrypted wallet has been saved on this device.
+        Your recovery phrase and private keys were not sent
+        to the PeriFi server.
+      </p>
+
+      <a href="/dashboard" class="dashboard-link">
+        Go to dashboard
+      </a>
+
+    </section>
+
+  </main>
+
+  <!-- Theme toggle -->
+  <script>
+    const setupThemeForm = document.getElementById("setupThemeForm");
+    const setupThemeToggle = document.getElementById("setupThemeToggle");
+    const setupThemeValue = document.getElementById("setupThemeValue");
+
+    setupThemeToggle.addEventListener("click", async () => {
+      const currentTheme = document.documentElement.dataset.theme;
+
+      const newTheme = currentTheme === "light" ? "dark" : "light";
+
+      document.documentElement.dataset.theme = newTheme;
+
+      setupThemeValue.value = newTheme;
+
+      setupThemeToggle.textContent =
+        newTheme === "light" ? "☾" : "☀";
+
+      try {
+        const response = await fetch(setupThemeForm.action, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          body: new URLSearchParams(new FormData(setupThemeForm))
+        });
+
+        if (!response.ok) {
+          throw new Error("Unable to save theme preference.");
+        }
+
+      } catch (error) {
+        console.error("Theme update error:", error);
+      }
+    });
+  </script>
+
+  <!-- Existing wallet creation functionality -->
+  <script type="module" src="/js/wallet-create.js"></script>
+
+</body>
+</html>

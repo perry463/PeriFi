@@ -1,0 +1,1159 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="<%= currentUser.theme_preference || 'dark' %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saved Addresses | PeriFi</title>
+
+  <link rel="stylesheet" href="/css/global.css">
+
+  
+<link rel="stylesheet" href="/css/global.css">
+<link rel="stylesheet" href="/css/wallet-navigation.css">
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+  }
+
+  :root {
+    --address-accent: #b5f36b;
+    --address-accent-soft: rgba(181, 243, 107, .12);
+    --address-panel: var(--wallet-panel, var(--bg-card));
+    --address-border: var(--wallet-border, var(--border-color));
+  }
+
+  .wallet-page {
+    width: min(1250px, 100%);
+    margin: 0 auto;
+    padding: 30px 24px 55px;
+  }
+
+  .wallet-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .wallet-heading h1 {
+    font-size: clamp(25px, 3vw, 32px);
+    font-weight: 750;
+    letter-spacing: -.8px;
+    margin-bottom: 9px;
+  }
+
+  .wallet-heading p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 650px;
+  }
+
+  .secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 16px;
+    border-radius: 11px;
+    border: 1px solid var(--address-border);
+    background: var(--address-panel);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+    transition: .2s ease;
+  }
+
+  .secondary-btn:hover {
+    border-color: var(--address-accent);
+    color: var(--address-accent);
+  }
+
+  .address-layout {
+    display: grid;
+    grid-template-columns: minmax(300px, .85fr) minmax(0, 1.4fr);
+    align-items: start;
+    gap: 20px;
+  }
+
+  .address-card,
+  .saved-card,
+  .address-info-card {
+    background: var(--address-panel);
+    border: 1px solid var(--address-border);
+    border-radius: 20px;
+    padding: 25px;
+  }
+
+  .card-eyebrow {
+    display: inline-block;
+    color: var(--address-accent);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 11px;
+  }
+
+  .address-card h2,
+  .saved-heading h2,
+  .address-info-card h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .section-description {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 23px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .field {
+    min-width: 0;
+  }
+
+  .field label {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 9px;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    min-height: 47px;
+    padding: 13px 14px;
+    border: 1px solid var(--address-border);
+    border-radius: 11px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    outline: none;
+    font-size: 13px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+
+  .field input:focus,
+  .field select:focus {
+    border-color: var(--address-accent);
+    box-shadow: 0 0 0 3px rgba(181, 243, 107, .09);
+  }
+
+  .field input::placeholder {
+    color: var(--text-secondary);
+    opacity: .7;
+  }
+
+  .form-actions,
+  .saved-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 20px;
+  }
+
+  button {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+  }
+
+  button:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+
+  .save-button,
+  .use-button {
+    background: var(--address-accent);
+    color: #101809;
+  }
+
+  .cancel-button,
+  .copy-button {
+    background: transparent;
+    border: 1px solid var(--address-border);
+    color: var(--text-primary);
+  }
+
+  .edit-button {
+    background: var(--address-accent-soft);
+    color: var(--address-accent);
+  }
+
+  .delete-button {
+    background: rgba(255, 100, 100, .11);
+    color: #ff8585;
+  }
+
+  .status {
+    display: none;
+    padding: 13px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  .status.success {
+    display: block;
+    background: rgba(60, 180, 110, .12);
+    border: 1px solid rgba(60, 180, 110, .3);
+    color: #65d995;
+  }
+
+  .status.error {
+    display: block;
+    background: rgba(255, 100, 100, .1);
+    border: 1px solid rgba(255, 100, 100, .3);
+    color: #ff8585;
+  }
+
+  .saved-card {
+    min-width: 0;
+  }
+
+  .saved-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 21px;
+  }
+
+  .saved-heading h2 {
+    margin-bottom: 0;
+  }
+
+  .address-count {
+    color: var(--address-accent);
+    background: var(--address-accent-soft);
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .saved-list {
+    display: grid;
+    gap: 13px;
+  }
+
+  .saved-item {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--address-border);
+    border-radius: 15px;
+    background: var(--bg-primary);
+    transition: border-color .2s ease;
+  }
+
+  .saved-item:hover {
+    border-color: rgba(181, 243, 107, .45);
+  }
+
+  .saved-item-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 13px;
+  }
+
+  .saved-item h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+  }
+
+  .saved-network {
+    display: inline-block;
+    color: var(--address-accent);
+    font-size: 11px;
+    font-weight: 650;
+  }
+
+  .saved-address {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    padding: 13px;
+    background: var(--address-panel);
+    border: 1px solid var(--address-border);
+    border-radius: 10px;
+    margin-bottom: 13px;
+  }
+
+  .saved-actions {
+    margin-top: 0;
+  }
+
+  .saved-actions button {
+    padding: 10px 13px;
+    font-size: 11px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 42px 18px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.7;
+    border: 1px dashed var(--address-border);
+    border-radius: 14px;
+  }
+
+  .empty-state strong {
+    display: block;
+    color: var(--text-primary);
+    font-size: 15px;
+    margin-bottom: 7px;
+  }
+
+  .address-info-card {
+    margin-top: 20px;
+    padding: 21px 24px;
+  }
+
+  .address-info-card h2 {
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+
+  .address-info-card p {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .wallet-footer {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin-top: 30px;
+  }
+
+  /* Delete confirmation */
+
+  .confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .68);
+    backdrop-filter: blur(7px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+  }
+
+  .confirm-overlay.active {
+    display: flex;
+  }
+
+  .confirm-modal {
+    width: 100%;
+    max-width: 410px;
+    padding: 26px;
+    border-radius: 19px;
+    background: var(--bg-card);
+    border: 1px solid var(--address-border);
+    box-shadow: 0 20px 70px rgba(0, 0, 0, .25);
+  }
+
+  .confirm-modal h2 {
+    font-size: 19px;
+    margin-bottom: 11px;
+  }
+
+  .confirm-modal p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 22px;
+    overflow-wrap: anywhere;
+  }
+
+  .confirm-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .confirm-actions button {
+    flex: 1;
+  }
+
+  .confirm-delete {
+    background: #e45b65;
+    color: white;
+  }
+
+  .copy-toast {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translate(-50%, 20px);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--address-border);
+    padding: 13px 20px;
+    border-radius: 11px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: .25s ease;
+    z-index: 1100;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .15);
+  }
+
+  .copy-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  @media (max-width: 850px) {
+    .address-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .wallet-page {
+      padding: 23px 15px 40px;
+    }
+
+    .wallet-heading {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .wallet-heading h1 {
+      font-size: 26px;
+    }
+
+    .address-card,
+    .saved-card {
+      padding: 19px;
+      border-radius: 16px;
+    }
+
+    .saved-heading {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .saved-actions button {
+      flex: 1 1 auto;
+    }
+
+    .confirm-actions {
+      flex-direction: column;
+    }
+  }
+</style>
+
+</head>
+
+
+<body>
+
+ 
+
+  <main class="wallet-page">
+
+    <header class="wallet-heading">
+      <div>
+        <h1>Manage Addresses</h1>
+        <p>
+          Save and manage frequently used PeriFi wallet addresses.
+          Access them quickly whenever you make a transfer.
+        </p>
+      </div>
+
+      <a href="/wallet/send" class="secondary-btn">
+        ← Back to Send
+      </a>
+    </header>
+
+    <div class="address-layout">
+
+      <section class="address-card">
+
+        <span class="card-eyebrow">ADDRESS BOOK</span>
+
+        <h2 id="formHeading">Add a New Address</h2>
+
+        <p class="section-description">
+          Give your saved wallet a name, choose its asset and network,
+          and enter its wallet address.
+        </p>
+
+        <form id="addressForm">
+
+          <div class="form-grid">
+
+            <div class="field">
+              <label for="addressLabel">Address Name</label>
+              <input
+                type="text"
+                id="addressLabel"
+                maxlength="100"
+                placeholder="e.g. My Personal Wallet"
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="assetNetwork">Asset & Network</label>
+              <select id="assetNetwork" required>
+                <option value="">Loading available networks...</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="walletAddress">Wallet Address</label>
+              <input
+                type="text"
+                id="walletAddress"
+                maxlength="255"
+                placeholder="Enter the PeriFi wallet address"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              >
+            </div>
+
+          </div>
+
+          <div id="formStatus" class="status"></div>
+
+          <div class="form-actions">
+
+            <button type="submit" class="save-button" id="saveButton">
+              Save Address
+            </button>
+
+            <button
+              type="button"
+              class="cancel-button"
+              id="cancelEdit"
+              hidden
+            >
+              Cancel
+            </button>
+
+          </div>
+
+        </form>
+
+      </section>
+
+      <section class="saved-card">
+
+        <div class="saved-heading">
+          <div>
+            <span class="card-eyebrow">YOUR ADDRESS BOOK</span>
+            <h2>Saved Addresses</h2>
+          </div>
+
+          <span class="address-count" id="addressCount">
+            0 addresses
+          </span>
+        </div>
+
+        <div class="saved-list" id="savedList">
+          <div class="empty-state">
+            Loading saved addresses...
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+
+    <section class="address-info-card">
+      <h2>Keep your transfers organised</h2>
+      <p>
+        Always check the recipient address, asset and network before sending.
+        Choosing Use Address will take you to the Send page with the saved
+        details filled in automatically.
+      </p>
+    </section>
+
+    <footer class="wallet-footer">
+      PeriFi · Your money, your control.
+    </footer>
+
+  </main>
+
+  <div class="confirm-overlay" id="deleteModal">
+    <div class="confirm-modal">
+
+      <h2>Delete Saved Address?</h2>
+
+      <p id="deleteMessage">
+        Are you sure you want to delete this address?
+      </p>
+
+      <div class="confirm-actions">
+
+        <button type="button" class="cancel-button" id="cancelDelete">
+          Keep Address
+        </button>
+
+        <button type="button" class="confirm-delete" id="confirmDelete">
+          Delete Address
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+  <div class="copy-toast" id="copyToast">
+    Address copied!
+  </div>
+
+
+  <script>
+    const deleteModal = document.getElementById("deleteModal");
+const deleteMessage = document.getElementById("deleteMessage");
+const cancelDelete = document.getElementById("cancelDelete");
+const confirmDelete = document.getElementById("confirmDelete");
+const copyToast = document.getElementById("copyToast");
+
+let pendingDeleteId = null;
+let deleteInProgress = false;
+let copyToastTimer;
+
+    const addressForm = document.getElementById("addressForm");
+    const addressLabel = document.getElementById("addressLabel");
+    const assetNetwork = document.getElementById("assetNetwork");
+    const walletAddress = document.getElementById("walletAddress");
+
+    const formStatus = document.getElementById("formStatus");
+    const savedList = document.getElementById("savedList");
+    const addressCount = document.getElementById("addressCount");
+
+    const saveButton = document.getElementById("saveButton");
+    const cancelEdit = document.getElementById("cancelEdit");
+    const formHeading = document.getElementById("formHeading");
+
+    const networkNames = {
+      cash: "PeriFi Cash",
+      bitcoin: "Bitcoin Testnet4",
+      ethereum: "Ethereum Sepolia",
+      tron: "TRON Nile"
+    };
+
+    let savedAddresses = [];
+    let walletTypes = [];
+    let editingAddressId = null;
+    let isSaving = false;
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[character]);
+    }
+
+    function showStatus(message, type) {
+      formStatus.textContent = message;
+      formStatus.className = `status ${type}`;
+    }
+
+    function clearStatus() {
+      formStatus.textContent = "";
+      formStatus.className = "status";
+    }
+
+    function getNetworkName(network) {
+      return networkNames[network] || network;
+    }
+
+    async function loadWalletTypes() {
+      const response = await fetch("/api/wallet/demo-balances", {
+        cache: "no-store"
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to load available wallets.");
+      }
+
+      const uniqueTypes = new Map();
+
+      (data.wallets || []).forEach(wallet => {
+        const key = `${wallet.symbol}|${wallet.network}`;
+
+        if (!uniqueTypes.has(key)) {
+          uniqueTypes.set(key, {
+            symbol: wallet.symbol,
+            network: wallet.network
+          });
+        }
+      });
+
+      walletTypes = [...uniqueTypes.values()];
+
+      assetNetwork.innerHTML =
+        '<option value="">Choose asset and network</option>';
+
+      walletTypes.forEach(type => {
+        const option = document.createElement("option");
+
+        option.value = `${type.symbol}|${type.network}`;
+        option.textContent =
+          `${type.symbol} · ${getNetworkName(type.network)}`;
+
+        assetNetwork.appendChild(option);
+      });
+
+      if (!walletTypes.length) {
+        assetNetwork.innerHTML =
+          '<option value="">No available wallet types</option>';
+      }
+    }
+
+   function renderAddresses() {
+  addressCount.textContent =
+    `${savedAddresses.length} ${savedAddresses.length === 1 ? "address" : "addresses"}`;
+
+  if (!savedAddresses.length) {
+    savedList.innerHTML = `
+      <div class="empty-state">
+        <strong>No saved addresses yet</strong>
+        Your frequently used wallet addresses will appear here.
+      </div>
+    `;
+    return;
+  }
+
+  savedList.innerHTML = savedAddresses.map(address => `
+    <article class="saved-item">
+
+      <div class="saved-item-top">
+        <div>
+          <h3>${escapeHTML(address.label)}</h3>
+          <span class="saved-network">
+            ${escapeHTML(address.asset_symbol)} ·
+            ${escapeHTML(getNetworkName(address.network))}
+          </span>
+        </div>
+      </div>
+
+      <div class="saved-address">
+        ${escapeHTML(address.wallet_address)}
+      </div>
+
+      <div class="saved-actions">
+
+        <button
+          type="button"
+          class="use-button"
+          data-action="use"
+          data-id="${escapeHTML(address.id)}"
+        >
+          Use Address
+        </button>
+
+        <button
+          type="button"
+          class="copy-button"
+          data-action="copy"
+          data-id="${escapeHTML(address.id)}"
+        >
+          Copy
+        </button>
+
+        <button
+          type="button"
+          class="edit-button"
+          data-action="edit"
+          data-id="${escapeHTML(address.id)}"
+        >
+          Edit
+        </button>
+
+        <button
+          type="button"
+          class="delete-button"
+          data-action="delete"
+          data-id="${escapeHTML(address.id)}"
+        >
+          Delete
+        </button>
+
+      </div>
+
+    </article>
+  `).join("");
+}
+
+
+    async function loadSavedAddresses() {
+      try {
+        const response = await fetch("/api/saved-addresses", {
+          cache: "no-store"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Unable to load saved addresses.");
+        }
+
+        savedAddresses = data.addresses || [];
+        renderAddresses();
+
+      } catch (error) {
+        savedList.innerHTML = `
+          <div class="empty-state">
+            <strong>Unable to load addresses</strong>
+            ${escapeHTML(error.message)}
+          </div>
+        `;
+      }
+    }
+
+    function resetForm() {
+      addressForm.reset();
+      editingAddressId = null;
+
+      formHeading.textContent = "Add a New Address";
+      saveButton.textContent = "Save Address";
+      cancelEdit.hidden = true;
+
+      clearStatus();
+    }
+
+    function editAddress(id) {
+      const address = savedAddresses.find(
+        item => String(item.id) === String(id)
+      );
+
+      if (!address) return;
+
+      const optionValue =
+        `${address.asset_symbol}|${address.network}`;
+
+      if (![...assetNetwork.options].some(
+        option => option.value === optionValue
+      )) {
+        showStatus(
+          "This address uses an asset/network that is no longer available.",
+          "error"
+        );
+        return;
+      }
+
+      editingAddressId = address.id;
+
+      addressLabel.value = address.label;
+      walletAddress.value = address.wallet_address;
+      assetNetwork.value = optionValue;
+
+      formHeading.textContent = "Edit Saved Address";
+      saveButton.textContent = "Update Address";
+      cancelEdit.hidden = false;
+
+      clearStatus();
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    }
+
+    function deleteAddress(id) {
+  const address = savedAddresses.find(
+    item => String(item.id) === String(id)
+  );
+
+  if (!address) return;
+
+  pendingDeleteId = id;
+  deleteMessage.textContent =
+    `Are you sure you want to delete "${address.label}"? This action cannot be undone.`;
+
+  deleteModal.classList.add("active");
+}
+
+async function confirmAddressDeletion() {
+  if (!pendingDeleteId || deleteInProgress) return;
+
+  deleteInProgress = true;
+  confirmDelete.disabled = true;
+  confirmDelete.textContent = "Deleting...";
+
+  try {
+    const response = await fetch(
+      `/api/saved-addresses/${encodeURIComponent(pendingDeleteId)}`,
+      { method: "DELETE" }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Unable to delete address.");
+    }
+
+    if (String(editingAddressId) === String(pendingDeleteId)) {
+      resetForm();
+    }
+
+    closeDeleteModal();
+    await loadSavedAddresses();
+
+    showStatus(data.message || "Address deleted successfully.", "success");
+
+  } catch (error) {
+    closeDeleteModal();
+    showStatus(error.message, "error");
+
+  } finally {
+    deleteInProgress = false;
+    confirmDelete.disabled = false;
+    confirmDelete.textContent = "Delete Address";
+  }
+}
+
+function closeDeleteModal() {
+  deleteModal.classList.remove("active");
+  pendingDeleteId = null;
+}
+function showCopyToast(message) {
+  copyToast.textContent = message;
+  copyToast.classList.add("show");
+
+  clearTimeout(copyToastTimer);
+
+  copyToastTimer = setTimeout(() => {
+    copyToast.classList.remove("show");
+  }, 2200);
+}
+
+async function copyAddress(id) {
+  const address = savedAddresses.find(
+    item => String(item.id) === String(id)
+  );
+
+  if (!address) return;
+
+  const walletAddress = address.wallet_address;
+
+  try {
+    let copied = false;
+
+    // Try the modern clipboard API first.
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(walletAddress);
+      copied = true;
+    }
+
+    // Fallback for browsers that don't support the Clipboard API.
+    if (!copied) {
+      const temporaryInput = document.createElement("textarea");
+
+      temporaryInput.value = walletAddress;
+      temporaryInput.setAttribute("readonly", "");
+      temporaryInput.style.position = "fixed";
+      temporaryInput.style.opacity = "0";
+      temporaryInput.style.top = "0";
+      temporaryInput.style.left = "0";
+
+      document.body.appendChild(temporaryInput);
+
+      temporaryInput.focus();
+      temporaryInput.select();
+      temporaryInput.setSelectionRange(0, walletAddress.length);
+
+      copied = document.execCommand("copy");
+
+      temporaryInput.remove();
+    }
+
+    if (copied) {
+      showCopyToast("Wallet address copied!");
+    } else {
+      window.prompt("Copy your wallet address:", walletAddress);
+    }
+
+  } catch (error) {
+    console.error("Saved address copy failed:", error);
+    window.prompt("Copy your wallet address:", walletAddress);
+  }
+}
+    
+    addressForm.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      if (isSaving) return;
+
+      const selectedType = assetNetwork.value.split("|");
+
+      if (selectedType.length !== 2 || !selectedType[0] || !selectedType[1]) {
+        showStatus("Please select an asset and network.", "error");
+        return;
+      }
+
+      const payload = {
+        label: addressLabel.value.trim(),
+        walletAddress: walletAddress.value.trim(),
+        assetSymbol: selectedType[0],
+        network: selectedType[1]
+      };
+
+      if (!payload.label || !payload.walletAddress) {
+        showStatus("Please complete all fields.", "error");
+        return;
+      }
+
+      isSaving = true;
+      saveButton.disabled = true;
+      saveButton.textContent = editingAddressId ? "Updating..." : "Saving...";
+
+      try {
+        const url = editingAddressId
+          ? `/api/saved-addresses/${encodeURIComponent(editingAddressId)}`
+          : "/api/saved-addresses";
+
+        const response = await fetch(url, {
+          method: editingAddressId ? "PUT" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Unable to save address.");
+        }
+
+        resetForm();
+        await loadSavedAddresses();
+
+        showStatus(data.message, "success");
+
+      } catch (error) {
+        showStatus(error.message, "error");
+
+      } finally {
+         isSaving = false;
+         saveButton.disabled = false;
+
+         saveButton.textContent = editingAddressId
+          ? "Update Address"
+         : "Save Address";
+      }
+    });
+
+   savedList.addEventListener("click", event => {
+  const button = event.target.closest("button[data-action]");
+
+  if (!button) return;
+
+  const { action, id } = button.dataset;
+
+  if (action === "edit") {
+    editAddress(id);
+  }
+
+  if (action === "delete") {
+    deleteAddress(id);
+  }
+
+  if (action === "copy") {
+    copyAddress(id);
+  }
+
+  if (action === "use") {
+    const address = savedAddresses.find(
+      item => String(item.id) === String(id)
+    );
+
+    if (!address) return;
+
+    const params = new URLSearchParams({
+      address: address.wallet_address,
+      symbol: address.asset_symbol,
+      network: address.network
+    });
+
+    window.location.href = `/wallet/send?${params.toString()}`;
+  }
+});
+
+cancelDelete.addEventListener("click", closeDeleteModal);
+
+confirmDelete.addEventListener("click", confirmAddressDeletion);
+
+deleteModal.addEventListener("click", event => {
+  if (event.target === deleteModal) {
+    closeDeleteModal();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && deleteModal.classList.contains("active")) {
+    closeDeleteModal();
+  }
+});
+
+    cancelEdit.addEventListener("click", resetForm);
+
+    async function initializePage() {
+      try {
+        await loadWalletTypes();
+        await loadSavedAddresses();
+      } catch (error) {
+        showStatus(error.message, "error");
+      }
+    }
+
+    initializePage();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,49 @@
+
+<header class="topbar">
+  <a href="/dashboard" class="brand">
+    <span class="brand-mark">P</span>
+    <span class="brand-name">Peri<span>Fi</span></span>
+  </a>
+
+  <nav class="topbar-nav">
+    <a href="/dashboard" class="<%= activePage === 'dashboard' ? 'active' : '' %>">Overview</a>
+    <a href="/wallets" class="<%= activePage === 'wallets' ? 'active' : '' %>">My Wallets</a>
+    <a href="/transactions" class="<%= activePage === 'transactions' ? 'active' : '' %>">Transactions</a>
+    <a href="/analytics" class="<%= activePage === 'analytics' ? 'active' : '' %>">Analytics</a>
+    <a href="/markets" class="<%= activePage === 'markets' ? 'active' : '' %>">Markets</a>
+  </nav>
+
+  <div class="topbar-right">
+    <%- include("alerts") %>
+
+    <form action="/settings/theme" method="POST" class="theme-toggle-form">
+      <input
+        type="hidden"
+        name="theme"
+        value="<%= currentUser.theme_preference === 'dark' ? 'light' : 'dark' %>"
+      >
+
+      <input
+        type="hidden"
+        name="returnTo"
+        value="<%= typeof returnTo !== 'undefined' ? returnTo : '/dashboard' %>"
+      >
+
+      <button
+        type="submit"
+        class="theme-toggle-button"
+        aria-label="Toggle theme"
+        title="Switch theme"
+      >
+        <%= currentUser.theme_preference === 'light' ? '☾' : '☀' %>
+      </button>
+    </form>
+
+    <a
+      href="/settings"
+      class="settings-link"
+      aria-label="Settings"
+      title="Settings"
+    >⚙</a>
+  </div>
+</header>

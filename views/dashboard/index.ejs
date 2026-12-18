@@ -1,0 +1,700 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="<%= currentUser.theme_preference || 'dark' %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="perifi-account-id" content="<%= currentUser.id %>">
+  <title>PeriFi | Your Wallet</title>
+
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/transfer-approval.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/css/main-navigation.css">
+</head>
+
+<body>
+  <div class="wallet-shell">
+
+    <%- include("../partial/main-navigation", {
+  activePage: "dashboard",
+  returnTo: "/dashboard"
+}) %>
+
+  <%
+  const transactionDecimalPlaces = {
+    USD: 2,
+    BTC: 8,
+    ETH: 8,
+    USDT: 6,
+    TRX: 6
+  };
+%>
+    <main class="dashboard-content">
+
+      <%
+        const currencySymbols = {
+          USD: "$",
+          EUR: "€",
+          GBP: "£",
+          NGN: "₦"
+        };
+
+        const currencySymbol = currencySymbols[displayCurrency] || "$";
+      %>
+          const transactionDecimalPlaces = {
+  USD: 2,
+  BTC: 8,
+  ETH: 8,
+  USDT: 6,
+  TRX: 6
+};
+
+      <!-- Page introduction -->
+      <section class="page-intro">
+        <div>
+          <p class="eyebrow">YOUR FINANCIAL OVERVIEW</p>
+          <h1>Welcome back, <%= currentUser.full_name.split(" ")[0] %></h1>
+          <p class="intro-subtitle">Here's what's happening with your wallet today.</p>
+        </div>
+
+        <div class="account-status">
+          <span class="status-indicator"></span>
+          Account active
+        </div>
+      </section>
+
+      <!-- Portfolio overview -->
+<section class="overview-grid">
+
+  <!-- Main portfolio card -->
+  <div class="portfolio-card">
+
+    <div class="portfolio-card-top">
+      <div>
+        <span class="portfolio-eyebrow">TOTAL PORTFOLIO VALUE</span>
+
+        <h1 class="portfolio-value-main">
+          <% if (portfolioValueComplete) { %>
+            <%= currencySymbol %><%= Number(convertedPortfolioTotal).toLocaleString("en-US", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            }) %>
+          <% } else { %>
+            Value temporarily unavailable
+          <% } %>
+        </h1>
+
+        <p class="portfolio-value-caption">
+          Your combined wallet holdings
+        </p>
+      </div>
+
+      <div class="portfolio-currency-badge">
+        <span><%= displayCurrency %></span>
+      </div>
+    </div>
+
+    <div class="portfolio-cash-summary">
+      <div class="portfolio-cash-icon">
+        <i class="fas fa-wallet"></i>
+        <!-- <span>🛡</span> -->
+      </div>
+
+      <div class="portfolio-cash-details">
+        <span>Cash balance</span>
+        <strong>
+          <%= currencySymbol %><%= Number(convertedCashBalance).toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          }) %>
+        </strong>
+      </div>
+    </div>
+
+    <div class="portfolio-chart-section">
+
+      <div class="portfolio-chart-heading">
+        <div>
+          <h3>Portfolio activity</h3>
+          <p>Track your portfolio over time</p>
+        </div>
+
+        <span class="chart-illustrative-badge">ILLUSTRATIVE</span>
+      </div>
+
+      <div class="chart-filters">
+        <button class="chart-filter active" data-range="1D" type="button">1D</button>
+        <button class="chart-filter" data-range="1W" type="button">1W</button>
+        <button class="chart-filter" data-range="1M" type="button">1M</button>
+        <button class="chart-filter" data-range="1Y" type="button">1Y</button>
+        <button class="chart-filter" data-range="ALL" type="button">ALL</button>
+      </div>
+
+      <div class="chart-wrapper">
+        <canvas id="portfolioChart"></canvas>
+      </div>
+
+      <p class="portfolio-chart-disclaimer">
+        <i class="fas fa-info-circle"></i>
+        Illustrative chart — not actual portfolio returns.
+      </p>
+
+    </div>
+  </div>
+
+
+  <!-- Portfolio allocation card -->
+  <div class="allocation-card">
+
+    <div class="allocation-card-heading">
+      <div>
+        <span class="portfolio-eyebrow">YOUR BREAKDOWN</span>
+        <h2>Portfolio allocation</h2>
+        <p>See how your assets are distributed.</p>
+      </div>
+
+      <div class="allocation-heading-icon">
+        <i class="fas fa-chart-pie"></i>
+      </div>
+    </div>
+
+    <div class="allocation-visual">
+      <div
+        class="allocation-donut"
+        style="background: <%= allocationGradient %>;"
+      >
+        <div class="allocation-donut-inner">
+          <span>Total value</span>
+          <strong>
+            <% if (portfolioValueComplete) { %>
+              <%= currencySymbol %><%= Number(allocationTotal).toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+              }) %>
+            <% } else { %>
+              —
+            <% } %>
+          </strong>
+          <small><%= displayCurrency %></small>
+        </div>
+      </div>
+    </div>
+
+    <div class="allocation-assets-list">
+      <% if (allocationWallets && allocationWallets.length > 0) { %>
+
+        <% allocationWallets.forEach(wallet => { %>
+          <div class="allocation-asset-row">
+
+            <div class="allocation-asset-name">
+              <span
+                class="allocation-asset-dot"
+                style="background-color: <%= wallet.color %>;"
+              ></span>
+
+              <div>
+                <strong><%= wallet.symbol %></strong>
+                <span><%= wallet.network %></span>
+              </div>
+            </div>
+
+            <div class="allocation-asset-value">
+              <strong><%= wallet.displayValue %></strong>
+              <span><%= Number(wallet.percentage).toFixed(1) %>%</span>
+            </div>
+
+          </div>
+        <% }) %>
+
+      <% } else { %>
+        <div class="allocation-empty">
+          <i class="fas fa-chart-pie"></i>
+          <p>Your asset allocation will appear here.</p>
+        </div>
+      <% } %>
+    </div>
+
+    <% if (allocationHasUnpricedAssets) { %>
+      <p class="allocation-note">
+        Some assets are not included in the displayed valuation because a market price is unavailable.
+      </p>
+    <% } %>
+
+  </div>
+
+</section>
+
+     
+      <!-- Analytics summary -->
+      <section class="analytics-section">
+
+        <div class="analytics-heading">
+          <div>
+            <h2>Financial Overview</h2>
+            <p>Track your wallet activity and transactions.</p>
+          </div>
+          <span class="analytics-period">ALL TIME</span>
+        </div>
+
+        <div class="analytics-grid">
+
+          <div class="analytics-card deposit-card">
+            <div class="analytics-card-top">
+              <span class="analytics-icon">↓</span>
+              <span class="analytics-card-label">Total Deposits</span>
+            </div>
+            <strong><%= currencySymbol %><%= Number(analytics.deposits || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong>
+            <small>Completed deposits</small>
+          </div>
+
+          <div class="analytics-card withdrawal-card">
+            <div class="analytics-card-top">
+              <span class="analytics-icon">↑</span>
+              <span class="analytics-card-label">Withdrawals</span>
+            </div>
+            <strong><%= currencySymbol %><%= Number(analytics.withdrawals || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong>
+            <small>Completed withdrawals</small>
+          </div>
+
+          <div class="analytics-card sent-card">
+            <div class="analytics-card-top">
+              <span class="analytics-icon">↗</span>
+              <span class="analytics-card-label">Transfers Sent</span>
+            </div>
+            <strong><%= currencySymbol %><%= Number(analytics.transfersSent || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong>
+            <small>Outgoing transfers</small>
+          </div>
+
+          <div class="analytics-card received-card">
+            <div class="analytics-card-top">
+              <span class="analytics-icon">↙</span>
+              <span class="analytics-card-label">Transfers Received</span>
+            </div>
+            <strong><%= currencySymbol %><%= Number(analytics.transfersReceived || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong>
+            <small>Incoming transfers</small>
+          </div>
+
+          <div class="analytics-card trading-card">
+            <div class="analytics-card-top">
+              <span class="analytics-icon">⇄</span>
+              <span class="analytics-card-label">Trading Volume</span>
+            </div>
+            <strong><%= currencySymbol %><%= Number(analytics.tradingVolume || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong>
+            <small>Sales and swaps</small>
+          </div>
+
+        </div>
+
+        <p class="analytics-note">
+          Values are estimated using current market prices and your selected display currency.
+        </p>
+
+      </section>
+
+
+      <!-- Quick actions -->
+      <section class="quick-actions">
+
+        <a href="/wallet/receive" class="action-card">
+          <span class="action-icon receive-icon">↓</span>
+          <span>
+            <strong>Receive</strong>
+            <small>Get funds</small>
+          </span>
+        </a>
+
+        <a href="/wallet/send" class="action-card">
+          <span class="action-icon send-icon">↑</span>
+          <span>
+            <strong>Send</strong>
+            <small>Transfer assets</small>
+          </span>
+        </a>
+
+        <a href="/wallet/swap" class="action-card">
+          <span class="action-icon swap-icon">⇄</span>
+          <span>
+            <strong>Swap</strong>
+            <small>Exchange crypto</small>
+          </span>
+        </a>
+
+        <a href="/wallet/buy" class="action-card">
+          <span class="action-icon buy-icon">＋</span>
+          <span>
+            <strong>Buy crypto</strong>
+            <small>Explore assets</small>
+          </span>
+        </a>
+
+        <a href="/wallet/sell" class="action-card">
+          <span class="action-icon sell-icon">↗</span>
+          <span>
+            <strong>Sell</strong>
+            <small>Convert crypto to USD</small>
+          </span>
+        </a>
+
+        <a href="/wallet/withdraw" class="action-card">
+          <span class="action-icon withdraw-icon">↗</span>
+          <span>
+            <strong>Withdraw</strong>
+            <small>Withdraw USD funds</small>
+          </span>
+        </a>
+
+      </section>
+
+      <!-- Assets and market -->
+      <section class="content-grid">
+
+        <div class="assets-section">
+
+          <div class="section-heading">
+            <div>
+              <h3>Your assets</h3>
+              <p>Database balances · Not live blockchain balances</p>
+            </div>
+
+            <a href="/wallets" class="view-link">View all →</a>
+          </div>
+
+          <div class="asset-table">
+
+            <div class="asset-table-header">
+              <span>ASSET</span>
+              <span>NETWORK</span>
+              <span>YOUR BALANCE</span>
+            </div>
+
+            <% if (wallets.length === 0) { %>
+
+              <div class="empty-activity">
+                <strong>No wallets found</strong>
+                <p>Your wallets will appear here.</p>
+              </div>
+
+            <% } %>
+
+            <% wallets.forEach(wallet => { %>
+
+              <% const marketCoin = marketPrices?.find(
+                coin => coin.symbol === wallet.symbol
+              ); %>
+
+              <div class="asset-row">
+
+                <div class="asset-name">
+
+                  <% if (wallet.symbol === "USD") { %>
+                    <div class="coin-icon usd-coin">$</div>
+
+                  <% } else if (marketCoin?.image) { %>
+                    <div class="market-coin-logo">
+                      <img
+                        src="<%= marketCoin.image %>"
+                        alt="<%= wallet.name %> logo"
+                        loading="lazy"
+                      >
+                    </div>
+
+                  <% } else { %>
+                    <div class="coin-icon <%= wallet.symbol.toLowerCase() %>-coin">
+                      <%= wallet.symbol.charAt(0) %>
+                    </div>
+                  <% } %>
+
+                  <div>
+                    <strong><%= wallet.name %></strong>
+                    <small><%= wallet.symbol %></small>
+                  </div>
+
+                </div>
+
+                <span class="network-name">
+                  <%= wallet.network || "—" %>
+                </span>
+
+                <div class="asset-balance">
+                  <strong>
+                    <%= Number(wallet.balance).toFixed(wallet.decimal_places ?? 2) %>
+                    <small><%= wallet.symbol %></small>
+                  </strong>
+
+                  <span class="asset-usd-value">
+                    <% if (wallet.displayValue !== null) { %>
+                      <%= currencySymbol %><%= Number(wallet.displayValue).toLocaleString("en-US", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                      }) %>
+                      <%= displayCurrency %>
+                    <% } else { %>
+                      Price unavailable
+                    <% } %>
+                  </span>
+                </div>
+
+              </div>
+
+            <% }) %>
+
+          </div>
+
+          <p class="section-footnote">
+            Market prices are not wallet balances.
+          </p>
+
+        </div>
+
+        <!-- Market watch -->
+        <div
+  class="market-section"
+  data-currency-symbol="<%= currencySymbol %>"
+  data-exchange-rate="<%= exchangeRate %>"
+>
+
+          <div class="section-heading">
+            <div>
+              <h3>Market watch</h3>
+              <p>Cryptocurrency prices in <%= displayCurrency %></p>
+            </div>
+
+            <a href="/markets" class="view-link">Explore →</a>
+          </div>
+
+          <div class="market-list">
+
+            <% if (marketPrices && marketPrices.length > 0) { %>
+
+              <% marketPrices.forEach(coin => { %>
+
+                <div class="market-row">
+
+                  <div class="market-coin-logo">
+                    <img
+                      src="<%= coin.image %>"
+                      alt="<%= coin.name %> logo"
+                      loading="lazy"
+                    >
+                  </div>
+
+                  <div class="market-coin-name">
+                    <strong><%= coin.name %></strong>
+                    <small><%= coin.symbol %></small>
+                  </div>
+
+                  <div class="market-coin-value">
+                    <strong>
+                      <%= currencySymbol %><%= (Number(coin.price) * exchangeRate).toLocaleString("en-US", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 6
+                      }) %>
+                    </strong>
+
+                    <% if (
+                      coin.change24h !== null &&
+                      coin.change24h !== undefined &&
+                      Number.isFinite(Number(coin.change24h))
+                    ) { %>
+
+                      <span class="market-change <%= Number(coin.change24h) >= 0 ? 'positive' : 'negative' %>">
+                        <%= Number(coin.change24h) > 0 ? "+" : "" %><%= Number(coin.change24h).toFixed(2) %>%
+                      </span>
+
+                    <% } else { %>
+                      <span>Change unavailable</span>
+                    <% } %>
+                  </div>
+
+                </div>
+
+              <% }) %>
+
+            <% } else { %>
+
+              <div class="empty-activity">
+                <strong>Market data unavailable</strong>
+                <p>We couldn't retrieve cryptocurrency prices right now. Please try again later.</p>
+              </div>
+
+            <% } %>
+
+          </div>
+
+          <div class="market-footer">
+            <span class="market-status-dot"></span>
+
+            <span class="market-status-text">
+              <%= marketPrices && marketPrices.length > 0
+                ? "Market data available · Updated on page load"
+                : "Market connection unavailable" %>
+            </span>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- Recent transactions -->
+      <section class="activity-section">
+
+        <div class="section-heading">
+          <div>
+            <h3>Recent activity</h3>
+            <p>Your latest wallet transactions</p>
+          </div>
+
+          <a href="/transactions" class="view-link">View all →</a>
+        </div>
+
+        <% if (transactions.length === 0) { %>
+
+          <div class="empty-activity">
+            <div class="empty-activity-icon">↔</div>
+            <strong>No transactions yet</strong>
+            <p>Your wallet activity will appear here once you make a transaction.</p>
+          </div>
+
+        <% } else { %>
+
+          <div class="transaction-list">
+
+            <% transactions.forEach(transaction => { %>
+
+              <div class="transaction-item">
+
+                <div class="transaction-icon">
+                  <%= transaction.transaction_type === "deposit" ? "↓" : "↑" %>
+                </div>
+
+                <div class="transaction-details">
+                  <strong>
+                    <%= transaction.description || transaction.transaction_type %>
+                  </strong>
+
+                  <small>
+                    <%= new Date(transaction.created_at).toLocaleString() %>
+                  </small>
+                </div>
+
+                <div class="transaction-amount">
+                  <%
+  const transactionSymbol = (transaction.symbol || "").toUpperCase();
+
+  const decimalPlaces =
+    transaction.decimal_places !== null &&
+    transaction.decimal_places !== undefined &&
+    Number.isInteger(Number(transaction.decimal_places))
+      ? Number(transaction.decimal_places)
+      : transactionDecimalPlaces[transactionSymbol] ?? 8;
+%>
+
+<strong>
+  <%= Number(transaction.amount).toFixed(decimalPlaces) %>
+  <%= transaction.symbol %>
+</strong>
+
+                  <small class="status-<%= transaction.status %>">
+                    <%= transaction.status %>
+                  </small>
+                </div>
+
+              </div>
+
+            <% }) %>
+
+          </div>
+
+        <% } %>
+
+      </section>
+
+      <footer class="dashboard-footer">
+        <span>© <%= new Date().getFullYear() %> PeriFi</span>
+        <span>Your assets. Your control.</span>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Wallet creation required modal -->
+<div id="wallet-required-modal" class="wallet-required-modal hidden">
+  <div class="wallet-required-content">
+
+    <div class="wallet-required-icon">＋</div>
+
+    <h2>Create your wallet</h2>
+
+    <p>
+      You don't have a wallet yet. Create one to access this feature?
+    </p>
+
+    <div class="wallet-required-actions">
+      <button
+        type="button"
+        id="cancel-wallet-required"
+        class="wallet-cancel-button"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        id="create-wallet-required"
+        class="wallet-create-button"
+      >
+        Create Wallet
+      </button>
+    </div>
+
+  </div>
+</div>
+
+  <!-- Incoming transfer approval modal -->
+  <div id="incoming-transfer-modal" class="transfer-modal hidden">
+    <div class="transfer-modal-content">
+
+      <button
+        type="button"
+        class="transfer-modal-close"
+        id="close-transfer-modal"
+        aria-label="Close transfer request"
+      >
+        &times;
+      </button>
+
+      <div class="transfer-modal-icon">↓</div>
+
+      <p class="eyebrow">INCOMING TRANSFER</p>
+      <h2>Someone sent you funds</h2>
+
+      <div id="incoming-transfer-details"></div>
+
+      <p class="transfer-modal-note">
+        Accepting this request will credit your PeriFi wallet.
+        Rejecting it will cancel the transfer.
+      </p>
+
+      <div class="transfer-modal-actions">
+        <button type="button" id="reject-transfer-button">
+          Decline
+        </button>
+
+        <button type="button" id="accept-transfer-button">
+          Accept transfer
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script src="/js/main-navigation.js" defer></script>
+<script type="module" src="/js/dashboard.js"></script>
+<script src="/js/transfer-approval.js"></script>
+
+</body>
+</html>

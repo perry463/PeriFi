@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PeriFi | Wallet Security Test</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #090b14;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    .test-card {
+      width: 100%;
+      max-width: 480px;
+      padding: 30px;
+      border: 1px solid #292d40;
+      border-radius: 18px;
+      background: #121522;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #b9a5ff;
+    }
+
+    p {
+      color: #a5a9ba;
+      line-height: 1.6;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 15px;
+      border-radius: 9px;
+      font-size: 15px;
+    }
+
+    input {
+      color: white;
+      background: #090b14;
+      border: 1px solid #34384c;
+    }
+
+    button {
+      border: 0;
+      background: #8062e9;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    #results {
+      margin-top: 22px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #090b14;
+      white-space: pre-wrap;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="test-card">
+    <h1>PeriFi Wallet Test</h1>
+
+    <p>
+      This temporary test checks wallet creation,
+      encrypted storage, password unlocking and
+      recovery address consistency.
+    </p>
+
+    <input
+      type="password"
+      id="walletPassword"
+      placeholder="Enter a test password (12+ characters)"
+      minlength="12"
+      autocomplete="new-password"
+    >
+
+    <button id="runTest">
+      Run Wallet Security Test
+    </button>
+
+    <div id="results">
+      Waiting for test...
+    </div>
+  </main>
+
+  <script type="module" src="/js/wallet-test.js"></script>
+</body>
+</html>

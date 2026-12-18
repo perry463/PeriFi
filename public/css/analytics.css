@@ -1,0 +1,1892 @@
+
+/* =========================================================
+   PERIFI — ANALYTICS
+   Premium financial activity interface
+   Dark / Light theme compatible
+========================================================= */
+
+/* ---------------------------------------------------------
+   PAGE LAYOUT
+--------------------------------------------------------- */
+
+.analytics-page {
+  width: min(1440px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 42px 0 70px;
+  color: var(--text-primary, #f4f4f5);
+}
+
+.analytics-page,
+.analytics-page * {
+  box-sizing: border-box;
+}
+
+.analytics-page button,
+.analytics-page input,
+.analytics-page select {
+  font: inherit;
+}
+
+.analytics-page button {
+  cursor: pointer;
+}
+
+.analytics-page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+.analytics-heading-copy {
+  max-width: 680px;
+}
+
+.analytics-page-eyebrow,
+.analytics-section-label {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #a78bfa;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.analytics-page-heading h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.7rem);
+  line-height: 1.12;
+  font-weight: 750;
+  letter-spacing: -1.2px;
+}
+
+.analytics-page-heading p {
+  margin: 12px 0 0;
+  max-width: 590px;
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.94rem;
+  line-height: 1.7;
+}
+
+
+/* ---------------------------------------------------------
+   PERIOD SELECTOR
+--------------------------------------------------------- */
+
+.analytics-range-control {
+  min-width: 190px;
+}
+
+.analytics-range-control label,
+.analytics-page-size label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.analytics-select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.analytics-select-wrap > i:first-child {
+  position: absolute;
+  left: 13px;
+  z-index: 1;
+  color: #a78bfa;
+  pointer-events: none;
+}
+
+.analytics-select-wrap select {
+  width: 100%;
+  min-height: 45px;
+  padding: 0 36px 0 38px;
+  appearance: none;
+  border: 1px solid var(--border-color, #30303a);
+  border-radius: 11px;
+  outline: none;
+  background: var(--bg-secondary, #17171f);
+  color: var(--text-primary, #f4f4f5);
+  font-size: 0.84rem;
+}
+
+.analytics-select-wrap select:focus,
+.analytics-database-filters select:focus,
+.analytics-page-size select:focus {
+  border-color: #8b5cf6;
+}
+
+.analytics-select-wrap .select-chevron {
+  position: absolute;
+  right: 13px;
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.68rem;
+  pointer-events: none;
+}
+
+
+/* ---------------------------------------------------------
+   SUMMARY CARDS
+--------------------------------------------------------- */
+
+.analytics-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+  margin-bottom: 22px;
+}
+
+.analytics-summary-card {
+  position: relative;
+  min-width: 0;
+  padding: 21px;
+  overflow: hidden;
+  border: 1px solid var(--border-color, #30303a);
+  border-radius: 17px;
+  background: var(--bg-secondary, #17171f);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.analytics-summary-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(167, 139, 250, 0.45);
+}
+
+.analytics-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 19px;
+}
+
+.analytics-summary-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(139, 92, 246, 0.14);
+  color: #a78bfa;
+  font-size: 1rem;
+}
+
+.analytics-summary-icon.incoming {
+  background: rgba(34, 197, 94, 0.12);
+  color: #4ade80;
+}
+
+.analytics-summary-icon.outgoing {
+  background: rgba(248, 113, 113, 0.12);
+  color: #f87171;
+}
+
+.analytics-summary-icon.assets {
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+}
+
+.analytics-card-label {
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 1px;
+}
+
+.analytics-summary-card > strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--text-primary, #f4f4f5);
+  font-size: clamp(1.7rem, 3vw, 2.15rem);
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.8px;
+}
+
+.analytics-summary-card > small {
+  display: block;
+  margin-top: 8px;
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.76rem;
+}
+
+
+/* ---------------------------------------------------------
+   SHARED PANELS
+--------------------------------------------------------- */
+
+.analytics-panel {
+  min-width: 0;
+  padding: 25px;
+  border: 1px solid var(--border-color, #30303a);
+  border-radius: 18px;
+  background: var(--bg-secondary, #17171f);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.035);
+}
+
+.analytics-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 23px;
+}
+
+.analytics-panel-heading h2 {
+  margin: 0;
+  color: var(--text-primary, #f4f4f5);
+  font-size: 1.12rem;
+  font-weight: 720;
+  letter-spacing: -0.25px;
+}
+
+.analytics-panel-heading p {
+  margin: 7px 0 0;
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.analytics-section-label {
+  margin-bottom: 8px;
+  font-size: 0.63rem;
+}
+
+
+/* ---------------------------------------------------------
+   ACTIVITY CHART
+--------------------------------------------------------- */
+
+.analytics-activity-panel {
+  margin-bottom: 22px;
+}
+
+.analytics-chart {
+  width: 100%;
+  min-height: 280px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.analytics-chart canvas {
+  display: block;
+  width: 100% !important;
+  max-width: 100%;
+}
+
+.analytics-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 17px;
+  padding-top: 5px;
+}
+
+.analytics-chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  display: inline-block;
+  border-radius: 50%;
+}
+
+.legend-dot.incoming {
+  background: #22c55e;
+}
+
+.legend-dot.outgoing {
+  background: #f87171;
+}
+
+
+/* ---------------------------------------------------------
+   LOWER ANALYTICS PANELS
+--------------------------------------------------------- */
+
+.analytics-lower-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.analytics-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.analytics-asset-table,
+.analytics-database-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.analytics-asset-table th,
+.analytics-database-table th {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--border-color, #30303a);
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.analytics-asset-table td,
+.analytics-database-table td {
+  padding: 15px 14px;
+  border-bottom: 1px solid var(--border-color, #30303a);
+  color: var(--text-primary, #f4f4f5);
+  font-size: 0.8rem;
+  vertical-align: middle;
+}
+
+.analytics-asset-table tbody tr:last-child td,
+.analytics-database-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.analytics-asset-table tbody tr:hover,
+.analytics-database-table tbody tr:hover {
+  background: rgba(139, 92, 246, 0.045);
+}
+
+
+/* ---------------------------------------------------------
+   ACTIVITY BREAKDOWN
+--------------------------------------------------------- */
+
+.analytics-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-height: 100px;
+}
+
+.analytics-breakdown > * {
+  min-width: 0;
+}
+
+/* Common styles for dynamically generated breakdown rows */
+.analytics-breakdown-item,
+.analytics-breakdown-row,
+.breakdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.analytics-breakdown-item *,
+.analytics-breakdown-row *,
+.breakdown-item * {
+  min-width: 0;
+}
+
+.analytics-breakdown-bar,
+.breakdown-bar {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--bg-primary, #101018);
+}
+
+.analytics-breakdown-bar > span,
+.breakdown-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #8b5cf6;
+}
+
+
+/* ---------------------------------------------------------
+   INSIGHTS
+--------------------------------------------------------- */
+
+.analytics-insight-panel {
+  margin-bottom: 22px;
+}
+
+.analytics-insight-heading-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(167, 139, 250, 0.13);
+  color: #a78bfa;
+}
+
+.analytics-insights-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.analytics-insights-list > * {
+  min-width: 0;
+}
+
+/* Common insight card styling */
+.analytics-insight-item,
+.analytics-insight,
+.insight-item {
+  padding: 16px;
+  border: 1px solid var(--border-color, #30303a);
+  border-radius: 12px;
+  background: var(--bg-primary, #101018);
+}
+
+
+/* ---------------------------------------------------------
+   DATABASE HEADER
+--------------------------------------------------------- */
+
+.analytics-database-panel {
+  padding: 25px 0 0;
+  overflow: hidden;
+}
+
+.analytics-database-panel > .analytics-panel-heading {
+  padding: 0 25px;
+}
+
+.database-heading {
+  align-items: center;
+}
+
+.analytics-export-button {
+  min-height: 42px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  border-radius: 10px;
+  background: rgba(139, 92, 246, 0.13);
+  color: #a78bfa;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.analytics-export-button:hover {
+  transform: translateY(-1px);
+  background: rgba(139, 92, 246, 0.22);
+}
+
+
+/* ---------------------------------------------------------
+   DATABASE TOOLBAR
+--------------------------------------------------------- */
+
+.analytics-database-toolbar {
+  padding: 19px 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  border-top: 1px solid var(--border-color, #30303a);
+  border-bottom: 1px solid var(--border-color, #30303a);
+  background: var(--bg-primary, #101018);
+}
+
+.analytics-search-box {
+  width: 100%;
+  min-height: 44px;
+  position: relative;
+}
+
+.analytics-search-box > i {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+.analytics-search-box input {
+  width: 100%;
+  height: 44px;
+  padding: 0 15px 0 42px;
+  border: 1px solid var(--border-color, #30303a);
+  border-radius: 10px;
+  outline: none;
+  background: var(--bg-secondary, #17171f);
+  color: var(--text-primary, #f4f4f5);
+  font-size: 0.82rem;
+  transition: border-color 0.2s ease;
+}
+
+.analytics-search-box input::placeholder {
+  color: var(--text-secondary, #a1a1aa);
+  opacity: 0.75;
+}
+
+.analytics-search-box input:focus {
+  border-color: #8b5cf6;
+}
+
+.analytics-database-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.analytics-database-filters select,
+.analytics-page-size select {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--border-color, #30303a);
+  border-radius: 9px;
+  outline: none;
+  background: var(--bg-secondary, #17171f);
+  color: var(--text-primary, #f4f4f5);
+  font-size: 0.76rem;
+}
+
+
+/* ---------------------------------------------------------
+   DATABASE META
+--------------------------------------------------------- */
+
+.analytics-database-meta {
+  min-height: 57px;
+  padding: 10px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border-bottom: 1px solid var(--border-color, #30303a);
+}
+
+.analytics-database-meta > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.analytics-database-meta strong {
+  color: var(--text-primary, #f4f4f5);
+  font-size: 0.88rem;
+}
+
+.analytics-database-meta span {
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.75rem;
+}
+
+.analytics-database-meta button {
+  padding: 7px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #a78bfa;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.analytics-database-meta button:hover {
+  background: rgba(139, 92, 246, 0.1);
+}
+
+
+/* ---------------------------------------------------------
+   DATABASE TABLE
+--------------------------------------------------------- */
+
+.analytics-database-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #555 transparent;
+}
+
+.analytics-database-table {
+  min-width: 900px;
+}
+
+.analytics-database-table th {
+  padding-top: 15px;
+  padding-bottom: 15px;
+  background: var(--bg-primary, #101018);
+}
+
+.analytics-database-table td {
+  white-space: nowrap;
+}
+
+.analytics-database-table td:first-child {
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.74rem;
+}
+
+.analytics-database-footer {
+  min-height: 70px;
+  padding: 14px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid var(--border-color, #30303a);
+}
+
+.analytics-page-size {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.analytics-page-size label {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.analytics-page-size select {
+  width: 75px;
+  height: 34px;
+}
+
+.analytics-pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.analytics-pagination span {
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.analytics-pagination button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-color, #30303a);
+  border-radius: 8px;
+  background: var(--bg-primary, #101018);
+  color: var(--text-primary, #f4f4f5);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.analytics-pagination button:hover:not(:disabled) {
+  border-color: #8b5cf6;
+  background: rgba(139, 92, 246, 0.12);
+}
+
+.analytics-pagination button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+
+/* ---------------------------------------------------------
+   EMPTY STATES AND DISCLAIMER
+--------------------------------------------------------- */
+
+.analytics-empty {
+  padding: 25px 15px !important;
+  color: var(--text-secondary, #a1a1aa) !important;
+  text-align: center;
+  font-size: 0.8rem !important;
+}
+
+.analytics-disclaimer {
+  margin: 19px 2px 0;
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.73rem;
+  line-height: 1.6;
+}
+
+
+/* ---------------------------------------------------------
+   LIGHT THEME
+--------------------------------------------------------- */
+
+html[data-theme="light"] .analytics-summary-card,
+html[data-theme="light"] .analytics-panel {
+  box-shadow: 0 7px 24px rgba(15, 23, 42, 0.045);
+}
+
+html[data-theme="light"] .analytics-database-toolbar,
+html[data-theme="light"] .analytics-database-table th {
+  background: rgba(15, 23, 42, 0.025);
+}
+
+html[data-theme="light"] .analytics-breakdown-bar,
+html[data-theme="light"] .breakdown-bar {
+  background: #e8e7ef;
+}
+
+html[data-theme="light"] .analytics-insight-item,
+html[data-theme="light"] .analytics-insight,
+html[data-theme="light"] .insight-item {
+  background: rgba(15, 23, 42, 0.025);
+}
+
+html[data-theme="light"] .analytics-pagination button:hover:not(:disabled) {
+  background: rgba(139, 92, 246, 0.08);
+}
+
+
+/* ---------------------------------------------------------
+   RESPONSIVE — TABLETS
+--------------------------------------------------------- */
+
+@media (max-width: 1050px) {
+  .analytics-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analytics-lower-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .analytics-database-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* ---------------------------------------------------------
+   RESPONSIVE — MOBILE
+--------------------------------------------------------- */
+
+@media (max-width: 650px) {
+  .analytics-page {
+    width: min(100% - 28px, 1440px);
+    padding-top: 28px;
+    padding-bottom: 45px;
+  }
+
+  .analytics-page-heading {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+
+  .analytics-range-control {
+    width: 100%;
+  }
+
+  .analytics-summary-grid {
+    gap: 11px;
+    margin-bottom: 16px;
+  }
+
+  .analytics-summary-card {
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .analytics-card-top {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 13px;
+  }
+
+  .analytics-summary-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 0.85rem;
+  }
+
+  .analytics-card-label {
+    font-size: 0.59rem;
+  }
+
+  .analytics-summary-card > strong {
+    font-size: 1.55rem;
+  }
+
+  .analytics-summary-card > small {
+    font-size: 0.68rem;
+    line-height: 1.45;
+  }
+
+  .analytics-panel {
+    padding: 18px;
+    border-radius: 15px;
+  }
+
+  .analytics-panel-heading {
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .analytics-panel-heading h2 {
+    font-size: 1rem;
+  }
+
+  .analytics-panel-heading p {
+    font-size: 0.75rem;
+  }
+
+  .analytics-chart-legend {
+    gap: 9px;
+  }
+
+  .analytics-chart-legend span {
+    font-size: 0.67rem;
+  }
+
+  .analytics-chart {
+    min-height: 230px;
+  }
+
+  .analytics-lower-grid {
+    gap: 15px;
+    margin-bottom: 16px;
+  }
+
+  .analytics-insights-list {
+    grid-template-columns: 1fr;
+  }
+
+  .analytics-database-panel {
+    padding: 19px 0 0;
+  }
+
+  .analytics-database-panel > .analytics-panel-heading {
+    padding: 0 18px;
+  }
+
+  .database-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .analytics-export-button {
+    width: 100%;
+  }
+
+  .analytics-database-toolbar {
+    padding: 15px 18px;
+  }
+
+  .analytics-database-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .analytics-database-meta {
+    padding: 10px 18px;
+  }
+
+  .analytics-database-footer {
+    padding: 13px 18px;
+    flex-wrap: wrap;
+  }
+}
+
+
+/* ---------------------------------------------------------
+   SMALL MOBILE
+--------------------------------------------------------- */
+
+@media (max-width: 380px) {
+  .analytics-page {
+    width: calc(100% - 20px);
+  }
+
+  .analytics-summary-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .analytics-summary-card {
+    padding: 12px;
+  }
+
+  .analytics-summary-card > strong {
+    font-size: 1.35rem;
+  }
+
+  .analytics-card-label {
+    letter-spacing: 0.5px;
+  }
+
+  .analytics-database-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .analytics-database-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* =========================================================
+   PERIFI — TRANSACTION DATABASE PREMIUM STYLING
+========================================================= */
+
+/* DATABASE PANEL */
+
+.analytics-database-panel {
+  border-color: rgba(139, 92, 246, 0.28);
+  background: var(--bg-secondary, #17171f);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.07);
+}
+
+.analytics-database-panel > .analytics-panel-heading {
+  padding: 25px;
+  background:
+    radial-gradient(
+      circle at 90% 0%,
+      rgba(139, 92, 246, 0.15),
+      transparent 38%
+    ),
+    var(--bg-secondary, #17171f);
+}
+
+.analytics-database-panel .database-heading h2 {
+  font-size: 1.3rem;
+  letter-spacing: -0.4px;
+}
+
+/* SEARCH */
+
+.analytics-database-toolbar {
+  background: rgba(139, 92, 246, 0.035);
+}
+
+.analytics-search-box input {
+  height: 48px;
+  border-radius: 12px;
+  background: var(--bg-primary, #101018);
+  transition: 0.25s ease;
+}
+
+.analytics-search-box input:focus {
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+}
+
+/* FILTERS */
+
+.analytics-database-filters select {
+  height: 44px;
+  border-radius: 11px;
+  background-color: var(--bg-secondary, #17171f);
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.analytics-database-filters select:hover {
+  border-color: rgba(167, 139, 250, 0.6);
+}
+
+.analytics-database-filters select:focus {
+  outline: none;
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+}
+
+/* RECORD COUNT */
+
+.analytics-database-meta {
+  background: rgba(139, 92, 246, 0.055);
+}
+
+.analytics-database-meta strong {
+  color: #a78bfa;
+  font-size: 1rem;
+}
+
+/* DATABASE TABLE */
+
+.analytics-database-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.analytics-database-table thead th {
+  padding: 17px 15px;
+  background: rgba(139, 92, 246, 0.09);
+  color: #a78bfa;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+  font-size: 0.67rem;
+  letter-spacing: 0.9px;
+}
+
+.analytics-database-table tbody tr {
+  background: transparent;
+  transition: background 0.2s ease;
+}
+
+.analytics-database-table tbody tr:nth-child(even) {
+  background: rgba(139, 92, 246, 0.025);
+}
+
+.analytics-database-table tbody tr:hover {
+  background: rgba(139, 92, 246, 0.09);
+}
+
+.analytics-database-table tbody td {
+  padding: 17px 15px;
+  border-bottom: 1px solid var(--border-color, #30303a);
+  font-size: 0.79rem;
+  font-weight: 500;
+}
+
+.analytics-database-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* AMOUNTS */
+
+.analytics-database-table td:nth-child(5) {
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary, #f4f4f5);
+}
+
+/* REFERENCE */
+
+.analytics-database-table td:nth-child(3) {
+  color: #a78bfa;
+  font-family: monospace;
+  font-size: 0.74rem;
+}
+
+/* DIRECTION LABELS
+   Works with common generated class names.
+*/
+
+.analytics-database-table .incoming,
+.analytics-database-table .direction-incoming {
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.analytics-database-table .outgoing,
+.analytics-database-table .direction-outgoing {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.12);
+}
+
+/* STATUS BADGES */
+
+.analytics-database-table .status,
+.analytics-database-table .transaction-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 30px;
+  font-size: 0.68rem;
+  font-weight: 750;
+  white-space: nowrap;
+  text-transform: capitalize;
+}
+
+.analytics-database-table .completed,
+.analytics-database-table .status-completed,
+.analytics-database-table .success {
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.13);
+}
+
+.analytics-database-table .pending,
+.analytics-database-table .status-pending {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.13);
+}
+
+.analytics-database-table .failed,
+.analytics-database-table .status-failed,
+.analytics-database-table .rejected {
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.13);
+}
+
+/* DETAILS BUTTONS */
+
+.analytics-database-table button {
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 8px;
+  background: rgba(139, 92, 246, 0.1);
+  color: #a78bfa;
+  font-size: 0.72rem;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.analytics-database-table button:hover {
+  border-color: #a78bfa;
+  background: rgba(139, 92, 246, 0.2);
+}
+
+/* EXPORT BUTTON */
+
+.analytics-export-button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgba(167, 139, 250, 0.4);
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.2),
+    rgba(124, 58, 237, 0.09)
+  );
+  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.08);
+}
+
+.analytics-export-button:hover {
+  background: rgba(139, 92, 246, 0.25);
+}
+
+/* CLEAR FILTERS */
+
+.analytics-database-meta button {
+  padding: 9px 13px;
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  border-radius: 9px;
+  background: rgba(139, 92, 246, 0.08);
+  transition: 0.2s ease;
+}
+
+.analytics-database-meta button:hover {
+  background: rgba(139, 92, 246, 0.18);
+}
+
+/* PAGINATION */
+
+.analytics-database-footer {
+  background: rgba(139, 92, 246, 0.035);
+}
+
+.analytics-pagination button {
+  width: 37px;
+  height: 37px;
+  border-radius: 10px;
+  border-color: rgba(139, 92, 246, 0.3);
+  background: var(--bg-secondary, #17171f);
+  color: #a78bfa;
+}
+
+.analytics-pagination button:hover:not(:disabled) {
+  border-color: #a78bfa;
+  background: rgba(139, 92, 246, 0.17);
+}
+
+/* LIGHT THEME */
+
+html[data-theme="light"] .analytics-database-panel > .analytics-panel-heading {
+  background:
+    radial-gradient(
+      circle at 90% 0%,
+      rgba(139, 92, 246, 0.1),
+      transparent 38%
+    ),
+    var(--bg-secondary, #ffffff);
+}
+
+html[data-theme="light"] .analytics-database-table thead th {
+  background: rgba(139, 92, 246, 0.08);
+  color: #7041c8;
+}
+
+html[data-theme="light"] .analytics-database-table tbody tr:nth-child(even) {
+  background: rgba(139, 92, 246, 0.025);
+}
+
+html[data-theme="light"] .analytics-database-table tbody tr:hover {
+  background: rgba(139, 92, 246, 0.075);
+}
+
+html[data-theme="light"] .analytics-database-toolbar,
+html[data-theme="light"] .analytics-database-footer {
+  background: rgba(139, 92, 246, 0.035);
+}
+
+html[data-theme="light"] .analytics-database-meta {
+  background: rgba(139, 92, 246, 0.06);
+}
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+  .analytics-database-panel > .analytics-panel-heading {
+    padding: 18px;
+  }
+
+  .analytics-database-table thead th {
+    padding: 14px 12px;
+  }
+
+  .analytics-database-table tbody td {
+    padding: 15px 12px;
+  }
+}
+
+
+
+/* =========================================================
+   PERIFI — PREMIUM ACTIVITY TIMELINE
+   Full chart panel, SVG, labels and interaction styling
+========================================================= */
+
+/* ---------------------------------------------------------
+   CHART PANEL
+--------------------------------------------------------- */
+
+.analytics-activity-panel {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(139, 92, 246, 0.25);
+  background:
+    radial-gradient(
+      circle at 95% 0%,
+      rgba(139, 92, 246, 0.10),
+      transparent 35%
+    ),
+    var(--bg-secondary, #17171f);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.07);
+}
+
+.analytics-activity-panel > .analytics-panel-heading {
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.analytics-activity-panel .analytics-panel-heading h2 {
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.45px;
+}
+
+.analytics-activity-panel .analytics-panel-heading p {
+  max-width: 560px;
+  line-height: 1.7;
+}
+
+/* ---------------------------------------------------------
+   INCOMING / OUTGOING LEGEND
+--------------------------------------------------------- */
+
+.analytics-chart-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 0;
+}
+
+.analytics-chart-legend span {
+  min-height: 32px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border-color, #30303a);
+  border-radius: 30px;
+  background: rgba(139, 92, 246, 0.055);
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.73rem;
+  font-weight: 650;
+}
+
+.analytics-chart-legend .legend-dot {
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.analytics-chart-legend .legend-dot.incoming {
+  color: #30c997;
+  background: #30c997;
+}
+
+.analytics-chart-legend .legend-dot.outgoing {
+  color: #ff5b6e;
+  background: #ff5b6e;
+}
+
+/* ---------------------------------------------------------
+   CHART OUTER AREA
+--------------------------------------------------------- */
+
+.analytics-chart {
+  width: 100%;
+  min-height: 280px;
+  position: relative;
+  overflow: visible;
+  border: 1px solid rgba(139, 92, 246, 0.19);
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(139, 92, 246, 0.085),
+      transparent 58%
+    ),
+    var(--bg-primary, #101018);
+}
+
+/* ---------------------------------------------------------
+   CHART TOP INFORMATION BAR
+--------------------------------------------------------- */
+
+.analytics-timeline-topline {
+  min-height: 55px;
+  padding: 12px 17px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 11px;
+  border-bottom: 1px solid var(--border-color, #30303a);
+  background: rgba(139, 92, 246, 0.045);
+}
+
+.analytics-timeline-topline > span {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.75px;
+}
+
+.analytics-timeline-topline .timeline-topline-title {
+  color: #a78bfa;
+  letter-spacing: 1.05px;
+}
+
+.timeline-topline-title i {
+  font-size: 0.9rem;
+}
+
+.analytics-timeline-topline .timeline-entry-count {
+  color: #30c997;
+}
+
+.timeline-entry-count i,
+.timeline-date-range i {
+  font-size: 0.75rem;
+}
+
+.analytics-timeline-topline .timeline-date-range {
+  color: var(--text-secondary, #a1a1aa);
+  font-weight: 650;
+  letter-spacing: 0.2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------
+   HORIZONTAL TIMELINE VIEWPORT
+--------------------------------------------------------- */
+
+.analytics-timeline-scroll {
+  width: 100%;
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(139, 92, 246, 0.45) transparent;
+
+  /* Allows vertical page scrolling on touch devices.
+     Horizontal movement is handled by the chart drag code. */
+  touch-action: pan-y;
+
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 45%,
+      rgba(139, 92, 246, 0.035),
+      transparent 70%
+    );
+}
+
+.analytics-timeline-scroll::-webkit-scrollbar {
+  height: 7px;
+}
+
+.analytics-timeline-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.analytics-timeline-scroll::-webkit-scrollbar-thumb {
+  border-radius: 20px;
+  background: rgba(139, 92, 246, 0.38);
+}
+
+.analytics-timeline-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(167, 139, 250, 0.7);
+}
+
+.analytics-timeline-scroll.is-dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+}
+
+.analytics-timeline-scroll.is-dragging * {
+  cursor: grabbing !important;
+}
+
+.analytics-timeline-svg {
+  display: block;
+  max-width: none;
+  height: auto;
+  overflow: visible;
+  pointer-events: auto;
+}
+
+/* ---------------------------------------------------------
+   TIMELINE GRID
+--------------------------------------------------------- */
+
+.timeline-grid-line {
+  stroke: var(--border-color, #30303a);
+  stroke-width: 1;
+  stroke-dasharray: 3 7;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.timeline-lane-line {
+  stroke: var(--border-color, #30303a);
+  stroke-width: 1;
+  stroke-dasharray: 4 6;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.timeline-axis-label {
+  fill: var(--text-secondary, #a1a1aa);
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------
+   ASSET LABELS AND LANE NUMBERS
+--------------------------------------------------------- */
+
+.timeline-asset-label {
+  fill: var(--text-primary, #f4f4f5);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.15px;
+  pointer-events: none;
+}
+
+.timeline-lane-number {
+  fill: #a78bfa;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------
+   ASSET TREND LINES
+--------------------------------------------------------- */
+
+.timeline-trend-series {
+  pointer-events: none;
+}
+
+.timeline-trend-glow {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.075;
+  filter: blur(4px);
+}
+
+.timeline-trend-line {
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.65;
+}
+
+/* ---------------------------------------------------------
+   TRANSACTION EVENTS
+--------------------------------------------------------- */
+
+.timeline-event {
+  cursor: grab;
+  outline: none;
+}
+
+.timeline-event-dot {
+  transition:
+    r 0.18s ease,
+    filter 0.18s ease,
+    stroke-width 0.18s ease;
+}
+
+.timeline-event-halo {
+  opacity: 0.75;
+  transition:
+    r 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.timeline-event:hover .timeline-event-dot,
+.timeline-event:focus .timeline-event-dot {
+  r: 7;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+
+.timeline-event:hover .timeline-event-halo,
+.timeline-event:focus .timeline-event-halo {
+  r: 16;
+  opacity: 1;
+}
+
+.timeline-event:focus-visible .timeline-event-dot {
+  stroke: #ffffff;
+  stroke-width: 3;
+}
+
+.timeline-event-label {
+  font-size: 10px;
+  font-weight: 750;
+  paint-order: stroke;
+  stroke: var(--bg-primary, #101018);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------
+   ASSET TREND LEGEND
+--------------------------------------------------------- */
+
+.analytics-trend-legend {
+  min-height: 48px;
+  padding: 13px 17px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 17px;
+  border-top: 1px solid var(--border-color, #30303a);
+  background: rgba(139, 92, 246, 0.025);
+}
+
+.timeline-trend-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.69rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.timeline-trend-legend-item i {
+  width: 17px;
+  height: 3px;
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--trend-color, #a78bfa);
+  box-shadow: 0 0 8px var(--trend-color, #a78bfa);
+}
+
+/* ---------------------------------------------------------
+   CHART FOOTER
+--------------------------------------------------------- */
+
+.analytics-timeline-footer {
+  min-height: 48px;
+  padding: 12px 17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-top: 1px solid var(--border-color, #30303a);
+  background: rgba(139, 92, 246, 0.045);
+}
+
+.analytics-timeline-footer > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.analytics-timeline-footer > span:first-child i {
+  color: #a78bfa;
+}
+
+.analytics-timeline-footer > span:last-child {
+  color: #a78bfa;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+/* ---------------------------------------------------------
+   EMPTY CHART STATE
+--------------------------------------------------------- */
+
+.analytics-chart-empty-state {
+  min-height: 280px;
+  padding: 35px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.analytics-chart-empty-state > i {
+  width: 54px;
+  height: 54px;
+  margin-bottom: 15px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  border-radius: 17px;
+  background: rgba(139, 92, 246, 0.1);
+  color: #a78bfa;
+  font-size: 1.25rem;
+}
+
+.analytics-chart-empty-state p {
+  margin: 0;
+  color: var(--text-primary, #f4f4f5);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.analytics-chart-empty-state small {
+  margin-top: 8px;
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+
+/* ---------------------------------------------------------
+   LIGHT THEME
+--------------------------------------------------------- */
+
+html[data-theme="light"] .analytics-activity-panel {
+  border-color: rgba(124, 58, 237, 0.18);
+  background:
+    radial-gradient(
+      circle at 95% 0%,
+      rgba(139, 92, 246, 0.075),
+      transparent 35%
+    ),
+    var(--bg-secondary, #ffffff);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.055);
+}
+
+html[data-theme="light"] .analytics-chart {
+  border-color: rgba(124, 58, 237, 0.17);
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(139, 92, 246, 0.065),
+      transparent 65%
+    ),
+    #fbfaff;
+}
+
+html[data-theme="light"] .analytics-timeline-topline,
+html[data-theme="light"] .analytics-timeline-footer {
+  background: rgba(139, 92, 246, 0.045);
+}
+
+html[data-theme="light"] .analytics-timeline-topline .timeline-topline-title,
+html[data-theme="light"] .analytics-timeline-footer > span:last-child {
+  color: #7041c8;
+}
+
+html[data-theme="light"] .timeline-asset-label {
+  fill: #272238;
+}
+
+html[data-theme="light"] .timeline-lane-number {
+  fill: #7041c8;
+}
+
+html[data-theme="light"] .timeline-axis-label {
+  fill: #777184;
+}
+
+html[data-theme="light"] .timeline-event-label {
+  stroke: #fbfaff;
+}
+
+html[data-theme="light"] .analytics-trend-legend {
+  background: rgba(139, 92, 246, 0.025);
+}
+
+html[data-theme="light"] .analytics-chart-legend span {
+  background: rgba(139, 92, 246, 0.045);
+}
+
+html[data-theme="light"] .analytics-chart-empty-state > i {
+  background: rgba(139, 92, 246, 0.08);
+}
+
+/* ---------------------------------------------------------
+   RESPONSIVE — TABLET
+--------------------------------------------------------- */
+
+@media (max-width: 850px) {
+  .analytics-timeline-topline {
+    justify-content: flex-start;
+  }
+
+  .analytics-timeline-topline .timeline-date-range {
+    margin-left: auto;
+  }
+}
+
+/* ---------------------------------------------------------
+   RESPONSIVE — MOBILE
+--------------------------------------------------------- */
+
+@media (max-width: 650px) {
+  .analytics-activity-panel {
+    padding: 18px;
+  }
+
+  .analytics-activity-panel > .analytics-panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .analytics-activity-panel .analytics-panel-heading h2 {
+    font-size: 1.05rem;
+  }
+
+  .analytics-chart-legend {
+    margin-bottom: 14px;
+  }
+
+  .analytics-chart-legend span {
+    min-height: 30px;
+    padding: 0 9px;
+    font-size: 0.66rem;
+  }
+
+  .analytics-chart {
+    min-height: 240px;
+    border-radius: 13px;
+  }
+
+  .analytics-timeline-topline {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .analytics-timeline-topline > span {
+    font-size: 0.59rem;
+  }
+
+  .analytics-timeline-topline .timeline-topline-title {
+    width: 100%;
+    font-size: 0.64rem;
+  }
+
+  .analytics-timeline-topline .timeline-date-range {
+    margin-left: 0;
+  }
+
+  .analytics-trend-legend {
+    padding: 12px;
+    gap: 10px 13px;
+  }
+
+  .timeline-trend-legend-item {
+    font-size: 0.64rem;
+  }
+
+  .analytics-timeline-footer {
+    padding: 12px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .analytics-timeline-footer > span {
+    font-size: 0.64rem;
+  }
+
+  .analytics-timeline-footer > span:last-child {
+    font-size: 0.59rem;
+  }
+
+  .analytics-timeline-scroll {
+    /* Preserve vertical page scrolling while swiping the chart. */
+    touch-action: pan-y;
+  }
+}
+
+/* ---------------------------------------------------------
+   REDUCED MOTION
+--------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-event-dot,
+  .timeline-event-halo {
+    transition: none;
+  }
+}
+
+/* =========================================================
+   PERIFI ANALYTICS — LIGHT THEME CHART BACKGROUND
+========================================================= */
+
+html[data-theme="light"] .analytics-timeline-scroll {
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(124, 92, 255, 0.055),
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      #f0eff7 0%,
+      #f5f4fa 100%
+    );
+}

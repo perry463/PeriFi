@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Email | PeriFi</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body class="auth-page">
+
+  <main class="auth-layout">
+
+    <!-- Left branding section -->
+    <section class="auth-visual">
+
+      <a href="/" class="brand">
+        peri<span>fi</span>
+      </a>
+
+      <div class="visual-content">
+        <span class="visual-label">ACCOUNT SECURITY</span>
+
+        <h1>
+          One more<br>
+          step to <span>go.</span>
+        </h1>
+
+        <p>
+          We're making sure it's really you.
+          Verify your email address to activate your PeriFi account
+          and get started.
+        </p>
+
+        <div class="visual-preview">
+
+          <div class="preview-top">
+            <span>SECURITY CHECK</span>
+            <span class="preview-indicator">● VERIFICATION</span>
+          </div>
+
+          <div class="preview-balance">
+            <span>YOUR ACCOUNT</span>
+            <h2>Email verification</h2>
+            <span class="preview-change">A safer way to get started.</span>
+          </div>
+
+          <div class="preview-chart">
+            <div class="chart-line"></div>
+          </div>
+
+          <div class="preview-assets">
+            <span>01 <strong>Check your inbox</strong></span>
+            <span>02 <strong>Enter your code</strong></span>
+            <span>03 <strong>You're all set</strong></span>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="visual-footer">
+        <span>© 2026 PeriFi</span>
+        <span>Built for better financial control.</span>
+      </div>
+
+    </section>
+
+
+    <!-- Right verification section -->
+    <section class="auth-form-section">
+
+      <div class="auth-form-container">
+
+        <div class="auth-mobile-brand">
+          <a href="/" class="brand">peri<span>fi</span></a>
+        </div>
+
+        <div class="form-heading">
+          <span class="form-eyebrow">SECURITY VERIFICATION</span>
+          <h2>Verify your email</h2>
+          <p>
+            We've sent a six-digit verification code to your email.
+            Enter it below to continue.
+          </p>
+        </div>
+
+        <% if (flashMessage) { %>
+          <div class="alert <%= flashType %>">
+            <%= flashMessage %>
+          </div>
+        <% } %>
+
+        <form action="/verify-email" method="POST">
+
+          <div class="form-group">
+            <label for="code">Verification code</label>
+
+            <input
+              type="text"
+              id="code"
+              name="code"
+              placeholder="000000"
+              inputmode="numeric"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              autocomplete="one-time-code"
+              required
+            >
+          </div>
+
+          <button type="submit" class="auth-submit">
+            Verify email
+            <span>→</span>
+          </button>
+
+        </form>
+
+        <div class="verification-resend">
+          <p>Didn't receive the code?</p>
+
+          <form action="/resend-verification" method="POST">
+           <button
+  type="submit"
+  class="resend-button"
+  id="resendButton"
+  data-cooldown="<%= cooldownSeconds %>"
+  <%= cooldownSeconds > 0 ? "disabled" : "" %>
+>
+  <span id="resendText">
+    <%= cooldownSeconds > 0
+      ? `Resend code in ${cooldownSeconds}s`
+      : "Resend verification code" %>
+  </span>
+</button>
+          </form>
+        </div>
+
+        <p class="auth-legal">
+          Keep your verification code private.
+          PeriFi will never ask you to share it.
+        </p>
+
+      </div>
+
+    </section>
+
+  </main>
+<script src="/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+
+/* =========================================
+   INCOMING TRANSFER MODAL - PERIFI
+========================================= */
+
+/* Default theme: DARK */
+.transfer-modal {
+  --transfer-overlay: rgba(0, 0, 0, 0.72);
+  --transfer-card: #191d24;
+  --transfer-inner: #222731;
+  --transfer-text: #f4f6f8;
+  --transfer-muted: #9ca5b3;
+  --transfer-border: #303743;
+  --transfer-close-hover: #2b323d;
+  --transfer-accent: #b5f36b;
+  --transfer-accent-text: #17200e;
+  --transfer-reject-bg: #252b35;
+
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--transfer-overlay);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+
+.transfer-modal.hidden {
+  display: none;
+}
+
+/* LIGHT THEME */
+html[data-theme="light"] .transfer-modal {
+  --transfer-overlay: rgba(20, 25, 32, 0.48);
+  --transfer-card: #ffffff;
+  --transfer-inner: #f5f7f9;
+  --transfer-text: #202631;
+  --transfer-muted: #727d8c;
+  --transfer-border: #e1e5eb;
+  --transfer-close-hover: #edf0f3;
+  --transfer-accent: #82bd3d;
+  --transfer-accent-text: #ffffff;
+  --transfer-reject-bg: #f0f2f5;
+}
+
+/* SYSTEM THEME - DARK DEVICE */
+@media (prefers-color-scheme: dark) {
+  html[data-theme="system"] .transfer-modal {
+    --transfer-overlay: rgba(0, 0, 0, 0.72);
+    --transfer-card: #191d24;
+    --transfer-inner: #222731;
+    --transfer-text: #f4f6f8;
+    --transfer-muted: #9ca5b3;
+    --transfer-border: #303743;
+    --transfer-close-hover: #2b323d;
+    --transfer-accent: #b5f36b;
+    --transfer-accent-text: #17200e;
+    --transfer-reject-bg: #252b35;
+  }
+}
+
+/* SYSTEM THEME - LIGHT DEVICE */
+@media (prefers-color-scheme: light) {
+  html[data-theme="system"] .transfer-modal {
+    --transfer-overlay: rgba(20, 25, 32, 0.48);
+    --transfer-card: #ffffff;
+    --transfer-inner: #f5f7f9;
+    --transfer-text: #202631;
+    --transfer-muted: #727d8c;
+    --transfer-border: #e1e5eb;
+    --transfer-close-hover: #edf0f3;
+    --transfer-accent: #82bd3d;
+    --transfer-accent-text: #ffffff;
+    --transfer-reject-bg: #f0f2f5;
+  }
+}
+
+/* MAIN MODAL CARD */
+.transfer-modal-content {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 34px;
+  border: 1px solid var(--transfer-border);
+  border-radius: 22px;
+  background: var(--transfer-card);
+  color: var(--transfer-text);
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+  animation: transferModalIn 0.25s ease;
+}
+
+/* CLOSE BUTTON */
+.transfer-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--transfer-muted);
+  font-size: 25px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.transfer-modal-close:hover {
+  background: var(--transfer-close-hover);
+  color: var(--transfer-text);
+}
+
+/* ICON */
+.transfer-modal-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 22px;
+  border: 1px solid rgba(181, 243, 107, 0.2);
+  border-radius: 16px;
+  background: rgba(181, 243, 107, 0.12);
+  color: var(--transfer-accent);
+  font-size: 30px;
+}
+
+/* HEADING */
+.transfer-modal-content .eyebrow {
+  margin-bottom: 9px;
+  color: var(--transfer-accent);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+}
+
+.transfer-modal-content h2 {
+  margin: 0 0 24px;
+  color: var(--transfer-text);
+  font-size: 25px;
+  font-weight: 700;
+}
+
+/* TRANSFER DETAILS */
+.incoming-transfer-info {
+  padding: 20px;
+  border: 1px solid var(--transfer-border);
+  border-radius: 15px;
+  background: var(--transfer-inner);
+  color: var(--transfer-text);
+}
+
+.incoming-transfer-amount {
+  margin-bottom: 20px;
+  color: var(--transfer-text);
+  font-size: 30px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.incoming-transfer-amount small {
+  color: var(--transfer-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.incoming-transfer-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 11px 0;
+  border-top: 1px solid var(--transfer-border);
+  color: var(--transfer-text);
+  font-size: 13px;
+}
+
+.incoming-transfer-row span:first-child {
+  color: var(--transfer-muted);
+}
+
+.incoming-transfer-row strong {
+  max-width: 65%;
+  color: var(--transfer-text);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* INFORMATION NOTE */
+.transfer-modal-note {
+  margin: 20px 0;
+  color: var(--transfer-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ACTION BUTTONS */
+.transfer-modal-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.transfer-modal-actions button {
+  flex: 1;
+  min-height: 47px;
+  padding: 12px;
+  border: 1px solid var(--transfer-border);
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s, opacity 0.2s;
+}
+
+/* DECLINE */
+#reject-transfer-button {
+  background: var(--transfer-reject-bg);
+  color: var(--transfer-text);
+}
+
+#reject-transfer-button:hover {
+  filter: brightness(1.08);
+}
+
+/* ACCEPT */
+#accept-transfer-button {
+  border-color: var(--transfer-accent);
+  background: var(--transfer-accent);
+  color: var(--transfer-accent-text);
+}
+
+#accept-transfer-button:hover {
+  filter: brightness(0.94);
+}
+
+/* BUTTON STATES */
+.transfer-modal-actions button:hover {
+  transform: translateY(-1px);
+}
+
+.transfer-modal-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ANIMATION */
+@keyframes transferModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+  .transfer-modal {
+    padding: 15px;
+  }
+
+  .transfer-modal-content {
+    padding: 27px 20px;
+    border-radius: 19px;
+  }
+
+  .transfer-modal-content h2 {
+    font-size: 22px;
+  }
+
+  .incoming-transfer-amount {
+    font-size: 25px;
+  }
+
+  .transfer-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .transfer-modal-actions button {
+    min-height: 48px;
+  }
+}

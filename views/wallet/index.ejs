@@ -1,0 +1,1328 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="<%= currentUser?.theme_preference || 'dark' %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="perifi-account-id" content="<%= accountId %>">
+
+  <title>PeriFi | My Wallets</title>
+
+<!-- <link rel="stylesheet" href="/css/global.css">
+<link rel="stylesheet" href="/css/wallet-navigation.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"> -->
+
+  <link rel="stylesheet" href="/css/global.css">
+<link rel="stylesheet" href="/css/wallet-navigation.css">
+<link rel="stylesheet" href="/css/wallets.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <!-- <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+    }
+
+    .wallet-page {
+      width: min(1250px, 100%);
+      margin: 0 auto;
+      padding: 28px 24px 55px;
+    }
+
+    .wallet-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .wallet-heading h1 {
+      font-size: clamp(25px, 4vw, 32px);
+      margin: 0 0 7px;
+      font-weight: 750;
+      letter-spacing: -1px;
+    }
+
+    .wallet-heading p {
+      color: var(--text-secondary);
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .wallet-action {
+      border: 0;
+      border-radius: 11px;
+      padding: 11px 17px;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      transition: .2s ease;
+    }
+
+    .primary-btn {
+      background: var(--success, #16a34a);
+      color: #fff;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .secondary-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .portfolio-hero {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 25px;
+      padding: 30px;
+      border-radius: 22px;
+      border: 1px solid var(--wallet-border, var(--border-color));
+      background:
+        radial-gradient(circle at 90% 10%, rgba(34,197,94,.14), transparent 35%),
+        var(--wallet-panel, var(--bg-card));
+      margin-bottom: 20px;
+    }
+
+    .portfolio-main {
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .balance-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 13px;
+      margin: 12px 0 10px;
+    }
+
+    .total-balance {
+      font-size: clamp(32px, 5vw, 45px);
+      font-weight: 780;
+      letter-spacing: -1.8px;
+      overflow-wrap: anywhere;
+    }
+
+    .balance-toggle {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .portfolio-change {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 30px;
+      padding: 7px 11px;
+      background: rgba(34,197,94,.12);
+      color: #22c55e;
+    }
+
+    .portfolio-change.negative {
+      background: rgba(239,68,68,.12);
+      color: #ef4444;
+    }
+
+    .portfolio-change.neutral {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+    }
+
+    .portfolio-subtext {
+      color: var(--text-secondary);
+      font-size: 12px;
+      margin-top: 9px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 35px;
+      margin-top: 30px;
+    }
+
+    .hero-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hero-stat span {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .hero-stat strong {
+      font-size: 19px;
+    }
+
+    .hero-chart {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border-left: 1px solid var(--border-color);
+      padding-left: 25px;
+    }
+
+    .hero-chart h3 {
+      font-size: 14px;
+      margin: 0 0 17px;
+      align-self: flex-start;
+    }
+
+    .donut-wrapper {
+      width: min(190px, 100%);
+      aspect-ratio: 1;
+      position: relative;
+    }
+
+    .donut-wrapper canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      pointer-events: none;
+    }
+
+    .donut-center strong {
+      font-size: 23px;
+    }
+
+    .donut-center span {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .allocation-legend {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 15px;
+      margin-top: 18px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      flex-shrink: 0;
+      border-radius: 50%;
+    }
+
+    .legend-item strong {
+      margin-left: auto;
+      color: var(--text-primary);
+    }
+
+    .wallet-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin: 32px 0 17px;
+    }
+
+    .wallet-toolbar h2 {
+      font-size: 19px;
+      margin: 0 0 5px;
+    }
+
+    .wallet-toolbar p {
+      color: var(--text-secondary);
+      font-size: 12px;
+      margin: 0;
+    }
+
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .asset-card {
+      min-width: 0;
+      padding: 21px;
+      border-radius: 18px;
+      border: 1px solid var(--wallet-border, var(--border-color));
+      background: var(--wallet-panel, var(--bg-card));
+      transition: transform .2s ease, border-color .2s ease;
+    }
+
+    .asset-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--success, #16a34a);
+    }
+
+    .asset-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .asset-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .asset-icon {
+      width: 43px;
+      height: 43px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 13px;
+      font-size: 23px;
+      font-weight: 750;
+    }
+
+    .asset-name {
+      font-weight: 750;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .asset-symbol {
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+
+    .network-badge {
+      background: rgba(34,197,94,.10);
+      color: var(--success, #16a34a);
+      border-radius: 30px;
+      padding: 6px 9px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .asset-balance-area {
+      margin: 24px 0 18px;
+    }
+
+    .asset-balance-label {
+      color: var(--text-secondary);
+      font-size: 11px;
+      margin-bottom: 7px;
+    }
+
+    .asset-balance {
+      font-size: 25px;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+
+    .asset-fiat {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+
+    .asset-address {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 14px;
+      margin-top: 5px;
+    }
+
+    .address-content {
+      min-width: 0;
+    }
+
+    .address-content span {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 10px;
+      margin-bottom: 5px;
+    }
+
+    .address-content code {
+      display: block;
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-primary);
+    }
+
+    .copy-address {
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .asset-actions {
+      display: flex;
+      gap: 9px;
+      margin-top: 17px;
+    }
+
+    .wallet-action {
+      flex: 1;
+      padding: 10px;
+      font-size: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .wallet-action.primary {
+      background: var(--success, #16a34a);
+      color: white;
+      border-color: transparent;
+    }
+
+    .wallet-action:hover {
+      filter: brightness(1.08);
+    }
+
+    .wallet-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      margin-top: 25px;
+      padding: 17px;
+      border-radius: 14px;
+      border: 1px solid rgba(234,179,8,.25);
+      background: rgba(234,179,8,.07);
+    }
+
+    .notice-icon {
+      color: #eab308;
+      font-size: 19px;
+    }
+
+    .wallet-notice strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .wallet-notice p {
+      color: var(--text-secondary);
+      font-size: 11px;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .wallet-loading {
+      grid-column: 1 / -1;
+      padding: 35px;
+      text-align: center;
+      color: var(--text-secondary);
+      border: 1px dashed var(--border-color);
+      border-radius: 16px;
+      font-size: 13px;
+    }
+
+    .wallet-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 45px 20px;
+      border: 1px dashed var(--border-color);
+      border-radius: 16px;
+      color: var(--text-secondary);
+    }
+
+    .wallet-empty strong {
+      display: block;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .balances-hidden .sensitive-balance {
+      filter: blur(8px);
+      user-select: none;
+    }
+
+    .wallet-toast {
+      position: fixed;
+      bottom: 25px;
+      left: 50%;
+      transform: translate(-50%, 15px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 12px;
+      transition: .25s ease;
+      box-shadow: 0 8px 30px rgba(0,0,0,.2);
+    }
+
+    .wallet-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+
+
+
+
+   
+
+    @media (max-width: 600px) {
+      .wallet-page {
+        padding: 22px 15px 40px;
+      }
+
+      .wallet-heading {
+        align-items: flex-start;
+      }
+
+      .wallet-heading h1 {
+        font-size: 25px;
+      }
+
+      .wallet-heading .primary-btn {
+        padding: 10px 12px;
+        font-size: 11px;
+      }
+
+      .wallet-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-stats {
+        gap: 25px;
+      }
+
+      .total-balance {
+        font-size: 34px;
+      }
+
+      .wallet-toolbar {
+        align-items: flex-end;
+      }
+
+      .asset-card {
+        padding: 18px;
+      }
+    }
+  </style> -->
+</head>
+
+<body>
+<%- include('../partial/wallet-navigation', { activePage: 'wallets' }) %>
+<main class="wallet-page">
+
+    <div class="wallet-heading">
+      <div>
+        <h1>My Wallets</h1>
+        <p>Manage your assets and track your portfolio.</p>
+      </div>
+
+      <a href="/wallet/create" class="primary-btn">
+        <span>+</span> Create Wallet
+      </a>
+    </div>
+
+    <section class="portfolio-hero">
+
+      <div class="portfolio-main">
+        <div class="eyebrow">Total portfolio value</div>
+
+        <div class="balance-line">
+          <div class="total-balance sensitive-balance" id="totalBalance">
+            <%= displayCurrency %> 0.00
+          </div>
+
+          <button
+            type="button"
+            class="balance-toggle"
+            id="toggleBalances"
+            aria-label="Hide wallet balances"
+            title="Hide or show balances"
+          >
+            <i class="fas fa-eye"></i>
+          </button>
+        </div>
+
+        <div id="portfolioChange" class="portfolio-change neutral">
+          <span>—</span>
+          <span>24h movement unavailable</span>
+        </div>
+
+        <div class="portfolio-subtext" id="portfolioChangeNote">
+          Estimated movement based on current asset holdings and market prices.
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span>Total wallets</span>
+            <strong id="walletCount">0</strong>
+          </div>
+
+          <div class="hero-stat">
+            <span>Assets held</span>
+            <strong id="assetCount">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-chart">
+        <h3>Portfolio allocation</h3>
+
+        <div class="donut-wrapper">
+          <canvas id="allocationChart"></canvas>
+
+          <div class="donut-center">
+            <strong id="allocationPercent">0%</strong>
+            <span>Allocated</span>
+          </div>
+        </div>
+
+        <div class="allocation-legend" id="allocationLegend">
+          <div class="legend-item">Loading allocation...</div>
+        </div>
+      </div>
+
+    </section>
+
+
+
+
+
+    <section class="wallet-toolbar">
+      <div>
+        <h2>Your assets</h2>
+        <p>View balances and manage individual wallets.</p>
+      </div>
+
+      <span class="eyebrow" id="assetStatus">Loading...</span>
+    </section>
+
+    <section class="wallet-grid" id="walletGrid">
+      <div class="wallet-loading">Loading your wallets...</div>
+    </section>
+
+    <section class="wallet-notice">
+      <div class="notice-icon">
+        <i class="fas fa-shield-alt"></i>
+      </div>
+
+      <div>
+        <strong>Important wallet notice</strong>
+        <p>
+          PeriFi currently uses internal wallet balances for account testing.
+          These balances do not represent real cryptocurrency or funds held
+          on a live blockchain. Cryptocurrency addresses currently use
+          Bitcoin Testnet4, Ethereum Sepolia and TRON Nile test networks.
+          Do not send real funds to these addresses. Never share private keys
+          or recovery phrases.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="wallet-toast" id="walletToast" role="status" aria-live="polite"></div>
+
+  <script>
+    const displayCurrency = <%- JSON.stringify(displayCurrency) %>;
+    const exchangeRate = <%- JSON.stringify(exchangeRate) %>;
+    const marketPrices = <%- JSON.stringify(marketPrices) %>;
+
+    const walletAssets = [
+      {
+        symbol: "USD",
+        network: "cash",
+        name: "US Dollar",
+        networkLabel: "PeriFi USD",
+        icon: "$",
+        color: "#16a34a",
+        background: "rgba(22,163,74,.13)",
+        marketId: null,
+        isFiat: true
+      },
+      {
+        symbol: "BTC",
+        network: "bitcoin",
+        name: "Bitcoin",
+        networkLabel: "Bitcoin · Testnet4",
+        icon: "₿",
+        color: "#f7931a",
+        background: "rgba(247,147,26,.13)",
+        marketId: "bitcoin"
+      },
+      {
+        symbol: "ETH",
+        network: "ethereum",
+        name: "Ethereum",
+        networkLabel: "Ethereum · Sepolia",
+        icon: "Ξ",
+        color: "#627eea",
+        background: "rgba(98,126,234,.13)",
+        marketId: "ethereum"
+      },
+      {
+        symbol: "USDT",
+        network: "ethereum",
+        name: "Tether",
+        networkLabel: "Ethereum · ERC-20",
+        icon: "₮",
+        color: "#26a17b",
+        background: "rgba(38,161,123,.13)",
+        marketId: "tether"
+      },
+      {
+        symbol: "TRX",
+        network: "tron",
+        name: "TRON",
+        networkLabel: "TRON · Nile",
+        icon: "T",
+        color: "#ef4444",
+        background: "rgba(239,68,68,.13)",
+        marketId: "tron"
+      },
+      {
+        symbol: "USDT",
+        network: "tron",
+        name: "Tether",
+        networkLabel: "TRON · TRC-20",
+        icon: "₮",
+        color: "#26a17b",
+        background: "rgba(38,161,123,.13)",
+        marketId: "tether"
+      }
+    ];
+
+    const walletGrid = document.getElementById("walletGrid");
+    const totalBalanceElement = document.getElementById("totalBalance");
+    const walletCountElement = document.getElementById("walletCount");
+    const assetCountElement = document.getElementById("assetCount");
+    const assetStatusElement = document.getElementById("assetStatus");
+    const portfolioChangeElement = document.getElementById("portfolioChange");
+    const portfolioChangeNote = document.getElementById("portfolioChangeNote");
+    const allocationLegend = document.getElementById("allocationLegend");
+    const allocationPercent = document.getElementById("allocationPercent");
+    const toggleBalancesButton = document.getElementById("toggleBalances");
+    const walletToast = document.getElementById("walletToast");
+
+    let allocationChart = null;
+    let toastTimeout = null;
+    let balancesHidden = <%- JSON.stringify(Boolean(currentUser?.hide_wallet_balances)) %>;
+
+
+
+
+
+    const formatMoney = (amount) => {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: displayCurrency,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(Number(amount) || 0);
+    };
+
+    const formatCrypto = (amount, decimals = 8) => {
+      return Number(amount || 0).toLocaleString("en-US", {
+        maximumFractionDigits: Math.min(Number(decimals) || 8, 8)
+      });
+    };
+
+    const getMarketPrice = (asset) => {
+      if (asset.isFiat) {
+        return {
+          price: 1,
+          change24h: 0
+        };
+      }
+
+      return marketPrices.find((coin) => coin.id === asset.marketId) || null;
+    };
+
+    function showToast(message) {
+      walletToast.textContent = message;
+      walletToast.classList.add("show");
+
+      clearTimeout(toastTimeout);
+
+      toastTimeout = setTimeout(() => {
+        walletToast.classList.remove("show");
+      }, 2500);
+    }
+
+    function updateBalanceVisibility() {
+      document.body.classList.toggle("balances-hidden", balancesHidden);
+
+      toggleBalancesButton.innerHTML = balancesHidden
+        ? '<i class="fas fa-eye-slash"></i>'
+        : '<i class="fas fa-eye"></i>';
+
+      toggleBalancesButton.setAttribute(
+        "aria-label",
+        balancesHidden ? "Show wallet balances" : "Hide wallet balances"
+      );
+    }
+
+    
+toggleBalancesButton.addEventListener("click", async () => {
+  const previousValue = balancesHidden;
+  const newValue = !previousValue;
+
+  // Update the interface immediately.
+  balancesHidden = newValue;
+  updateBalanceVisibility();
+
+  toggleBalancesButton.disabled = true;
+
+  try {
+    const response = await fetch("/settings/hide-balances", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({
+        hideBalances: newValue
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.message || "Could not save balance visibility."
+      );
+    }
+
+    showToast(result.message, "success");
+
+  } catch (error) {
+    // Restore the previous setting if saving fails.
+    balancesHidden = previousValue;
+    updateBalanceVisibility();
+
+    showToast(
+      error.message || "Could not save balance visibility.",
+      "error"
+    );
+
+  } finally {
+    toggleBalancesButton.disabled = false;
+  }
+});
+
+
+    async function copyAddress(address) {
+  if (!address) {
+    showToast("No wallet address available.");
+    return;
+  }
+
+  try {
+    let copied = false;
+
+    // Try the modern clipboard API first.
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(address);
+      copied = true;
+    }
+
+    // Fallback for browsers that don't support the Clipboard API.
+    if (!copied) {
+      const temporaryInput = document.createElement("textarea");
+
+      temporaryInput.value = address;
+      temporaryInput.setAttribute("readonly", "");
+      temporaryInput.style.position = "fixed";
+      temporaryInput.style.opacity = "0";
+      temporaryInput.style.top = "0";
+      temporaryInput.style.left = "0";
+
+      document.body.appendChild(temporaryInput);
+
+      temporaryInput.focus();
+      temporaryInput.select();
+      temporaryInput.setSelectionRange(0, address.length);
+
+      copied = document.execCommand("copy");
+
+      temporaryInput.remove();
+    }
+
+    if (copied) {
+      showToast("Wallet address copied.");
+    } else {
+      window.prompt("Copy your wallet address:", address);
+    }
+
+  } catch (error) {
+    console.error("Wallet address copy failed:", error);
+    window.prompt("Copy your wallet address:", address);
+  }
+}
+
+    function createElement(tag, className, text) {
+      const element = document.createElement(tag);
+
+      if (className) {
+        element.className = className;
+      }
+
+      if (text !== undefined && text !== null) {
+        element.textContent = text;
+      }
+
+      return element;
+    }
+
+    function createWalletCard(asset, wallet, amount, fiatValue) {
+      const card = createElement("article", "asset-card");
+
+      const top = createElement("div", "asset-top");
+      const identity = createElement("div", "asset-identity");
+
+      const icon = createElement("div", "asset-icon", asset.icon);
+      icon.style.color = asset.color;
+      icon.style.background = asset.background;
+
+      const nameArea = createElement("div");
+      nameArea.append(
+        createElement("div", "asset-name", asset.name),
+        createElement("div", "asset-symbol", asset.symbol)
+      );
+
+      identity.append(icon, nameArea);
+
+      const badge = createElement("span", "network-badge", asset.networkLabel);
+
+      top.append(identity, badge);
+
+      const balanceArea = createElement("div", "asset-balance-area");
+      balanceArea.append(
+        createElement("div", "asset-balance-label", "Available balance")
+      );
+
+      const balance = createElement(
+        "div",
+        "asset-balance sensitive-balance",
+        `${formatCrypto(amount, wallet.decimal_places)} ${asset.symbol}`
+      );
+
+      const fiat = createElement(
+        "div",
+        "asset-fiat sensitive-balance",
+        formatMoney(fiatValue)
+      );
+
+      balanceArea.append(balance, fiat);
+
+      const addressArea = createElement("div", "asset-address");
+      const addressContent = createElement("div", "address-content");
+
+      addressContent.append(
+        createElement("span", "", "Wallet address"),
+        createElement("code", "", wallet.wallet_address || "Address unavailable")
+      );
+
+      const copyButton = createElement("button", "copy-address");
+      copyButton.type = "button";
+      copyButton.title = "Copy wallet address";
+      copyButton.setAttribute("aria-label", "Copy wallet address");
+      copyButton.innerHTML = '<i class="fas fa-copy"></i>';
+
+      copyButton.addEventListener("click", () => {
+        copyAddress(wallet.wallet_address);
+      });
+
+      addressArea.append(addressContent, copyButton);
+
+      const actions = createElement("div", "asset-actions");
+
+      const receiveButton = createElement("a", "wallet-action", "Receive");
+      receiveButton.href = `/wallet/receive?asset=${encodeURIComponent(asset.symbol)}&network=${encodeURIComponent(asset.network)}`;
+
+      const sendButton = createElement("a", "wallet-action primary", "Send");
+      sendButton.href = `/wallet/send?asset=${encodeURIComponent(asset.symbol)}&network=${encodeURIComponent(asset.network)}`;
+
+      actions.append(receiveButton, sendButton);
+
+      card.append(top, balanceArea, addressArea, actions);
+
+      return card;
+    }
+
+    function updatePortfolioMovement(walletData, totalUsd) {
+      let previousTotal = 0;
+      let marketDataComplete = true;
+
+      for (const item of walletData) {
+        const amount = Number(item.amount) || 0;
+
+        if (amount === 0) {
+          continue;
+        }
+
+        const asset = item.asset;
+        const currentUsd = item.usdValue;
+
+        if (asset.isFiat) {
+          previousTotal += currentUsd;
+          continue;
+        }
+
+        const market = getMarketPrice(asset);
+        const change = Number(market?.change24h);
+
+        if (
+          !market ||
+          !Number.isFinite(change) ||
+          change <= -100
+        ) {
+          marketDataComplete = false;
+          continue;
+        }
+
+        previousTotal += currentUsd / (1 + change / 100);
+      }
+
+      if (!marketDataComplete || previousTotal <= 0) {
+        portfolioChangeElement.className = "portfolio-change neutral";
+        portfolioChangeElement.textContent = "— Market data incomplete";
+        portfolioChangeNote.textContent =
+          "24-hour movement is unavailable because some asset market data is missing.";
+        return;
+      }
+
+      const difference = totalUsd - previousTotal;
+      const percentage = (difference / previousTotal) * 100;
+
+      portfolioChangeElement.className =
+        "portfolio-change " + (
+          difference > 0 ? "" : difference < 0 ? "negative" : "neutral"
+        );
+
+      const arrow = difference > 0 ? "↗" : difference < 0 ? "↘" : "—";
+
+      portfolioChangeElement.textContent =
+        `${arrow} ${difference > 0 ? "+" : ""}${percentage.toFixed(2)}% (${formatMoney(difference * Number(exchangeRate))})`;
+
+      portfolioChangeNote.textContent =
+        "Estimated 24-hour movement using current holdings and market price changes. Not historical account performance.";
+    }
+
+    
+function updateAllocation(walletData) {
+  const groupedAssets = new Map();
+
+  for (const item of walletData) {
+    if (item.fiatValue <= 0) {
+      continue;
+    }
+
+    const symbol = item.asset.symbol;
+    const network = item.asset.network || "Other";
+
+    // Separate identical assets running on different networks.
+    const key = `${symbol}-${network}`;
+
+    if (!groupedAssets.has(key)) {
+      groupedAssets.set(key, {
+        label: `${symbol} · ${network}`,
+        value: 0
+      });
+    }
+
+    groupedAssets.get(key).value += Number(item.fiatValue);
+  }
+
+  const entries = [...groupedAssets.values()]
+    .sort((a, b) => b.value - a.value);
+
+  const total = entries.reduce((sum, entry) => sum + entry.value, 0);
+
+  allocationPercent.textContent =
+    total > 0 ? "100%" : "0%";
+
+  const colors = [
+    "#b5f36b",
+    "#3b82f6",
+    "#a78bfa",
+    "#f59e0b",
+    "#ec4899",
+    "#06b6d4"
+  ];
+
+  allocationLegend.replaceChildren();
+
+  if (entries.length === 0 || total <= 0) {
+    allocationLegend.textContent = "No allocation data available.";
+
+    if (allocationChart) {
+      allocationChart.destroy();
+      allocationChart = null;
+    }
+
+    return;
+  }
+
+  entries.forEach((entry, index) => {
+    const item = createElement("div", "legend-item");
+    const dot = createElement("span", "legend-dot");
+
+    dot.style.background = colors[index % colors.length];
+
+    const name = createElement("span", "", entry.label);
+
+    const percentage = createElement(
+      "strong",
+      "",
+      `${((entry.value / total) * 100).toFixed(1)}%`
+    );
+
+    item.append(dot, name, percentage);
+    allocationLegend.append(item);
+  });
+
+  if (typeof Chart === "undefined") {
+    allocationLegend.append(
+      createElement("div", "legend-item", "Chart library unavailable.")
+    );
+    return;
+  }
+
+  if (allocationChart) {
+    allocationChart.destroy();
+  }
+
+  const context = document
+    .getElementById("allocationChart")
+    .getContext("2d");
+
+  allocationChart = new Chart(context, {
+    type: "doughnut",
+
+    data: {
+      labels: entries.map(entry => entry.label),
+
+      datasets: [{
+        data: entries.map(entry => entry.value),
+        backgroundColor: entries.map(
+          (_, index) => colors[index % colors.length]
+        ),
+        borderWidth: 0,
+        hoverOffset: 7,
+        spacing: 3
+      }]
+    },
+
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "76%",
+
+      plugins: {
+        legend: {
+          display: false
+        },
+
+        tooltip: {
+          callbacks: {
+            label: (context) => {
+              const value = context.parsed || 0;
+              const percentage = total > 0
+                ? (value / total) * 100
+                : 0;
+
+              return `${context.label}: ${formatMoney(value)} (${percentage.toFixed(1)}%)`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+
+    async function loadWallets() {
+      try {
+        const response = await fetch("/api/wallet/balances", {
+          headers: {
+            "Accept": "application/json"
+          }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Unable to load wallet balances.");
+        }
+
+        const wallets = data.wallets || [];
+
+        walletGrid.replaceChildren();
+
+        let totalUsd = 0;
+        let totalWallets = 0;
+        const walletData = [];
+
+        for (const asset of walletAssets) {
+          const wallet = wallets.find((item) =>
+            item.symbol === asset.symbol &&
+            item.network === asset.network
+          );
+
+          if (!wallet) {
+            continue;
+          }
+
+          const amount = Number(wallet.balance) || 0;
+          const market = getMarketPrice(asset);
+
+          if (!market || !Number.isFinite(Number(market.price))) {
+            if (!asset.isFiat && amount !== 0) {
+              // Exclude an asset with no valid market price from
+              // the portfolio total and allocation chart.
+              const card = createWalletCard(asset, wallet, amount, 0);
+              walletGrid.append(card);
+
+              walletData.push({
+                asset,
+                amount,
+                usdValue: 0,
+                fiatValue: 0
+              });
+
+              totalWallets++;
+              continue;
+            }
+          }
+
+          const priceUsd = Number(market?.price) || 0;
+          const usdValue = amount * priceUsd;
+          const fiatValue = usdValue * Number(exchangeRate);
+
+          totalUsd += usdValue;
+          totalWallets++;
+
+          walletData.push({
+            asset,
+            amount,
+            usdValue,
+            fiatValue
+          });
+
+          walletGrid.append(
+            createWalletCard(asset, wallet, amount, fiatValue)
+          );
+        }
+
+        if (totalWallets === 0) {
+          walletGrid.append(
+            createElement("div", "wallet-empty", "No wallets found.")
+          );
+        }
+
+        totalBalanceElement.textContent =
+          formatMoney(totalUsd * Number(exchangeRate));
+
+        walletCountElement.textContent = totalWallets;
+
+        const uniqueAssets = new Set(
+          walletData
+            .filter((item) => item.amount > 0)
+            .map((item) => item.asset.symbol)
+        );
+
+        assetCountElement.textContent = uniqueAssets.size;
+
+        assetStatusElement.textContent =
+          `${totalWallets} wallet${totalWallets === 1 ? "" : "s"}`;
+
+        updatePortfolioMovement(walletData, totalUsd);
+        updateAllocation(walletData);
+
+        updateBalanceVisibility();
+
+      } catch (error) {
+        console.error("Wallet loading error:", error);
+
+        walletGrid.replaceChildren(
+          createElement(
+            "div",
+            "wallet-empty",
+            error.message || "Unable to load your wallets. Please refresh the page."
+          )
+        );
+
+        assetStatusElement.textContent = "Unable to load";
+        allocationLegend.textContent = "Allocation unavailable.";
+        portfolioChangeElement.textContent = "— Unavailable";
+      }
+    }
+
+    updateBalanceVisibility();
+    loadWallets();
+  </script>
+</body>
+</html>
