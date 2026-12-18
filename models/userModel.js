@@ -212,8 +212,9 @@ export async function updateUserTheme(userId, theme) {
 }
 
 // Update a user's display currency.
+// Update a user's display currency.
 export async function updateUserCurrency(userId, currency) {
-  const allowedCurrencies = ["USD", "EUR", "GBP", "NGN"];
+  const allowedCurrencies = ["USD", "EUR", "GBP"];
 
   if (!allowedCurrencies.includes(currency)) {
     throw new Error("Invalid display currency.");
