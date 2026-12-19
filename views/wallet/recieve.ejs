@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="en" data-theme="<%= currentUser.theme_preference || 'dark' %>">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -402,7 +403,9 @@ body {
   }
 }
 </style>
- 
+<%- include("../partial/pwa-head") %
+
+</head>  
 
 
 <body>
@@ -771,5 +774,6 @@ copyButton.addEventListener("click", async () => {
 
     loadWallets();
   </script>
+  <%- include("../partial/pwa-scripts") %>
 </body>
 </html>

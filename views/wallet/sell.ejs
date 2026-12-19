@@ -497,7 +497,7 @@ body {
 }
 
 </style>
-
+<%- include("../partial/pwa-head") %>
 </head>
 
 
@@ -1039,6 +1039,6 @@ body {
   // Refresh displayed market prices periodically.
   setInterval(loadMarketPrices, 120000);
 </script>
-
+<%- include("../partial/pwa-scripts") %>
 </body>
 </html>

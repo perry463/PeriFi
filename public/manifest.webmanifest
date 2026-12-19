@@ -1,0 +1,23 @@
+{
+  "name": "PeriFi - Your Digital Wallet",
+  "short_name": "PeriFi",
+  "description": "Your assets. Your control.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050b08",
+  "theme_color": "#00d66b",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
