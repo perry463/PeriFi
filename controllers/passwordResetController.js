@@ -61,6 +61,7 @@ export async function forgotPassword(req, res, next) {
 export async function resetPassword(req, res, next) {
   try {
     const userId = req.session.pendingPasswordResetUserId;
+    console.log("[RESET DEBUG] Pending reset user ID exists:", Boolean(userId));
 
     const code = req.body.code?.trim();
     const password = req.body.password;
@@ -98,6 +99,8 @@ export async function resetPassword(req, res, next) {
       code,
       passwordHash
     );
+
+    console.log("[RESET DEBUG] Reset result:", result);
 
     if (result === "invalid") {
       setFlash(req, "error", "That reset code is incorrect.");
