@@ -17,6 +17,7 @@ import {
   requireAuth,
   requireWallet
 } from "./middleware/authMiddleware.js";
+import { requireGuest } from "./middleware/guestMiddleware.js";
 
 import {
   verifyEmailConnection,
@@ -1925,7 +1926,7 @@ app.get("/api/market-prices", requireAuth, async (req, res) => {
 });
 
 // Homepage
-app.get("/", (req, res) => {
+app.get("/", requireGuest, (req, res) => {
   res.render("index");
 });
 
