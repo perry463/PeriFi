@@ -1,4 +1,3 @@
-
 /* =========================================================
    PERIFI — PREMIUM FINTECH DASHBOARD
    Clean stylesheet
@@ -2165,5 +2164,226 @@ a:focus-visible {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* =========================================================
+   BATCH 3 — DASHBOARD RESPONSIVE POLISH
+   Additive only: nothing above this line was changed.
+   Everything is inside media queries (desktop untouched),
+   except one overflow safeguard that only acts on text
+   that would otherwise spill out of its box.
+========================================================= */
+
+/* Long descriptions and addresses wrap instead of running under the amount */
+.transaction-details strong,
+.transaction-details small,
+.transaction-amount strong {
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------
+   TABLET AND PHONE  (850px and below)
+--------------------------------------------------------- */
+
+@media (max-width: 850px) {
+
+  /* The page used overflow-x: hidden on html and body, which stops the
+     sticky topbar from sticking (so the menu button scrolled out of reach).
+     "clip" hides sideways overflow the same way without breaking sticky. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  /* Five cards in two columns left the last one alone in a half-width slot */
+  .analytics-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+
+  /* Room above the home indicator on notched phones */
+  .dashboard-content {
+    padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .section-heading > div,
+  .analytics-heading > div,
+  .portfolio-chart-heading > div,
+  .allocation-card-heading > div {
+    min-width: 0;
+  }
+}
+
+/* ---------------------------------------------------------
+   PHONES  (600px and below)
+--------------------------------------------------------- */
+
+@media (max-width: 600px) {
+
+  /* Portfolio allocation: the 1000px rule switched this card to a grid
+     with align-items: center, and the 600px rule switched it back to
+     flex without resetting it, so its content shrank to the middle. */
+  .allocation-card {
+    align-items: stretch;
+  }
+
+  .allocation-donut-inner strong {
+    font-size: 14px;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+
+  /* Chart: a little taller, scales with the screen */
+  .chart-wrapper {
+    height: clamp(190px, 52vw, 240px);
+  }
+
+  /* Range buttons share the row evenly and are easier to tap */
+  .chart-filters {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .chart-filter {
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 4px;
+  }
+
+  /* "View all" and "Explore" links */
+  .view-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+
+  /* Your assets: the old 430px-wide table hid the balance column off
+     the right edge. Rows become two columns: asset and network on the
+     left, balance on the right. No sideways scrolling. */
+  .asset-table {
+    overflow-x: visible;
+  }
+
+  .asset-table-header,
+  .asset-row {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .asset-table-header span:nth-child(2) {
+    display: none;
+  }
+
+  .asset-row {
+    grid-template-areas:
+      "name    balance"
+      "network balance";
+    column-gap: 12px;
+    row-gap: 2px;
+    min-height: 0;
+    padding: 14px 9px;
+  }
+
+  .asset-row .asset-name {
+    grid-area: name;
+  }
+
+  .asset-row .network-name {
+    grid-area: network;
+    padding-left: 53px;   /* lines up under the asset name (41px icon + 12px gap) */
+  }
+
+  .asset-row .asset-balance {
+    grid-area: balance;
+    align-self: center;
+    max-width: 52vw;
+  }
+
+  /* Market watch rows */
+  .market-coin-name {
+    min-width: 0;
+  }
+
+  /* Recent activity */
+  .transaction-amount {
+    max-width: 46%;
+  }
+
+  .transaction-details strong,
+  .transaction-amount strong {
+    font-size: 12px;
+  }
+
+  /* Quick actions: restore comfortable padding on the smallest screens */
+  .action-card > span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Small print was 9 to 10px. Nothing under 11px on phones
+     (badges and table headers 10px). */
+  .eyebrow,
+  .card-label,
+  .portfolio-eyebrow,
+  .portfolio-chart-heading p,
+  .portfolio-chart-disclaimer,
+  .chart-filter,
+  .allocation-card-heading p,
+  .allocation-donut-inner span,
+  .allocation-asset-name span:not(.allocation-asset-dot),
+  .allocation-asset-value span,
+  .allocation-note,
+  .analytics-card-label,
+  .analytics-card small,
+  .action-card small,
+  .asset-name small,
+  .market-coin-name small,
+  .asset-balance small,
+  .asset-usd-value,
+  .network-name,
+  .market-coin-value span,
+  .market-footer,
+  .section-footnote,
+  .transaction-details small,
+  .transaction-amount small,
+  .dashboard-footer {
+    font-size: 11px;
+  }
+
+  .chart-illustrative-badge,
+  .analytics-period,
+  .asset-table-header,
+  .allocation-donut-inner small {
+    font-size: 10px;
+  }
+
+  /* Modals: scroll inside the screen on short or landscape phones */
+  .wallet-required-modal {
+    overflow-y: auto;
+  }
+
+  .wallet-required-content {
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .action-card {
+    padding: 12px 11px;
+    gap: 9px;
+  }
+
+  .action-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .allocation-donut-inner strong {
+    font-size: 13px;
   }
 }

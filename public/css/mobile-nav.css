@@ -1,0 +1,297 @@
+/* =========================================================
+   PERIFI — MOBILE NAVIGATION DRAWER
+   Loaded by views/partials/main-navigation.ejs and
+   views/partials/wallet-navigation.ejs.
+
+   Desktop (851px and up) is unchanged: the hamburger button,
+   backdrop and drawer-only link stay hidden. At 850px and
+   below, the existing .topbar-nav becomes a slide-in drawer.
+   Works with both topbar styles (purple and lemon-green),
+   and with dark and light themes.
+========================================================= */
+
+/* Accent follows the existing identity of each topbar */
+.topbar {
+  --nav-accent: var(--wallet-purple, var(--accent));
+}
+
+.topbar.topbar--wallet {
+  --nav-accent: #b5f36b;
+}
+
+/* Hidden everywhere until the mobile breakpoint */
+.topbar .nav-toggle,
+.topbar .topbar-nav .nav-drawer-only,
+.nav-backdrop {
+  display: none;
+}
+
+/* Hamburger icon (three bars that turn into an X) */
+.nav-toggle-bars {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 14px;
+}
+
+.nav-toggle-bars span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: top 0.25s ease, transform 0.25s ease, opacity 0.2s ease;
+}
+
+.nav-toggle-bars span:nth-child(1) { top: 0; }
+.nav-toggle-bars span:nth-child(2) { top: 6px; }
+.nav-toggle-bars span:nth-child(3) { top: 12px; }
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bars span:nth-child(1) {
+  top: 6px;
+  transform: rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bars span:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bars span:nth-child(3) {
+  top: 6px;
+  transform: rotate(-45deg);
+}
+
+/* Stops the page behind the drawer from scrolling */
+html.nav-locked,
+html.nav-locked body {
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------
+   MOBILE AND TABLET  (850px and below)
+--------------------------------------------------------- */
+
+@media (max-width: 850px) {
+
+  /* Single-row topbar.
+     backdrop-filter is removed because it would make the fixed
+     drawer position itself inside the topbar instead of the screen. */
+  header.topbar {
+    flex-wrap: nowrap;
+    gap: 12px;
+    height: auto;
+    min-height: 64px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  header.topbar:not(.topbar--wallet) {
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 12px;
+    background: var(--bg-secondary);
+  }
+
+  header.topbar.topbar--wallet {
+    margin-top: calc(14px + env(safe-area-inset-top, 0px));
+    padding: 12px 16px;
+  }
+
+  /* Header controls: 42px touch targets */
+  header.topbar .topbar-right {
+    gap: 8px;
+  }
+
+  header.topbar .theme-toggle-button,
+  header.topbar .settings-link,
+  header.topbar .notification-bell,
+  header.topbar .nav-toggle {
+    width: 42px;
+    height: 42px;
+  }
+
+  header.topbar .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: color 0.25s ease, border-color 0.25s ease;
+  }
+
+  header.topbar .nav-toggle:hover {
+    color: var(--nav-accent);
+    border-color: var(--nav-accent);
+  }
+
+  header.topbar .nav-toggle:focus-visible {
+    outline: 2px solid var(--nav-accent);
+    outline-offset: 3px;
+  }
+
+  /* The drawer has its own Settings link, so free up space on phones */
+  @media (max-width: 480px) {
+    header.topbar .settings-link {
+      display: none;
+    }
+
+    header.topbar .topbar-right {
+      gap: 6px;
+    }
+  }
+
+  /* ----- Drawer ----- */
+
+  header.topbar .topbar-nav {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    z-index: 1;
+    order: 0;
+    width: min(320px, 86vw);
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    padding:
+      calc(76px + env(safe-area-inset-top, 0px))
+      14px
+      calc(24px + env(safe-area-inset-bottom, 0px));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--bg-secondary);
+    border-left: 1px solid var(--border-color);
+    box-shadow: -18px 0 50px rgba(0, 0, 0, 0.28);
+    transform: translateX(104%);
+    visibility: hidden;
+    transition: transform 0.28s ease, visibility 0s linear 0.28s;
+  }
+
+  header.topbar.nav-open .topbar-nav {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.28s ease, visibility 0s;
+  }
+
+  header.topbar .topbar-nav a {
+    display: flex;
+    align-items: center;
+    height: auto;
+    min-height: 48px;
+    padding: 0 16px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    color: var(--text-secondary);
+    font-size: 15px;
+    font-weight: 600;
+    /* Only animate colors. A catch-all transition would also animate
+       visibility and delay keyboard focus when the drawer opens. */
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+
+  header.topbar .topbar-nav a:hover {
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--nav-accent) 8%, transparent);
+  }
+
+  header.topbar .topbar-nav a.active {
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--nav-accent) 12%, transparent);
+  }
+
+  /* Active marker becomes a vertical bar on the left edge */
+  header.topbar .topbar-nav a.active::after {
+    content: "";
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    left: 0;
+    right: auto;
+    width: 3px;
+    height: auto;
+    border-radius: 0 4px 4px 0;
+    background: var(--nav-accent);
+    box-shadow: none;
+  }
+
+  header.topbar .topbar-nav .nav-drawer-only {
+    display: flex;
+    margin-top: 14px;
+  }
+
+  header.topbar .topbar-nav .nav-drawer-only::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 12px;
+    right: 12px;
+    height: 1px;
+    background: var(--border-color);
+  }
+
+  /* ----- Backdrop behind the drawer ----- */
+
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    background: rgba(4, 6, 12, 0.55);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.28s ease, visibility 0s linear 0.28s;
+  }
+
+  .nav-backdrop.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.28s ease, visibility 0s;
+  }
+
+  /* ----- Notification dropdown -----
+     The bell is no longer at the far right, so the dropdown anchors
+     to the topbar instead and always stays inside the screen. */
+
+  header.topbar .notification-wrapper {
+    position: static;
+  }
+
+  header.topbar .notification-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 12px;
+    left: auto;
+    width: min(380px, calc(100% - 24px));
+    max-width: none;
+  }
+
+  header.topbar.topbar--wallet .notification-dropdown {
+    right: 0;
+    width: min(380px, 100%);
+  }
+
+  header.topbar .notification-list {
+    max-height: min(370px, 55vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header.topbar .topbar-nav,
+  .nav-backdrop,
+  .nav-toggle-bars span {
+    transition: none !important;
+  }
+}

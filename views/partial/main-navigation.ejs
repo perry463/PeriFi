@@ -1,16 +1,17 @@
-
+<link rel="stylesheet" href="/css/mobile-nav.css">
 <header class="topbar">
   <a href="/dashboard" class="brand">
     <span class="brand-mark">P</span>
     <span class="brand-name">Peri<span>Fi</span></span>
   </a>
 
-  <nav class="topbar-nav">
+  <nav class="topbar-nav" id="topbarNav" aria-label="Main navigation">
     <a href="/dashboard" class="<%= activePage === 'dashboard' ? 'active' : '' %>">Overview</a>
     <a href="/wallets" class="<%= activePage === 'wallets' ? 'active' : '' %>">My Wallets</a>
     <a href="/transactions" class="<%= activePage === 'transactions' ? 'active' : '' %>">Transactions</a>
     <a href="/analytics" class="<%= activePage === 'analytics' ? 'active' : '' %>">Analytics</a>
     <a href="/markets" class="<%= activePage === 'markets' ? 'active' : '' %>">Markets</a>
+    <a href="/settings" class="nav-drawer-only <%= activePage === 'settings' ? 'active' : '' %>">Settings</a>
   </nav>
 
   <div class="topbar-right">
@@ -45,5 +46,18 @@
       aria-label="Settings"
       title="Settings"
     >⚙</a>
+
+    <button
+      type="button"
+      class="nav-toggle"
+      id="navToggle"
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="topbarNav"
+    >
+      <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
   </div>
 </header>
+
+<script src="/js/mobile-nav.js" defer></script>

@@ -1,5 +1,53 @@
+<link rel="stylesheet" href="/css/mobile-nav.css">
+<header class="topbar topbar--wallet">
+  <a href="/dashboard" class="brand">
+    <span class="brand-mark">P</span>
+    <span class="brand-name">Peri<span>Fi</span></span>
+  </a>
 
-<header class="topbar">
+  <nav class="topbar-nav" id="topbarNav" aria-label="Wallet navigation">
+    <a href="/dashboard" class="<%= activePage === 'dashboard' ? 'active' : '' %>">Overview</a>
+    <a href="/wallets" class="<%= activePage === 'wallets' ? 'active' : '' %>">My Wallets</a>
+    <a href="/wallet/receive" class="<%= activePage === 'receive' ? 'active' : '' %>">Receive</a>
+    <a href="/wallet/send" class="<%= activePage === 'send' ? 'active' : '' %>">Send</a>
+    <a href="/wallet/buy" class="<%= activePage === 'buy' ? 'active' : '' %>">Buy</a>
+    <a href="/wallet/swap" class="<%= activePage === 'swap' ? 'active' : '' %>">Swap</a>
+    <a href="/wallet/sell" class="<%= activePage === 'sell' ? 'active' : '' %>">Sell</a>
+    <a href="/wallet/withdraw" class="<%= activePage === 'withdraw' ? 'active' : '' %>">Withdraw</a>
+    <a href="/settings" class="nav-drawer-only <%= activePage === 'settings' ? 'active' : '' %>">Settings</a>
+  </nav>
+
+  <div class="topbar-right">
+    <%- include("alerts") %>
+
+    <form action="/settings/theme" method="POST" class="theme-toggle-form">
+      <input type="hidden" name="theme" value="<%= currentUser.theme_preference === 'dark' ? 'light' : 'dark' %>">
+      <input type="hidden" name="returnTo" value="<%= typeof returnTo !== 'undefined' ? returnTo : '/wallets' %>">
+      <button type="submit" class="theme-toggle-button" aria-label="Toggle theme" title="Switch theme">
+        <%= currentUser.theme_preference === 'light' ? '☾' : '☀' %>
+      </button>
+    </form>
+
+    <a href="/settings" class="settings-link" aria-label="Settings" title="Settings">⚙</a>
+
+    <button
+      type="button"
+      class="nav-toggle"
+      id="navToggle"
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="topbarNav"
+    >
+      <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+  </div>
+</header>
+<script src="/js/main-navigation.js" defer></script>
+<script src="/js/mobile-nav.js" defer></script>
+
+
+
+<!-- <header class="topbar">
   <a href="/dashboard" class="brand">
     <span class="brand-mark">P</span>
     <span class="brand-name">Peri<span>Fi</span></span>
@@ -30,4 +78,4 @@
     <a href="/settings" class="settings-link" aria-label="Settings" title="Settings">⚙</a>
   </div>
 </header>
-<script src="/js/main-navigation.js" defer></script>
+<script src="/js/main-navigation.js" defer></script> -->
