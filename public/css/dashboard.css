@@ -2387,3 +2387,39 @@ a:focus-visible {
     font-size: 13px;
   }
 }
+
+
+/* =========================================================
+   MOBILE: FREE-STANDING PORTFOLIO BALANCE
+   600px and below only. Desktop and tablet are untouched.
+   The big card chrome moves off .portfolio-card (balance and
+   cash sit directly on the page) and onto the chart section,
+   which becomes its own subtle container.
+========================================================= */
+
+@media (max-width: 600px) {
+
+  /* 1. Remove the large enclosing card */
+  .portfolio-card {
+    padding: 2px 0 0;
+    gap: 22px;
+    overflow: visible;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* 2. Chart gets its own container instead */
+  .portfolio-chart-section {
+    padding: 18px 16px 16px;
+    background: var(--wallet-panel);
+    border: 1px solid var(--wallet-border);
+    border-radius: 18px;
+  }
+
+  /* 3. Optional: make the free-standing balance a little bigger */
+  .portfolio-value-main {
+    font-size: clamp(32px, 9.5vw, 42px);
+  }
+}
