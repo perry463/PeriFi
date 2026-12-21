@@ -127,36 +127,70 @@ export async function updateProfile(req, res, next) {
 
 // Update appearance theme.
 
-export async function updateTheme(req, res, next) {
-  const allowedReturnPaths = [
-    "/dashboard",
-    "/wallets",
-    "/transactions",
-    "/analytics",
-    "/markets",
-    "/settings"
-  ];
+// export async function updateTheme(req, res, next) {
+//   const allowedReturnPaths = [
+//     "/dashboard",
+//     "/wallets",
+//     "/transactions",
+//     "/analytics",
+//     "/markets",
+//     "/settings"
+//   ];
 
-  const returnTo = allowedReturnPaths.includes(req.body.returnTo)
-    ? req.body.returnTo
-    : "/settings";
+//   const returnTo = allowedReturnPaths.includes(req.body.returnTo)
+//     ? req.body.returnTo
+//     : "/settings";
+
+//   try {
+//     const userId = req.session.userId;
+//     const theme = req.body.theme;
+
+//     const allowedThemes = ["dark", "light", "system"];
+
+//     if (!allowedThemes.includes(theme)) {
+//       setFlash(req, "error", "Please select a valid theme.");
+//       return res.redirect(returnTo);
+//     }
+
+//     await updateUserTheme(userId, theme);
+
+//     setFlash(req, "success", "Your appearance preference has been saved.");
+
+//     return res.redirect(returnTo);
+//   } catch (error) {
+//     next(error);
+//   }
+// }
+
+export async function updateTheme(req, res, next) {
+  const returnTo = req.body.returnTo || "/dashboard";
+
+  // Only allow safe internal page paths.
+  const isSafeReturnPath =
+    typeof returnTo === "string" &&
+    returnTo.startsWith("/") &&
+    !returnTo.startsWith("//") &&
+    !returnTo.includes("\\") &&
+    !returnTo.includes("\n");
+
+  const allowedThemes = ["dark", "light", "system"];
+  const theme = req.body.theme;
+
+  const safeReturnTo = isSafeReturnPath ? returnTo : "/dashboard";
 
   try {
     const userId = req.session.userId;
-    const theme = req.body.theme;
-
-    const allowedThemes = ["dark", "light", "system"];
 
     if (!allowedThemes.includes(theme)) {
       setFlash(req, "error", "Please select a valid theme.");
-      return res.redirect(returnTo);
+      return res.redirect(safeReturnTo);
     }
 
     await updateUserTheme(userId, theme);
 
     setFlash(req, "success", "Your appearance preference has been saved.");
 
-    return res.redirect(returnTo);
+    return res.redirect(safeReturnTo);
   } catch (error) {
     next(error);
   }

@@ -21,12 +21,36 @@
     <%- include("alerts") %>
 
     <form action="/settings/theme" method="POST" class="theme-toggle-form">
-      <input type="hidden" name="theme" value="<%= currentUser.theme_preference === 'dark' ? 'light' : 'dark' %>">
-      <input type="hidden" name="returnTo" value="<%= typeof returnTo !== 'undefined' ? returnTo : '/wallets' %>">
-      <button type="submit" class="theme-toggle-button" aria-label="Toggle theme" title="Switch theme">
-        <%= currentUser.theme_preference === 'light' ? '☾' : '☀' %>
-      </button>
-    </form>
+  <input
+    type="hidden"
+    name="theme"
+    value="<%= currentUser.theme_preference === 'dark' ? 'light' : 'dark' %>"
+  >
+
+  <input
+    type="hidden"
+    name="returnTo"
+    value="<%= typeof returnTo !== 'undefined' ? returnTo : '/wallets' %>"
+  >
+
+  <button
+    type="submit"
+    class="theme-toggle-button"
+    aria-label="Toggle theme"
+    title="Switch theme"
+  >
+    <%= currentUser.theme_preference === 'light' ? '☾' : '☀' %>
+  </button>
+</form>
+
+<script>
+  document.querySelectorAll(".theme-toggle-form").forEach((form) => {
+    form.addEventListener("submit", function () {
+      this.querySelector('[name="returnTo"]').value =
+        window.location.pathname + window.location.search;
+    });
+  });
+</script>
 
     <a href="/settings" class="settings-link" aria-label="Settings" title="Settings">⚙</a>
 
@@ -46,36 +70,3 @@
 <script src="/js/mobile-nav.js" defer></script>
 
 
-
-<!-- <header class="topbar">
-  <a href="/dashboard" class="brand">
-    <span class="brand-mark">P</span>
-    <span class="brand-name">Peri<span>Fi</span></span>
-  </a>
-
-  <nav class="topbar-nav">
-    <a href="/dashboard" class="<%= activePage === 'dashboard' ? 'active' : '' %>">Overview</a>
-    <a href="/wallets" class="<%= activePage === 'wallets' ? 'active' : '' %>">My Wallets</a>
-    <a href="/wallet/receive" class="<%= activePage === 'receive' ? 'active' : '' %>">Receive</a>
-    <a href="/wallet/send" class="<%= activePage === 'send' ? 'active' : '' %>">Send</a>
-    <a href="/wallet/buy" class="<%= activePage === 'buy' ? 'active' : '' %>">Buy</a>
-    <a href="/wallet/swap" class="<%= activePage === 'swap' ? 'active' : '' %>">Swap</a>
-    <a href="/wallet/sell" class="<%= activePage === 'sell' ? 'active' : '' %>">Sell</a>
-    <a href="/wallet/withdraw" class="<%= activePage === 'withdraw' ? 'active' : '' %>">Withdraw</a>
-  </nav>
-
-  <div class="topbar-right">
-    <%- include("alerts") %>
-
-    <form action="/settings/theme" method="POST" class="theme-toggle-form">
-      <input type="hidden" name="theme" value="<%= currentUser.theme_preference === 'dark' ? 'light' : 'dark' %>">
-      <input type="hidden" name="returnTo" value="<%= typeof returnTo !== 'undefined' ? returnTo : '/wallets' %>">
-      <button type="submit" class="theme-toggle-button" aria-label="Toggle theme" title="Switch theme">
-        <%= currentUser.theme_preference === 'light' ? '☾' : '☀' %>
-      </button>
-    </form>
-
-    <a href="/settings" class="settings-link" aria-label="Settings" title="Settings">⚙</a>
-  </div>
-</header>
-<script src="/js/main-navigation.js" defer></script> -->
