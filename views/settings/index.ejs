@@ -1,443 +1,14 @@
-
 <!DOCTYPE html>
 <html lang="en" data-theme="<%= currentUser.theme_preference || 'dark' %>">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
   <title>Settings | PeriFi</title>
 
   <link rel="stylesheet" href="/css/global.css">
   <link rel="stylesheet" href="/css/settings.css">
 
-  <style>
-  .pin-security {
-    margin-top: 22px;
-    padding: 20px;
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    background: var(--card-bg);
-  }
-
-  .pin-security h3 {
-    margin: 0 0 8px;
-  }
-
-  .pin-security p {
-    color: var(--text-secondary);
-    font-size: 13px;
-    line-height: 1.6;
-  }
-
-  .pin-status {
-    margin: 12px 0;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .pin-form {
-    display: none;
-    margin-top: 18px;
-  }
-
-  .pin-form .form-group {
-    margin-bottom: 16px;
-  }
-
-  .pin-form input {
-    width: 100%;
-  }
-
-  .pin-message {
-    display: none;
-    margin-top: 14px;
-    font-size: 13px;
-  }
-
-  .pin-message.success {
-    display: block;
-    color: #b5f36b;
-  }
-
-  .pin-message.error {
-    display: block;
-    color: #ff7777;
-  }
-  .pin-recovery {
-  margin-top: 24px;
-}
-
-
-.active-sessions-section {
-  margin-top: 22px;
-  padding: 20px;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: var(--card-bg);
-}
-
-.active-sessions-header,
-.sessions-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.active-sessions-header h3 {
-  margin: 0 0 8px;
-}
-
-.active-sessions-header p,
-.sessions-footer p {
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.6;
-  margin: 0;
-}
-
-.sessions-list {
-  margin-top: 22px;
-}
-
-.session-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 17px 0;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.session-device {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  min-width: 0;
-}
-
-.session-device-icon {
-  width: 43px;
-  height: 43px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  background: rgba(181, 243, 107, 0.10);
-  font-size: 21px;
-}
-
-.session-device-info {
-  min-width: 0;
-}
-
-.session-device-info strong {
-  display: block;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-
-.session-device-info p {
-  margin: 5px 0 0;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.current-session-label {
-  display: inline-block;
-  margin-top: 7px;
-  padding: 4px 8px;
-  border-radius: 20px;
-  background: rgba(181, 243, 107, 0.12);
-  color: #b5f36b;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.session-logout-button,
-.sessions-logout-all {
-  padding: 9px 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: transparent;
-  color: #ff7777;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.session-logout-button:hover,
-.sessions-logout-all:hover {
-  background: rgba(255, 119, 119, 0.10);
-}
-
-.session-logout-button:disabled,
-.sessions-logout-all:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.sessions-footer {
-  margin-top: 22px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border-color);
-}
-
-.sessions-footer strong {
-  display: block;
-  margin-bottom: 5px;
-  font-size: 14px;
-}
-
-.sessions-message {
-  display: none;
-  margin-top: 15px;
-  font-size: 13px;
-}
-
-.sessions-message.success {
-  display: block;
-  color: #b5f36b;
-}
-
-.sessions-message.error {
-  display: block;
-  color: #ff7777;
-}
-
-.sessions-loading,
-.sessions-empty {
-  color: var(--text-secondary);
-  font-size: 13px;
-  padding: 18px 0;
-}
-
-@media (max-width: 600px) {
-  .active-sessions-header,
-  .sessions-footer {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .session-item {
-    align-items: flex-start;
-  }
-
-  .session-logout-button {
-    margin-top: 5px;
-  }
-}
-
-
-.confirmation-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(5px);
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
-.confirmation-overlay.active {
-  display: flex;
-}
-
-.confirmation-modal {
-  width: 100%;
-  max-width: 400px;
-  padding: 25px;
-  background: var(--bg-card);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 14px;
-  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
-}
-
-.confirmation-modal h3 {
-  margin: 0 0 10px;
-  color: var(--text-primary);
-}
-
-.confirmation-modal p {
-  color: var(--text-secondary);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.confirmation-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 25px;
-}
-
-.confirmation-actions button {
-  padding: 10px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.confirmation-cancel {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-}
-
-.confirmation-danger {
-  background: #ff7777;
-  border: 1px solid #ff7777;
-  color: #fff;
-}
-
-
-
-/* Password & Login */
-.password-option {
-  display: block;
-  width: 100%;
-}
-
-.password-option-heading {
-  margin-bottom: 22px;
-}
-
-.password-option-heading strong {
-  color: var(--text-primary);
-  font-size: 15px;
-}
-
-.password-option-heading p,
-.password-code-info p {
-  color: var(--text-secondary);
-  font-size: 13px;
-  margin-top: 6px;
-  line-height: 1.6;
-}
-
-.password-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.password-option .form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 17px;
-}
-
-.password-option .form-group label {
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-
-.password-option .form-group input {
-  width: 100%;
-  padding: 13px 14px;
-  border: 1px solid var(--border-color);
-  border-radius: 9px;
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  outline: none;
-  font-size: 14px;
-}
-
-.password-option .form-group input:focus {
-  border-color: #22c55e;
-}
-
-.settings-btn {
-  padding: 12px 20px;
-  border: none;
-  border-radius: 9px;
-  background: #16a34a;
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.settings-btn:hover {
-  background: #15803d;
-}
-
-.settings-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.password-message {
-  padding: 12px 14px;
-  margin-bottom: 18px;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.password-message.success {
-  background: rgba(34, 197, 94, 0.12);
-  color: #22c55e;
-  border: 1px solid rgba(34, 197, 94, 0.25);
-}
-
-.password-message.error {
-  background: rgba(239, 68, 68, 0.10);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.25);
-}
-
-.password-code-info {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  padding: 16px;
-  border-radius: 9px;
-  margin-bottom: 18px;
-}
-
-.password-code-info strong {
-  color: var(--text-primary);
-}
-
-.password-resend-btn {
-  display: block;
-  margin-top: 14px;
-  padding: 8px 0;
-  border: none;
-  background: transparent;
-  color: #22c55e;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.password-resend-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.password-option [hidden] {
-  display: none !important;
-}
-
-@media (max-width: 600px) {
-  .password-fields {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .password-option .settings-btn {
-    width: 100%;
-  }
-}
-
-
-</style>
 <%- include("../partial/pwa-head") %>
 </head>
 
@@ -448,7 +19,8 @@
     <header class="settings-header">
       <div>
         <a href="/dashboard" class="back-link">
-          ← Back to Dashboard
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          Back to Dashboard
         </a>
 
         <h1>Settings</h1>
@@ -465,34 +37,34 @@
     <div class="settings-layout">
 
       <!-- Settings Navigation -->
-      <aside class="settings-nav">
+      <aside class="settings-nav" aria-label="Settings sections">
 
         <div class="settings-nav-heading">
           ACCOUNT SETTINGS
         </div>
 
         <a href="#profile" class="settings-nav-link active">
-          <span>👤</span>
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
           Profile
         </a>
 
         <a href="#security" class="settings-nav-link">
-          <span>🛡</span>
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
           Security
         </a>
 
         <a href="#appearance" class="settings-nav-link">
-          <span>◐</span>
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></span>
           Appearance
         </a>
 
         <a href="#preferences" class="settings-nav-link">
-          <span>⚙</span>
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg></span>
           Preferences
         </a>
 
         <a href="#notifications" class="settings-nav-link">
-          <span>♧</span>
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
           Notifications
         </a>
 
@@ -501,7 +73,7 @@
         </div>
 
         <a href="#wallet-preferences" class="settings-nav-link">
-          <span>◈</span>
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span>
           Wallet Preferences
         </a>
 
@@ -510,7 +82,7 @@
         </div>
 
         <a href="#account-management" class="settings-nav-link">
-          <span>▣</span>
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h4M6.5 16c.6-1.6 4.4-1.6 5 0"/></svg></span>
           Account Management
         </a>
 
@@ -656,7 +228,7 @@
   <div id="pinChangeContainer" style="display: none;">
   <button
     type="button"
-    class="save-button"
+    class="save-button btn-secondary"
     id="showChangePinButton"
   >
     Change Transaction PIN
@@ -716,7 +288,7 @@
   <div class="pin-recovery">
   <button
     type="button"
-    class="save-button"
+    class="save-button btn-link"
     id="showForgotPinButton"
   >
     Forgot PIN?
@@ -789,9 +361,8 @@
 
       <button
         type="button"
-        class="save-button"
+        class="save-button btn-link"
         id="resendPinCodeButton"
-        style="margin-top: 12px;"
       >
         Resend Code
       </button>
@@ -901,7 +472,7 @@
       </p>
     </div>
 
-    <button type="button" class="save-button" id="refreshSessionsButton">
+    <button type="button" class="save-button btn-secondary btn-sm" id="refreshSessionsButton">
       Refresh
     </button>
   </div>
@@ -1157,11 +728,9 @@
         <p>Choose your preferred wallet for quick access.</p>
       </div>
 
-      <form action="/settings/default-wallet" method="POST"
-            style="display: flex; align-items: center; gap: 10px;">
+      <form action="/settings/default-wallet" method="POST" class="default-wallet-form">
 
-        <select name="assetId" required
-                style="padding: 9px; border-radius: 8px; background: var(--card-bg); color: var(--text-primary); border: 1px solid var(--border-color);">
+        <select name="assetId" required>
 
           <option value="">Choose wallet</option>
 
@@ -1238,14 +807,14 @@
         <p>Download a copy of your PeriFi account information.</p>
       </div>
 
-      <a href="/settings/export"      class="sessions-logout-all">
-      <i class="fas fa-download"></i>
-       Export Data
-       </a>
+      <a href="/settings/export" class="btn-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Export Data
+      </a>
     </div>
 
 
-<div class="settings-option">
+<div class="settings-option settings-option--danger">
   <div>
     <strong>Delete Account</strong>
     <p>Permanently close your PeriFi account. This action cannot be undone.</p>
@@ -1253,7 +822,7 @@
 
   <button
     type="button"
-    class="sessions-logout-all"
+    class="btn-danger"
     onclick="document.getElementById('delete-account-modal').showModal()"
   >
     Delete Account
@@ -1309,7 +878,7 @@
     </div>
 
     <form action="/logout" method="POST">
-      <button type="submit" class="sessions-logout-all">
+      <button type="submit" class="btn-secondary">
         Log Out
       </button>
     </form>
@@ -1345,6 +914,21 @@
   <script>
     const settingsSections = document.querySelectorAll(".settings-card");
     const settingsLinks = document.querySelectorAll(".settings-nav-link");
+    const settingsNav = document.querySelector(".settings-nav");
+    let lastActiveSettingsLink = null;
+
+    // On phones the sidebar is a horizontal tab strip: keep the active tab in view
+    function keepActiveSettingsTabVisible(link) {
+      if (link === lastActiveSettingsLink) return;
+      lastActiveSettingsLink = link;
+
+      if (!settingsNav || !window.matchMedia("(max-width: 800px)").matches) return;
+
+      settingsNav.scrollTo({
+        left: Math.max(link.offsetLeft - 16, 0),
+        behavior: "smooth"
+      });
+    }
 
     window.addEventListener("scroll", () => {
       let currentSection = "";
@@ -1362,6 +946,7 @@
 
         if (link.getAttribute("href") === `#${currentSection}`) {
           link.classList.add("active");
+          keepActiveSettingsTabVisible(link);
         }
       });
     });
@@ -1383,19 +968,19 @@
 
      if (result.hasPin) {
   pinStatus.textContent = "✓ Transaction PIN is set";
-  pinStatus.style.color = "#b5f36b";
+  pinStatus.className = "pin-status pin-status--ok";
   pinSetupForm.style.display = "none";
   document.getElementById("pinChangeContainer").style.display = "block";
 } else {
   pinStatus.textContent = "No transaction PIN set";
-  pinStatus.style.color = "#e5b85c";
+  pinStatus.className = "pin-status pin-status--warn";
   pinSetupForm.style.display = "block";
   document.getElementById("pinChangeContainer").style.display = "none";
 }
 
     } catch (error) {
       pinStatus.textContent = error.message;
-      pinStatus.style.color = "#ff7777";
+      pinStatus.className = "pin-status pin-status--error";
     }
   }
 

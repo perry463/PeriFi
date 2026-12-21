@@ -1,367 +1,876 @@
+/* =========================================================
+   PERIFI — SETTINGS
+   One stylesheet for the whole Settings page (the old inline
+   <style> block in the template has been merged in here).
+   Uses the app's existing theme variables, so dark, light and
+   system themes all follow automatically.
+========================================================= */
+
+/* ---------------------------------------------------------
+   TOKENS (local to Settings, nothing global is changed)
+--------------------------------------------------------- */
+
+.settings-page,
+.confirmation-overlay {
+  --s-accent: var(--accent);
+  --s-accent-hover: var(--accent-hover);
+
+  /* Small text: a touch stronger than --text-secondary, in both themes */
+  --s-muted: color-mix(in srgb, var(--text-secondary) 76%, var(--text-primary));
+
+  --s-line: var(--border-color);
+  --s-inset: var(--bg-primary);
+
+  --s-success-text: color-mix(in srgb, var(--success) 82%, var(--text-primary));
+  --s-warn-text: color-mix(in srgb, #d99a1f 65%, var(--text-primary));
+  --s-danger-text: color-mix(in srgb, var(--danger) 80%, var(--text-primary));
+  --s-danger-solid: color-mix(in srgb, var(--danger) 78%, #000);
+
+  --s-radius-card: 20px;
+  --s-radius-control: 12px;
+  --s-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+html[data-theme="light"] .settings-page,
+html[data-theme="light"] .confirmation-overlay {
+  --s-shadow: 0 1px 2px rgba(23, 37, 30, 0.04), 0 10px 30px rgba(23, 37, 30, 0.06);
+}
+
+@media (prefers-color-scheme: light) {
+  html[data-theme="system"] .settings-page,
+  html[data-theme="system"] .confirmation-overlay {
+    --s-shadow: 0 1px 2px rgba(23, 37, 30, 0.04), 0 10px 30px rgba(23, 37, 30, 0.06);
+  }
+}
+
+/* ---------------------------------------------------------
+   PAGE AND HEADER
+--------------------------------------------------------- */
 
 .settings-page {
-  width: min(1200px, 94%);
-  margin: 45px auto;
+  width: min(1120px, calc(100% - 48px));
+  margin: 40px auto 96px;
   color: var(--text-primary);
 }
 
 .settings-header {
-  margin-bottom: 30px;
+  margin-bottom: 36px;
 }
 
 .back-link {
-  display: inline-block;
-  margin-bottom: 22px;
-  color: var(--text-secondary);
-  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  margin-bottom: 24px;
+  padding: 0 14px 0 9px;
+  color: var(--s-muted);
+  background: var(--bg-secondary);
+  border: 1px solid var(--s-line);
+  border-radius: 999px;
   font-size: 13px;
-  transition: 0.2s;
+  font-weight: 500;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.back-link svg {
+  width: 16px;
+  height: 16px;
 }
 
 .back-link:hover {
-  color: var(--success);
+  color: var(--s-accent);
+  border-color: color-mix(in srgb, var(--s-accent) 45%, var(--s-line));
 }
 
 .settings-header h1 {
-  font-size: 30px;
   margin-bottom: 8px;
+  font-size: clamp(26px, 3.2vw, 34px);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
 .settings-header p {
-  color: var(--text-secondary);
-  font-size: 14px;
-}
-
-/* Main settings layout */
-
-.settings-layout {
-  display: grid;
-  grid-template-columns: 235px minmax(0, 1fr);
-  gap: 25px;
-  align-items: start;
-}
-
-/* Navigation */
-
-.settings-nav {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 13px;
-  padding: 17px 12px;
-  position: sticky;
-  top: 25px;
-}
-
-.settings-nav-heading {
-  color: var(--text-secondary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  padding: 14px 10px 9px;
-}
-
-.settings-nav-link {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 11px 12px;
-  margin-bottom: 3px;
-  border-radius: 7px;
-  color: var(--text-secondary);
-  font-size: 13px;
-  text-decoration: none;
-  transition: 0.2s;
-}
-
-.settings-nav-link span {
-  width: 19px;
-  text-align: center;
+  color: var(--s-muted);
   font-size: 15px;
 }
 
-.settings-nav-link:hover,
-.settings-nav-link.active {
-  background: rgba(48, 201, 151, 0.1);
-  color: var(--success);
+/* ---------------------------------------------------------
+   LAYOUT AND SIDEBAR
+--------------------------------------------------------- */
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
 }
 
-/* Settings content */
+.settings-nav {
+  position: sticky;
+  top: 28px;
+  z-index: 10;
+}
+
+.settings-nav-heading {
+  padding: 22px 14px 8px;
+  color: var(--s-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+.settings-nav-heading:first-child {
+  padding-top: 0;
+}
+
+.settings-nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 42px;
+  margin-bottom: 2px;
+  padding: 0 14px;
+  border-radius: 12px;
+  color: var(--s-muted);
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.settings-nav-link .nav-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.settings-nav-link svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.settings-nav-link:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--s-accent) 7%, transparent);
+}
+
+.settings-nav-link.active {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--s-accent) 13%, transparent);
+}
+
+.settings-nav-link.active .nav-icon {
+  color: var(--s-accent);
+}
+
+.settings-nav-link.active::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  bottom: 11px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--s-accent);
+}
 
 .settings-content {
   min-width: 0;
 }
 
+/* ---------------------------------------------------------
+   CARDS
+--------------------------------------------------------- */
+
 .settings-card {
+  margin-bottom: 24px;
+  padding: 32px;
   background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 13px;
-  padding: 26px;
-  margin-bottom: 20px;
-  scroll-margin-top: 25px;
+  border: 1px solid var(--s-line);
+  border-radius: var(--s-radius-card);
+  box-shadow: var(--s-shadow);
+  scroll-margin-top: 28px;
 }
 
 .settings-card-header {
-  margin-bottom: 25px;
+  margin-bottom: 22px;
 }
 
 .settings-card-header h2 {
-  font-size: 17px;
-  margin-bottom: 7px;
+  margin-bottom: 6px;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
 }
 
 .settings-card-header p {
-  color: var(--text-secondary);
-  font-size: 12px;
+  color: var(--s-muted);
+  font-size: 14px;
   line-height: 1.6;
 }
 
-/* Profile */
+/* ---------------------------------------------------------
+   PROFILE
+--------------------------------------------------------- */
 
 .profile-summary {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding-bottom: 23px;
-  margin-bottom: 23px;
-  border-bottom: 1px solid var(--border-color);
+  gap: 16px;
+  margin-bottom: 28px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--s-line);
 }
 
 .profile-avatar {
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(48, 201, 151, 0.13);
-  color: var(--success);
+  flex-shrink: 0;
+  color: color-mix(in srgb, var(--s-accent) 75%, var(--text-primary));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--s-accent) 30%, var(--bg-secondary)),
+    color-mix(in srgb, var(--s-accent) 12%, var(--bg-secondary))
+  );
+  border: 1px solid color-mix(in srgb, var(--s-accent) 35%, transparent);
   border-radius: 50%;
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 700;
 }
 
+.profile-summary > div {
+  min-width: 0;
+}
+
 .profile-summary strong {
-  font-size: 14px;
+  display: block;
+  font-size: 16px;
+  font-weight: 650;
 }
 
 .profile-summary p {
-  color: var(--text-secondary);
-  font-size: 12px;
-  margin-top: 5px;
+  margin-top: 3px;
+  color: var(--s-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
-/* Form */
+/* ---------------------------------------------------------
+   FORM CONTROLS
+--------------------------------------------------------- */
 
 .form-group {
   display: flex;
   flex-direction: column;
+  max-width: 520px;
   margin-bottom: 20px;
 }
 
 .form-group label {
-  font-size: 12px;
+  margin-bottom: 8px;
   color: var(--text-primary);
-  margin-bottom: 9px;
-}
-
-.form-group input,
-.form-group select {
-  width: 100%;
-  padding: 13px 14px;
-  background: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  color: var(--text-primary);
-  outline: none;
   font-size: 13px;
+  font-weight: 600;
 }
 
-.form-group input:focus,
-.form-group select:focus {
-  border-color: var(--accent);
+.settings-page input:not([type="checkbox"]):not([type="radio"]),
+.settings-page select,
+.settings-modal input,
+.confirmation-modal input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  color: var(--text-primary);
+  background: var(--s-inset);
+  border: 1px solid var(--s-line);
+  border-radius: var(--s-radius-control);
+  outline: none;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.settings-page input::placeholder {
+  color: color-mix(in srgb, var(--text-secondary) 80%, transparent);
+}
+
+.settings-page input:hover:not([readonly]),
+.settings-page select:hover {
+  border-color: color-mix(in srgb, var(--text-secondary) 45%, var(--s-line));
+}
+
+.settings-page input:focus:not([readonly]),
+.settings-page select:focus,
+.settings-modal input:focus {
+  border-color: var(--s-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--s-accent) 18%, transparent);
+}
+
+/* Read-only fields (email) should not look editable */
+.settings-page input:not([type="checkbox"]):not([type="radio"])[readonly] {
+  color: var(--s-muted);
+  background: color-mix(in srgb, var(--s-inset) 55%, var(--bg-secondary));
+  cursor: default;
 }
 
 .form-group small {
   margin-top: 8px;
-  color: var(--text-secondary);
-  font-size: 11px;
+  color: var(--s-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 
-.save-button {
-  padding: 12px 22px;
-  background: var(--success);
-  color: #111;
-  border: none;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 12px;
+/* Dropdowns: one consistent arrow in every browser */
+.settings-page select {
+  padding-right: 42px;
+  appearance: none;
+  -webkit-appearance: none;
   cursor: pointer;
-  transition: 0.2s;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 21px) 50%, calc(100% - 15px) 50%;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
 }
 
-.save-button:hover {
-  opacity: 0.85;
+.form-group select {
+  max-width: 360px;
 }
 
-/* Security and preference rows */
+/* ---------------------------------------------------------
+   BUTTONS
+   Primary: filled. Secondary: outline. Link: text only.
+   Danger: outline in red.
+--------------------------------------------------------- */
+
+.save-button,
+.settings-btn,
+.btn-secondary,
+.btn-danger,
+.sessions-logout-all,
+.session-logout-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  color: #fff;
+  background: var(--s-accent);
+  border: 1px solid transparent;
+  border-radius: var(--s-radius-control);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.save-button:hover,
+.settings-btn:hover {
+  background: var(--s-accent-hover);
+  opacity: 1;
+}
+
+.save-button:active,
+.settings-btn:active {
+  transform: translateY(1px);
+}
+
+.save-button svg,
+.btn-secondary svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.save-button:disabled,
+.settings-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.save-button.btn-secondary,
+.btn-secondary {
+  color: var(--text-primary);
+  background: transparent;
+  border-color: var(--s-line);
+}
+
+.save-button.btn-secondary:hover,
+.btn-secondary:hover {
+  color: var(--s-accent);
+  background: color-mix(in srgb, var(--s-accent) 8%, transparent);
+  border-color: color-mix(in srgb, var(--s-accent) 50%, var(--s-line));
+}
+
+.save-button.btn-link,
+.btn-link {
+  min-height: 36px;
+  padding: 0;
+  color: var(--s-accent);
+  background: transparent;
+  border-color: transparent;
+}
+
+.save-button.btn-link:hover,
+.btn-link:hover {
+  color: var(--s-accent-hover);
+  background: transparent;
+  text-decoration: underline;
+}
+
+.save-button.btn-sm {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+.btn-danger,
+.sessions-logout-all,
+.session-logout-button {
+  color: var(--s-danger-text);
+  background: transparent;
+  border-color: color-mix(in srgb, var(--danger) 38%, var(--s-line));
+}
+
+.btn-danger:hover,
+.sessions-logout-all:hover,
+.session-logout-button:hover {
+  color: var(--s-danger-text);
+  background: color-mix(in srgb, var(--danger) 9%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 65%, var(--s-line));
+}
+
+.session-logout-button {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+/* ---------------------------------------------------------
+   SETTINGS ROWS (title and description on the left, control
+   on the right, hairline between rows)
+--------------------------------------------------------- */
 
 .settings-option {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  padding: 18px 0;
-  border-top: 1px solid var(--border-color);
+  gap: 24px;
+  padding: 20px 0;
+  border-top: 1px solid var(--s-line);
+}
+
+.settings-option > div:first-child {
+  min-width: 0;
 }
 
 .settings-option strong {
   display: block;
-  font-size: 13px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .settings-option p {
-  color: var(--text-secondary);
-  font-size: 11px;
+  color: var(--s-muted);
+  font-size: 13px;
   line-height: 1.6;
+}
+
+.settings-option--danger strong {
+  color: var(--s-danger-text);
+}
+
+.settings-option > form {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+/* Default wallet: dropdown and Save side by side */
+.default-wallet-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.default-wallet-form select {
+  width: 240px;
 }
 
 .status-pill,
 .coming-soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   flex-shrink: 0;
-  padding: 7px 11px;
-  border-radius: 20px;
-  font-size: 10px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
+.status-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
 .status-pill.verified {
-  color: var(--success);
-  background: rgba(48, 201, 151, 0.1);
+  color: var(--s-success-text);
+  background: color-mix(in srgb, var(--success) 13%, transparent);
 }
 
 .status-pill.unverified {
-  color: #ffb86c;
-  background: rgba(255, 184, 108, 0.1);
+  color: var(--s-warn-text);
+  background: color-mix(in srgb, #d99a1f 14%, transparent);
 }
 
 .coming-soon {
-  color: var(--text-secondary);
+  color: var(--s-muted);
   background: var(--bg-card);
 }
 
-/* Account management */
+/* ---------------------------------------------------------
+   SECURITY: four sections divided by hairlines (no boxes)
+--------------------------------------------------------- */
 
-.danger-card {
-  border-color: rgba(255, 90, 90, 0.2);
+.pin-security,
+.password-option,
+.active-sessions-section {
+  display: block;
+  margin: 0;
+  padding: 28px 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--s-line);
+  border-radius: 0;
 }
 
-.danger-card .settings-card-header h2 {
-  color: var(--danger);
+.pin-security h3,
+.active-sessions-header h3,
+.password-option-heading strong {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 650;
 }
 
-/* Flash messages */
+.pin-security p,
+.active-sessions-header p,
+.password-option-heading p {
+  margin-bottom: 0;
+  color: var(--s-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.pin-status {
+  margin: 14px 0 18px;
+  color: var(--s-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pin-status--ok {
+  color: var(--s-success-text);
+}
+
+.pin-status--warn {
+  color: var(--s-warn-text);
+}
+
+.pin-status--error {
+  color: var(--s-danger-text);
+}
+
+.pin-form {
+  display: none;
+  max-width: 340px;
+  margin-top: 20px;
+}
+
+.pin-recovery {
+  margin-top: 14px;
+}
+
+.pin-recovery .pin-form {
+  margin-top: 16px;
+}
+
+#sendPinCodeButton,
+#resendPinCodeButton {
+  margin-top: 4px;
+}
+
+/* Password fields */
+.password-option-heading {
+  margin-bottom: 22px;
+}
+
+.password-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.password-fields .form-group {
+  max-width: none;
+  margin-bottom: 0;
+}
+
+.password-fields .form-group + .form-group {
+  margin-top: 0;
+}
+
+.password-code-info {
+  max-width: 520px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  color: var(--s-muted);
+  background: color-mix(in srgb, var(--s-accent) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--s-accent) 22%, transparent);
+  border-radius: var(--s-radius-control);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.password-code-info p {
+  margin: 0;
+}
+
+.password-resend-btn {
+  margin-top: 12px;
+  padding: 6px 0;
+  color: var(--s-accent);
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.password-resend-btn:hover {
+  text-decoration: underline;
+}
+
+.password-resend-btn:disabled {
+  color: var(--s-muted);
+  text-decoration: none;
+}
+
+/* Status messages (all share one look) */
+.pin-message,
+.password-message,
+.sessions-message,
+.flash-message {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--s-radius-control);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pin-message,
+.password-message,
+.sessions-message {
+  display: none;
+}
+
+.pin-message.success,
+.pin-message.error,
+.password-message.success,
+.password-message.error,
+.sessions-message.success,
+.sessions-message.error {
+  display: block;
+}
+
+.pin-message.success,
+.password-message.success,
+.sessions-message.success,
+.flash-message.success {
+  color: var(--s-success-text);
+  background: color-mix(in srgb, var(--success) 11%, transparent);
+  border-color: color-mix(in srgb, var(--success) 24%, transparent);
+}
+
+.pin-message.error,
+.password-message.error,
+.sessions-message.error,
+.flash-message.error {
+  color: var(--s-danger-text);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 26%, transparent);
+}
+
+.password-message[hidden],
+.password-option [hidden] {
+  display: none !important;
+}
 
 .flash-message {
-  padding: 13px 16px;
-  border-radius: 8px;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
+}
+
+/* ---------------------------------------------------------
+   ACTIVE SESSIONS
+--------------------------------------------------------- */
+
+.active-sessions-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 8px;
+}
+
+.active-sessions-header > div {
+  min-width: 0;
+}
+
+.sessions-loading,
+.sessions-empty {
+  padding: 22px 0;
+  color: var(--s-muted);
   font-size: 13px;
 }
 
-.flash-message.success {
-  background: rgba(48, 201, 151, 0.1);
-  color: var(--success);
+.sessions-list {
+  margin-top: 6px;
 }
 
-.flash-message.error {
-  background: rgba(255, 80, 80, 0.1);
-  color: var(--danger);
+.session-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--s-line);
 }
 
-/* Mobile layout */
-
-@media (max-width: 800px) {
-  .settings-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .settings-nav {
-    position: static;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-
-  .settings-nav-heading {
-    width: 100%;
-  }
-
-  .settings-nav-link {
-    margin: 0;
-  }
+.session-device {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
 }
 
-@media (max-width: 500px) {
-  .settings-page {
-    margin: 30px auto;
-  }
-
-  .settings-header h1 {
-    font-size: 25px;
-  }
-
-  .settings-card {
-    padding: 19px;
-  }
-
-  .settings-option {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 10px;
-  }
-}
-.settings-nav {
-  z-index: 10;
+.session-device-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--s-accent) 11%, transparent);
+  border-radius: 12px;
+  font-size: 20px;
 }
 
-.settings-nav-link {
-  scroll-behavior: smooth;
+.session-device-info {
+  min-width: 0;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-@media (max-width: 800px) {
-  .settings-nav {
-    position: sticky;
-    top: 10px;
-    background: var(--bg-secondary);
-    z-index: 10;
-    max-height: 180px;
-    overflow-y: auto;
-  }
-
-  .settings-nav-link {
-    flex: 0 0 auto;
-  }
+.session-device-info strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
+.session-device-info p {
+  margin: 2px 0 0;
+  color: var(--s-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
 
-/* Notification Settings */
+.current-session-label {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  padding: 3px 10px;
+  color: var(--s-success-text);
+  background: color-mix(in srgb, var(--success) 13%, transparent);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.sessions-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 8px;
+  padding: 22px 0;
+}
+
+.sessions-footer > div {
+  min-width: 0;
+}
+
+.sessions-footer strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sessions-footer p {
+  color: var(--s-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ---------------------------------------------------------
+   TOGGLE SWITCHES
+--------------------------------------------------------- */
 
 .notification-group {
-  margin-top: 22px;
+  margin-top: 30px;
+}
+
+.notification-group:first-of-type {
+  margin-top: 4px;
 }
 
 .notification-group h3 {
-  font-size: 13px;
   margin-bottom: 5px;
+  font-size: 15px;
+  font-weight: 650;
 }
 
 .notification-group > p {
-  color: var(--text-secondary);
-  font-size: 11px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  color: var(--s-muted);
+  font-size: 13px;
+}
+
+/* A group with a title but no controls in it is hidden */
+.notification-group:not(:has(.settings-option)) {
+  display: none;
 }
 
 .notification-group .settings-option {
@@ -377,27 +886,27 @@ html {
 }
 
 .notification-toggle {
-  display: inline-block;
-  width: 44px;
-  height: 24px;
   position: relative;
+  display: inline-block;
   flex-shrink: 0;
+  width: 46px;
+  height: 26px;
   cursor: pointer;
 }
 
 .notification-toggle input {
   position: absolute;
-  opacity: 0;
   width: 1px;
   height: 1px;
+  opacity: 0;
 }
 
 .notification-toggle span {
   position: absolute;
   inset: 0;
-  background: var(--border-color);
-  border: 1px solid var(--border-color);
-  border-radius: 20px;
+  background: color-mix(in srgb, var(--text-secondary) 32%, var(--bg-secondary));
+  border: 1px solid color-mix(in srgb, var(--text-secondary) 20%, transparent);
+  border-radius: 999px;
   cursor: pointer;
   transition: background 0.25s ease, border-color 0.25s ease;
 }
@@ -405,19 +914,19 @@ html {
 .notification-toggle span::before {
   content: "";
   position: absolute;
-  width: 18px;
-  height: 18px;
-  left: 2px;
   top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
   background: #fff;
   border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
   transition: transform 0.25s ease;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
 .notification-toggle input:checked + span {
-  background: var(--success);
-  border-color: var(--success);
+  background: var(--s-accent);
+  border-color: var(--s-accent);
 }
 
 .notification-toggle input:checked + span::before {
@@ -425,116 +934,464 @@ html {
 }
 
 .notification-toggle input:focus-visible + span {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--s-accent);
   outline-offset: 3px;
 }
 
-@media (max-width: 500px) {
-  .notification-group .settings-option {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
+/* Save button under the notification groups */
+#notifications .save-button {
+  margin-top: 8px;
 }
 
+#notifications > form > .save-button {
+  margin-top: 28px;
+}
 
-
-/* Account Deletion Modal */
+/* ---------------------------------------------------------
+   MODALS (account deletion and sign-out confirmation)
+--------------------------------------------------------- */
 
 .settings-modal {
-  width: min(440px, 92%);
-  max-width: 440px;
-  padding: 28px;
+  width: min(460px, calc(100% - 32px));
+  max-width: 460px;
   margin: auto;
-  background: var(--bg-secondary);
+  padding: 30px;
   color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 14px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  background: var(--bg-secondary);
+  border: 1px solid var(--s-line);
+  border-radius: 22px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
 }
 
 .settings-modal::backdrop {
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(4, 6, 12, 0.66);
   backdrop-filter: blur(4px);
 }
 
+.settings-modal[open] {
+  animation: settingsModalIn 0.22s ease;
+}
+
 .settings-modal h3 {
+  margin-bottom: 10px;
+  color: var(--s-danger-text);
   font-size: 19px;
-  margin-bottom: 12px;
-  color: var(--danger);
+  font-weight: 650;
 }
 
 .settings-modal p {
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.7;
   margin-bottom: 22px;
+  color: var(--s-muted);
+  font-size: 13.5px;
+  line-height: 1.7;
 }
 
 .settings-modal label {
   display: block;
-  font-size: 12px;
   margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .settings-modal input {
-  width: 100%;
-  padding: 12px;
   margin-bottom: 18px;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  outline: none;
-  font-size: 13px;
-}
-
-.settings-modal input:focus {
-  border-color: var(--accent);
 }
 
 .settings-modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
-.settings-modal-actions button {
-  padding: 11px 16px;
-  border: none;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
+.settings-modal-actions button,
+.confirmation-actions button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--s-radius-control);
+  font-size: 14px;
+  font-weight: 650;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
 }
 
-.settings-modal-actions button:hover {
-  opacity: 0.85;
-}
-
-.settings-modal-actions button[type="button"] {
-  background: var(--bg-primary);
+.settings-modal-actions button[type="button"],
+.confirmation-cancel {
   color: var(--text-primary);
-  border: 1px solid var(--border-color);
+  background: transparent;
+  border-color: var(--s-line);
 }
 
-.settings-modal-actions button[type="submit"] {
-  background: var(--danger);
+.settings-modal-actions button[type="button"]:hover,
+.confirmation-cancel:hover {
+  background: color-mix(in srgb, var(--text-secondary) 10%, transparent);
+}
+
+.settings-modal-actions button[type="submit"],
+.confirmation-danger {
   color: #fff;
+  background: var(--s-danger-solid);
 }
 
-@media (max-width: 500px) {
-  .settings-modal {
-    padding: 22px;
+.settings-modal-actions button[type="submit"]:hover,
+.confirmation-danger:hover {
+  opacity: 0.9;
+}
+
+.settings-modal-actions button:disabled,
+.confirmation-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.confirmation-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(4, 6, 12, 0.66);
+  backdrop-filter: blur(4px);
+}
+
+.confirmation-overlay.active {
+  display: flex;
+}
+
+.confirmation-modal {
+  width: min(440px, 100%);
+  padding: 30px;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--s-line);
+  border-radius: 22px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+  animation: settingsModalIn 0.22s ease;
+}
+
+.confirmation-modal h3 {
+  margin-bottom: 10px;
+  font-size: 19px;
+  font-weight: 650;
+}
+
+.confirmation-modal p {
+  margin-bottom: 24px;
+  color: var(--s-muted);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@keyframes settingsModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
   }
 
-  .settings-modal-actions {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------
+   TABLET (1000px and below)
+--------------------------------------------------------- */
+
+@media (max-width: 1000px) {
+  .settings-layout {
+    grid-template-columns: 208px minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .settings-card {
+    padding: 28px;
+  }
+
+  .default-wallet-form select {
+    width: 200px;
+  }
+}
+
+/* ---------------------------------------------------------
+   MOBILE (800px and below)
+   The sidebar turns into a swipeable tab strip that sticks to
+   the top, and each card reads as a single clean column.
+--------------------------------------------------------- */
+
+@media (max-width: 800px) {
+  .settings-page {
+    width: calc(100% - 32px);
+    margin: 20px auto calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .settings-header {
+    margin-bottom: 20px;
+  }
+
+  .back-link {
+    margin-bottom: 18px;
+  }
+
+  .settings-header p {
+    font-size: 14px;
+  }
+
+  .settings-layout {
+    display: block;
+  }
+
+  /* Tab strip */
+  .settings-nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 -16px 20px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    background: color-mix(in srgb, var(--bg-primary) 92%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--s-line);
+  }
+
+  .settings-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .settings-nav-heading,
+  .settings-nav-link .nav-icon,
+  .settings-nav-link.active::before {
+    display: none;
+  }
+
+  .settings-nav-link {
+    flex: 0 0 auto;
+    height: 38px;
+    margin: 0;
+    padding: 0 16px;
+    color: var(--s-muted);
+    background: var(--bg-secondary);
+    border: 1px solid var(--s-line);
+    border-radius: 999px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .settings-nav-link.active {
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--s-accent) 16%, var(--bg-secondary));
+    border-color: color-mix(in srgb, var(--s-accent) 55%, var(--s-line));
+  }
+
+  .settings-card {
+    margin-bottom: 16px;
+    padding: 22px 20px;
+    border-radius: 18px;
+    scroll-margin-top: 76px;
+  }
+
+  .settings-card-header {
+    margin-bottom: 18px;
+  }
+
+  .settings-card-header h2 {
+    font-size: 18px;
+  }
+
+  .settings-card-header p {
+    font-size: 13.5px;
+  }
+
+  .profile-summary {
+    margin-bottom: 22px;
+    padding-bottom: 22px;
+  }
+
+  .form-group,
+  .form-group select {
+    max-width: none;
+  }
+
+  /* Rows stack: text first, control underneath at full width */
+  .settings-option {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 18px 0;
+  }
+
+  .settings-option > .btn-secondary,
+  .settings-option > .btn-danger,
+  .settings-option > button,
+  .settings-option > a,
+  .settings-option > form > button {
+    width: 100%;
+  }
+
+  .settings-option > form {
+    width: 100%;
+  }
+
+  .settings-option > .status-pill {
+    align-self: flex-start;
+  }
+
+  .default-wallet-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .default-wallet-form select {
+    width: 100%;
+  }
+
+  /* Toggle rows stay as a row: label left, switch right */
+  .notification-group .settings-option {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .notification-group .settings-option > form {
+    width: auto;
+  }
+
+  #notifications > form > .save-button,
+  .password-option .save-button,
+  .password-option .settings-btn,
+  .pin-form .save-button,
+  .pin-security .save-button:not(.btn-link),
+  .profile-form .save-button,
+  #profile .save-button,
+  #appearance .save-button {
+    width: 100%;
+  }
+
+  .pin-form {
+    max-width: none;
+  }
+
+  .pin-security,
+  .password-option,
+  .active-sessions-section {
+    padding: 24px 0;
+  }
+
+  .active-sessions-header {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .active-sessions-header .save-button {
+    width: 100%;
+  }
+
+  .session-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .session-item .session-logout-button {
+    width: 100%;
+  }
+
+  .sessions-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding-bottom: 4px;
+  }
+
+  .sessions-footer .sessions-logout-all {
+    width: 100%;
+  }
+
+  .password-fields {
+    grid-template-columns: 1fr;
+  }
+
+  /* Dialogs become bottom sheets */
+  .settings-modal {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+    animation: settingsSheetIn 0.26s ease;
+  }
+
+  .settings-modal-actions,
+  .confirmation-actions {
     flex-direction: column-reverse;
   }
 
-  .settings-modal-actions button {
+  .settings-modal-actions button,
+  .confirmation-actions button {
     width: 100%;
+    min-height: 48px;
+  }
+
+  .confirmation-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .confirmation-modal {
+    width: 100%;
+    padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+    animation: settingsSheetIn 0.26s ease;
+  }
+}
+
+@keyframes settingsSheetIn {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 420px) {
+  .settings-header h1 {
+    font-size: 25px;
+  }
+
+  .settings-card {
+    padding: 20px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-modal[open],
+  .confirmation-modal {
+    animation: none !important;
+  }
+
+  .notification-toggle span,
+  .notification-toggle span::before {
+    transition: none;
   }
 }
