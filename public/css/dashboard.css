@@ -2890,3 +2890,109 @@ a:focus-visible {
     height: 43px;
   }
 }
+
+
+/* =========================================================
+   PERIFI — REFINED MOBILE QUICK ACTIONS
+========================================================= */
+
+@media (max-width: 600px) {
+
+  .mobile-quick-actions {
+    padding: 12px;
+    background: var(--wallet-panel);
+    border: 1px solid var(--wallet-border);
+    border-radius: 18px;
+    gap: 10px;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.06);
+  }
+
+  .mobile-quick-actions .action-card {
+    background: var(--wallet-bg);
+    border: 1px solid var(--wallet-border);
+    border-radius: 14px;
+    padding: 13px 5px;
+    min-height: 78px;
+    transition: border-color 0.2s ease,
+                background 0.2s ease,
+                transform 0.2s ease;
+  }
+
+  .mobile-quick-actions .action-card:active {
+    transform: scale(0.96);
+    border-color: var(--accent-color);
+  }
+
+  .mobile-quick-actions .action-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--wallet-panel);
+    border: 1px solid var(--wallet-border);
+    font-size: 19px;
+  }
+
+  .mobile-quick-actions .action-card strong {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--wallet-text);
+  }
+}
+
+
+
+/* =========================================================
+   MOBILE WALLET SHORTCUTS
+   Separate mobile and desktop shortcut placement.
+========================================================= */
+
+/* Mobile shortcuts are hidden on desktop */
+.mobile-quick-actions {
+  display: none;
+}
+
+/* Desktop keeps its original shortcut section */
+.desktop-quick-actions {
+  display: grid;
+}
+
+@media (max-width: 600px) {
+
+  /* Show shortcuts directly beneath the portfolio balance */
+  .mobile-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 3px 0 0;
+  }
+
+  /* Hide the original desktop shortcut position */
+  .desktop-quick-actions {
+    display: none;
+  }
+
+  /* Keep the six mobile shortcuts compact */
+  .mobile-quick-actions .action-card {
+    min-width: 0;
+    min-height: 0;
+    padding: 13px 5px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    text-align: center;
+  }
+
+  .mobile-quick-actions .action-card small {
+    display: none;
+  }
+
+  .mobile-quick-actions .action-card strong {
+    font-size: 12px;
+    margin: 0;
+  }
+}
+
