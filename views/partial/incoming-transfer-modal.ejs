@@ -1,0 +1,44 @@
+
+<link rel="stylesheet" href="/css/transfer-approval.css">
+
+<div id="incoming-transfer-modal" class="transfer-modal hidden">
+  <div class="transfer-modal-content">
+
+    <button
+      type="button"
+      class="transfer-modal-close"
+      id="close-transfer-modal"
+      aria-label="Dismiss incoming transfer"
+    >
+      &times;
+    </button>
+
+    <div class="transfer-modal-icon">
+      <i class="fa-solid fa-arrow-down"></i>
+    </div>
+
+    <p class="eyebrow">MONEY RECEIVED</p>
+    <h2>Someone sent you money</h2>
+
+    <div id="incoming-transfer-details"></div>
+
+    <p class="transfer-modal-note">
+      This money is waiting for your approval. Accept it to credit your
+      PeriFi wallet, or decline the transfer if you don't want to receive it.
+    </p>
+
+    <div class="transfer-modal-actions">
+      <button type="button" id="reject-transfer-button">
+        Decline
+      </button>
+
+      <button type="button" id="accept-transfer-button">
+        <i class="fa-solid fa-check"></i>
+        Accept money
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script src="/js/transfer-approval.js" defer></script>
