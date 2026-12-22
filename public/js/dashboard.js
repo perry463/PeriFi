@@ -367,6 +367,81 @@ if (chartCanvas && chartContext) {
 // Redraw on resize
 window.addEventListener("resize", drawChart);
 
+// Dashboard wallet balance visibility
+const dashboardBalanceToggle = document.getElementById(
+  "toggleDashboardBalances"
+);
+
+let dashboardBalancesHidden =
+  dashboardBalanceToggle?.getAttribute("aria-pressed") === "true";
+
+function updateDashboardBalanceButton() {
+  if (!dashboardBalanceToggle) return;
+
+  const icon = dashboardBalanceToggle.querySelector("i");
+
+  if (icon) {
+    icon.className = dashboardBalancesHidden
+      ? "fas fa-eye-slash"
+      : "fas fa-eye";
+  }
+
+  dashboardBalanceToggle.setAttribute(
+    "aria-label",
+    dashboardBalancesHidden
+      ? "Show wallet balances"
+      : "Hide wallet balances"
+  );
+
+  dashboardBalanceToggle.setAttribute(
+    "aria-pressed",
+    String(dashboardBalancesHidden)
+  );
+}
+
+dashboardBalanceToggle?.addEventListener("click", async () => {
+  const previousValue = dashboardBalancesHidden;
+  const newValue = !previousValue;
+
+  dashboardBalanceToggle.disabled = true;
+
+  try {
+    const response = await fetch("/settings/hide-balances", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({
+        hideBalances: newValue
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.message || "Could not save balance visibility."
+      );
+    }
+
+    // Save succeeded. Reload so every dashboard balance
+    // is rendered using the newly saved database preference.
+    window.location.reload();
+
+  } catch (error) {
+    dashboardBalancesHidden = previousValue;
+    updateDashboardBalanceButton();
+
+    console.error("Dashboard balance visibility error:", error);
+
+    dashboardBalanceToggle.disabled = false;
+    dashboardBalanceToggle.title =
+      error.message || "Could not save balance visibility.";
+  }
+});
+
+updateDashboardBalanceButton();
 
 const marketSection = document.querySelector(".market-section");
 

@@ -1,1244 +1,991 @@
-
 <!DOCTYPE html>
 <html lang="en" data-theme="<%= currentUser.theme_preference || 'dark' %>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101810">
+
   <title>PeriFi | Transactions</title>
 
-<link rel="stylesheet" href="/css/global.css">
-<link rel="stylesheet" href="/css/main-navigation.css">
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/main-navigation.css">
+
+  <!-- Font Awesome icons -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
   <%- include("../partial/pwa-head") %>
+
+  <style>
+    /* =====================================================
+       PERIFI — TRANSACTIONS
+       Premium responsive transaction history
+    ===================================================== */
+
+    :root {
+      --tx-bg: var(--bg-primary);
+      --tx-panel: var(--bg-secondary);
+      --tx-card: var(--bg-card);
+      --tx-border: var(--border-color);
+      --tx-text: var(--text-primary);
+      --tx-muted: var(--text-secondary);
+      --tx-accent: var(--accent);
+      --tx-radius: 20px;
+      --tx-transition: .25s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100%;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    body {
+      background:
+        radial-gradient(
+          ellipse at 50% -15%,
+          color-mix(in srgb, var(--tx-accent) 13%, transparent),
+          transparent 48%
+        ),
+        var(--tx-bg);
+      color: var(--tx-text);
+      font-family: "DM Sans", sans-serif;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* PAGE LAYOUT */
+
+    .transactions-page {
+      width: min(1400px, calc(100% - 64px));
+      margin: 0 auto;
+      padding: 42px 0 60px;
+    }
+
+    .page-heading {
+      margin-bottom: 30px;
+    }
+
+    .page-heading::before {
+      content: "ACCOUNT ACTIVITY";
+      display: block;
+      margin-bottom: 10px;
+      color: var(--tx-muted);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 1.7px;
+    }
+
+    .page-heading h1 {
+      margin: 0 0 9px;
+      color: var(--tx-text);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(28px, 3vw, 36px);
+      font-weight: 700;
+      letter-spacing: -1.5px;
+    }
+
+    .page-heading p {
+      margin: 0;
+      color: var(--tx-muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    /* SUMMARY CARDS */
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 17px;
+      margin-bottom: 28px;
+    }
+
+    .summary-card {
+      --summary-color: var(--tx-accent);
+
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      min-width: 0;
+      min-height: 145px;
+      padding: 24px;
+      overflow: hidden;
+
+      background: linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--summary-color) 9%, var(--tx-panel)),
+        var(--tx-panel) 78%
+      );
+
+      border: 1px solid var(--tx-border);
+      border-radius: 19px;
+      box-shadow: 0 8px 25px rgba(0,0,0,.035);
+
+      transition: transform var(--tx-transition),
+                  border-color var(--tx-transition),
+                  box-shadow var(--tx-transition);
+    }
+
+    .summary-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 20px;
+      right: 20px;
+      height: 2px;
+      background: var(--summary-color);
+      border-radius: 0 0 5px 5px;
+    }
+
+    .summary-card:nth-child(1) {
+      --summary-color: #9278ff;
+    }
+
+    .summary-card:nth-child(2) {
+      --summary-color: #25c98a;
+    }
+
+    .summary-card:nth-child(3) {
+      --summary-color: #e8ad55;
+    }
+
+    .summary-card:hover {
+      transform: translateY(-4px);
+      border-color: color-mix(in srgb, var(--summary-color) 55%, var(--tx-border));
+      box-shadow: 0 13px 30px color-mix(in srgb, var(--summary-color) 10%, transparent);
+    }
+
+    .summary-card p {
+      margin: 0;
+      color: var(--tx-muted);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .summary-card h2 {
+      margin: 0;
+      color: var(--tx-text);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 32px;
+      font-weight: 750;
+      letter-spacing: -1px;
+    }
+
+    /* HISTORY PANEL */
+
+    .history-card {
+      min-width: 0;
+      overflow: hidden;
+      background: var(--tx-panel);
+      border: 1px solid var(--tx-border);
+      border-radius: 22px;
+      box-shadow: 0 15px 45px rgba(0,0,0,.07);
+    }
+
+    .history-header {
+      min-height: 78px;
+      padding: 22px 25px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--tx-border);
+      background: radial-gradient(
+        ellipse at 100% 0%,
+        color-mix(in srgb, var(--tx-accent) 10%, transparent),
+        transparent 55%
+      );
+    }
+
+    .history-header h2 {
+      margin: 0;
+      color: var(--tx-text);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    /* FILTERS */
+
+    .history-controls {
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: minmax(200px, 1.6fr) repeat(3, minmax(120px, 1fr));
+      gap: 11px;
+      border-bottom: 1px solid var(--tx-border);
+      background: color-mix(in srgb, var(--tx-card) 32%, var(--tx-panel));
+    }
+
+    .history-controls input,
+    .history-controls select {
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0 13px;
+      border: 1px solid var(--tx-border);
+      border-radius: 11px;
+      outline: none;
+      background: var(--tx-card);
+      color: var(--tx-text);
+      font-size: 12px;
+      font-weight: 500;
+      transition: border-color var(--tx-transition),
+                  box-shadow var(--tx-transition);
+    }
+
+    .history-controls input::placeholder {
+      color: var(--tx-muted);
+      opacity: .8;
+    }
+
+    .history-controls input:focus,
+    .history-controls select:focus {
+      border-color: var(--tx-accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--tx-accent) 13%, transparent);
+    }
+
+    .history-controls select {
+      cursor: pointer;
+    }
+
+    .history-controls input[type="date"] {
+      color-scheme: dark;
+    }
+
+    html[data-theme="light"] .history-controls input[type="date"] {
+      color-scheme: light;
+    }
+
+    .history-controls button {
+      min-height: 44px;
+      padding: 0 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--tx-border);
+      border-radius: 11px;
+      background: var(--tx-card);
+      color: var(--tx-text);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: all var(--tx-transition);
+    }
+
+    .history-controls button:hover {
+      transform: translateY(-2px);
+      color: var(--tx-accent);
+      border-color: var(--tx-accent);
+    }
+
+    #clearTransactionFilters {
+      grid-column: 1 / 2;
+    }
+
+    #exportTransactions {
+      grid-column: 2 / 3;
+      color: #fff;
+      background: linear-gradient(135deg, #8d72f5, #6445d5);
+      border-color: transparent;
+      box-shadow: 0 5px 15px rgba(112,81,222,.2);
+    }
+
+    #exportTransactions:hover {
+      color: #fff;
+      background: linear-gradient(135deg, #9b83ff, #7455e4);
+    }
+
+    /* TRANSACTION LIST */
+
+    .transaction-list {
+      display: flex;
+      flex-direction: column;
+      padding: 5px 20px;
+    }
+
+    .transaction-item {
+      min-width: 0;
+      min-height: 94px;
+      padding: 17px 12px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      border-bottom: 1px solid var(--tx-border);
+      border-radius: 12px;
+      transition: background var(--tx-transition);
+    }
+
+    .transaction-item:last-child {
+      border-bottom: none;
+    }
+
+    .transaction-item:hover {
+      background: color-mix(in srgb, var(--tx-accent) 5%, transparent);
+    }
+
+    .transaction-icon {
+      width: 47px;
+      height: 47px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border: 1px solid color-mix(in srgb, var(--tx-accent) 22%, var(--tx-border));
+      border-radius: 15px;
+      background: color-mix(in srgb, var(--tx-accent) 12%, var(--tx-card));
+      color: var(--tx-accent);
+      font-size: 19px;
+    }
+
+    .transaction-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .transaction-info h3 {
+      margin: 0 0 7px;
+      color: var(--tx-text);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .transaction-info p,
+    .transaction-info small {
+      display: block;
+      margin: 0 0 5px;
+      color: var(--tx-muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .transaction-amount {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 9px;
+      flex-shrink: 0;
+      text-align: right;
+    }
+
+    .transaction-amount strong {
+      color: var(--tx-text);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 14px;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+
+    /* STATUS */
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border: 1px solid transparent;
+      border-radius: 30px;
+      background: color-mix(in srgb, var(--tx-muted) 10%, transparent);
+      color: var(--tx-muted);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .25px;
+      text-transform: capitalize;
+    }
+
+    .status::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status.completed {
+      color: #22bd88;
+      background: rgba(34,189,136,.10);
+      border-color: rgba(34,189,136,.18);
+    }
+
+    .status.pending {
+      color: #e8b653;
+      background: rgba(232,182,83,.10);
+      border-color: rgba(232,182,83,.18);
+    }
+
+    .status.rejected,
+    .status.failed {
+      color: #ed747d;
+      background: rgba(237,116,125,.10);
+      border-color: rgba(237,116,125,.18);
+    }
+
+    /* DETAILS BUTTON */
+
+    .transaction-details-btn {
+      min-height: 32px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid color-mix(in srgb, var(--tx-accent) 30%, var(--tx-border));
+      border-radius: 9px;
+      background: color-mix(in srgb, var(--tx-accent) 9%, var(--tx-card));
+      color: var(--tx-accent);
+      font-size: 10px;
+      font-weight: 750;
+      transition: all var(--tx-transition);
+    }
+
+    .transaction-details-btn:hover {
+      color: #fff;
+      background: linear-gradient(135deg, #9278ff, #6747d8);
+      border-color: transparent;
+      transform: translateY(-2px);
+    }
+
+    /* EMPTY STATE */
+
+    .empty-state {
+      padding: 60px 20px;
+      text-align: center;
+    }
+
+    .empty-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
+      background: color-mix(in srgb, var(--tx-accent) 11%, var(--tx-card));
+      border: 1px solid color-mix(in srgb, var(--tx-accent) 22%, var(--tx-border));
+      border-radius: 17px;
+      color: var(--tx-accent);
+      font-size: 23px;
+    }
+
+    .empty-state h3 {
+      margin: 0 0 9px;
+      color: var(--tx-text);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 17px;
+    }
+
+    .empty-state p {
+      max-width: 390px;
+      margin: 0 auto;
+      color: var(--tx-muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    /* PAGINATION */
+
+    .history-pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 22px 15px 15px;
+    }
+
+    .history-pagination button {
+      min-width: 37px;
+      height: 37px;
+      padding: 0 10px;
+      border: 1px solid var(--tx-border);
+      border-radius: 10px;
+      background: var(--tx-card);
+      color: var(--tx-muted);
+      font-size: 12px;
+      font-weight: 650;
+      transition: all var(--tx-transition);
+    }
+
+    .history-pagination button:hover:not(:disabled) {
+      color: var(--tx-accent);
+      border-color: var(--tx-accent);
+    }
+
+    .history-pagination button.active {
+      color: #fff;
+      background: linear-gradient(135deg, #9278ff, #6747d8);
+      border-color: transparent;
+    }
+
+    .history-pagination button:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    .history-result-count {
+      padding: 5px 15px 21px;
+      text-align: center;
+      color: var(--tx-muted);
+      font-size: 11px;
+    }
+
+    /* DETAILS MODAL */
+
+    .transaction-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5,6,13,.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .transaction-modal.hidden {
+      display: none;
+    }
+
+    .transaction-modal-content {
+      width: 100%;
+      max-width: 510px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background:
+        radial-gradient(
+          ellipse at 100% 0%,
+          color-mix(in srgb, var(--tx-accent) 12%, transparent),
+          transparent 48%
+        ),
+        var(--tx-panel);
+      border: 1px solid var(--tx-border);
+      border-radius: 22px;
+      box-shadow: 0 25px 80px rgba(0,0,0,.35);
+      animation: transactionModalAppear .22s ease;
+    }
+
+    @keyframes transactionModalAppear {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-header {
+      min-height: 76px;
+      padding: 20px 23px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      border-bottom: 1px solid var(--tx-border);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      color: var(--tx-text);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 19px;
+    }
+
+    .modal-close {
+      width: 37px;
+      height: 37px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--tx-border);
+      border-radius: 11px;
+      background: var(--tx-card);
+      color: var(--tx-muted);
+      font-size: 17px;
+      transition: all var(--tx-transition);
+    }
+
+    .modal-close:hover {
+      color: #ed747d;
+      border-color: #ed747d;
+      background: rgba(237,116,125,.09);
+      transform: rotate(90deg);
+    }
+
+    .modal-body {
+      padding: 13px 23px 20px;
+    }
+
+    .detail-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--tx-border);
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-row span {
+      color: var(--tx-muted);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+    }
+
+    .detail-row strong {
+      color: var(--tx-text);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .modal-footer {
+      padding: 0 23px 23px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .transaction-pdf-btn {
+      min-height: 45px;
+      padding: 0 19px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: linear-gradient(135deg, #9278ff, #6747d8);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 750;
+      box-shadow: 0 6px 18px rgba(112,81,222,.23);
+      transition: all var(--tx-transition);
+    }
+
+    .transaction-pdf-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 9px 23px rgba(112,81,222,.32);
+    }
+
+    /* TOAST */
+
+    .perifi-toast {
+      position: fixed;
+      right: 25px;
+      bottom: 25px;
+      z-index: 10000;
+      max-width: 350px;
+      padding: 15px 19px;
+      background: var(--tx-panel);
+      color: var(--tx-text);
+      border: 1px solid var(--tx-border);
+      border-left: 4px solid #ed747d;
+      border-radius: 12px;
+      box-shadow: 0 12px 35px rgba(0,0,0,.2);
+      font-size: 12px;
+      line-height: 1.6;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(12px);
+      transition: all .25s ease;
+    }
+
+    .perifi-toast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .perifi-toast.success {
+      border-left-color: #25c98a;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* TABLET */
+
+    @media (max-width: 1100px) {
+      .transactions-page {
+        width: calc(100% - 40px);
+      }
+
+      .history-controls {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .history-controls input[type="search"] {
+        grid-column: span 2;
+      }
+
+      #clearTransactionFilters,
+      #exportTransactions {
+        grid-column: auto;
+      }
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 760px) {
+      .transactions-page {
+        width: 100%;
+        max-width: 100%;
+        padding: 28px 16px 35px;
+      }
+
+      .page-heading {
+        margin-bottom: 23px;
+      }
+
+      .page-heading h1 {
+        font-size: 28px;
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+      }
+
+      .summary-card {
+        min-height: 120px;
+        padding: 17px;
+      }
+
+      .summary-card:last-child {
+        grid-column: 1 / -1;
+      }
+
+      .summary-card h2 {
+        font-size: 27px;
+      }
+
+      .history-card {
+        width: 100%;
+        border-radius: 17px;
+      }
+
+      .history-header {
+        min-height: 68px;
+        padding: 18px;
+      }
+
+      .history-header h2 {
+        font-size: 17px;
+      }
+
+      .history-controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        padding: 14px;
+      }
+
+      .history-controls input,
+      .history-controls select {
+        min-height: 42px;
+        padding: 0 9px;
+        font-size: 11px;
+      }
+
+      .history-controls input[type="search"] {
+        grid-column: 1 / -1;
+      }
+
+      .history-controls input[type="date"] {
+        min-width: 0;
+        font-size: 10px;
+      }
+
+      .history-controls button {
+        min-height: 41px;
+        padding: 0 8px;
+        font-size: 10px;
+      }
+
+      #clearTransactionFilters,
+      #exportTransactions {
+        grid-column: auto;
+      }
+
+      .transaction-list {
+        padding: 3px 10px;
+      }
+
+      .transaction-item {
+        min-height: 82px;
+        gap: 9px;
+        padding: 13px 3px;
+      }
+
+      .transaction-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        font-size: 16px;
+      }
+
+      .transaction-info h3 {
+        font-size: 11px;
+      }
+
+      .transaction-info p,
+      .transaction-info small {
+        font-size: 9px;
+      }
+
+      .transaction-amount {
+        gap: 6px;
+      }
+
+      .transaction-amount strong {
+        font-size: 10px;
+      }
+
+      .status {
+        padding: 5px 7px;
+        font-size: 8px;
+      }
+
+      .transaction-details-btn {
+        min-height: 28px;
+        padding: 0 7px;
+        font-size: 9px;
+      }
+
+      .empty-state {
+        padding: 45px 14px;
+      }
+
+      .history-pagination {
+        gap: 6px;
+        padding-top: 16px;
+      }
+
+      .history-pagination button {
+        min-width: 33px;
+        height: 34px;
+      }
+
+      .transaction-modal {
+        padding: 12px;
+      }
+
+      .transaction-modal-content {
+        max-height: 91vh;
+        border-radius: 18px;
+      }
+
+      .modal-header {
+        min-height: 65px;
+        padding: 16px;
+      }
+
+      .modal-body {
+        padding: 10px 16px 16px;
+      }
+
+      .modal-footer {
+        padding: 0 16px 16px;
+      }
+
+      .transaction-pdf-btn {
+        width: 100%;
+      }
+
+      .perifi-toast {
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .transactions-page {
+        padding-left: 11px;
+        padding-right: 11px;
+      }
+
+      .summary-card {
+        padding: 14px;
+      }
+
+      .summary-card h2 {
+        font-size: 24px;
+      }
+
+      .transaction-item {
+        gap: 7px;
+      }
+
+      .transaction-icon {
+        width: 34px;
+        height: 34px;
+      }
+
+      .transaction-amount strong {
+        font-size: 9px;
+      }
+
+      .transaction-details-btn {
+        padding: 0 5px;
+        font-size: 8px;
+      }
+    }
+
+    /* ACCESSIBILITY */
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--tx-accent);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
 </head>
-<style>
 
-/* =========================================================
-   PERIFI — TRANSACTIONS
-   Premium dashboard styling
-   Dark / Light theme compatible
-========================================================= */
-
-:root {
-  --tx-bg: var(--bg-primary);
-  --tx-panel: var(--bg-secondary);
-  --tx-card: var(--bg-card);
-  --tx-border: var(--border-color);
-  --tx-text: var(--text-primary);
-  --tx-muted: var(--text-secondary);
-  --tx-purple: var(--accent);
-  --tx-radius: 20px;
-  --tx-transition: 0.25s ease;
-}
-
-/* ---------------------------------------------------------
-   PAGE BASE
---------------------------------------------------------- */
-
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  width: 100%;
-  max-width: 100%;
-  min-height: 100%;
-  margin: 0;
-  overflow-x: hidden;
-}
-
-body {
-  background:
-    radial-gradient(
-      ellipse at 50% -15%,
-      color-mix(in srgb, var(--tx-purple) 13%, transparent),
-      transparent 48%
-    ),
-    var(--tx-bg);
-  color: var(--tx-text);
-  font-family: "DM Sans", sans-serif;
-}
-
-button,
-input,
-select {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-/* ---------------------------------------------------------
-   PAGE INTRODUCTION
---------------------------------------------------------- */
-
-.transactions-page {
-  width: min(1400px, calc(100% - 80px));
-  margin: 0 auto;
-  padding: 48px 0 45px;
-}
-
-.page-heading {
-  margin-bottom: 32px;
-}
-
-.page-heading::before {
-  content: "ACCOUNT ACTIVITY";
-  display: block;
-  color: var(--tx-muted);
-  font-size: 11px;
-  font-weight: 750;
-  letter-spacing: 1.7px;
-  margin-bottom: 10px;
-}
-
-.page-heading h1 {
-  margin: 0 0 9px;
-  color: var(--tx-text);
-  font-family: "Space Grotesk", sans-serif;
-  font-size: clamp(28px, 3vw, 36px);
-  font-weight: 700;
-  letter-spacing: -1.5px;
-}
-
-.page-heading p {
-  margin: 0;
-  color: var(--tx-muted);
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-/* ---------------------------------------------------------
-   SUMMARY CARDS
---------------------------------------------------------- */
-
-.summary-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 17px;
-  margin-bottom: 28px;
-}
-
-.summary-card {
-  --summary-color: var(--tx-purple);
-
-  position: relative;
-  overflow: hidden;
-  min-width: 0;
-  min-height: 150px;
-  padding: 24px;
-
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 20px;
-
-  background:
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--summary-color) 9%, var(--tx-panel)),
-      var(--tx-panel) 78%
-    );
-
-  border: 1px solid var(--tx-border);
-  border-radius: 19px;
-
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.035);
-
-  transition:
-    transform var(--tx-transition),
-    border-color var(--tx-transition),
-    box-shadow var(--tx-transition);
-}
-
-.summary-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 20px;
-  right: 20px;
-  height: 2px;
-  background: var(--summary-color);
-  border-radius: 0 0 5px 5px;
-}
-
-.summary-card::after {
-  content: "";
-  position: absolute;
-  width: 110px;
-  height: 110px;
-  right: -50px;
-  bottom: -65px;
-  background: var(--summary-color);
-  filter: blur(60px);
-  opacity: 0.13;
-  pointer-events: none;
-}
-
-.summary-card:nth-child(1) {
-  --summary-color: #9278ff;
-}
-
-.summary-card:nth-child(2) {
-  --summary-color: #25c98a;
-}
-
-.summary-card:nth-child(3) {
-  --summary-color: #e8ad55;
-}
-
-.summary-card:hover {
-  transform: translateY(-4px);
-  border-color: color-mix(
-    in srgb,
-    var(--summary-color) 55%,
-    var(--tx-border)
-  );
-  box-shadow: 0 13px 30px color-mix(
-    in srgb,
-    var(--summary-color) 10%,
-    transparent
-  );
-}
-
-.summary-card p {
-  position: relative;
-  z-index: 1;
-  margin: 0;
-  color: var(--tx-muted);
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.summary-card h2 {
-  position: relative;
-  z-index: 1;
-  margin: 0;
-  color: var(--tx-text);
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 32px;
-  font-weight: 750;
-  letter-spacing: -1px;
-}
-
-/* ---------------------------------------------------------
-   TRANSACTION HISTORY PANEL
---------------------------------------------------------- */
-
-.history-card {
-  min-width: 0;
-  overflow: hidden;
-  background: var(--tx-panel);
-  border: 1px solid var(--tx-border);
-  border-radius: 22px;
-  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.07);
-  transition: border-color var(--tx-transition);
-}
-
-.history-card:hover {
-  border-color: color-mix(
-    in srgb,
-    var(--tx-purple) 23%,
-    var(--tx-border)
-  );
-}
-
-.history-header {
-  min-height: 82px;
-  padding: 24px 26px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  border-bottom: 1px solid var(--tx-border);
-  background:
-    radial-gradient(
-      ellipse at 100% 0%,
-      color-mix(in srgb, var(--tx-purple) 10%, transparent),
-      transparent 55%
-    );
-}
-
-.history-header h2 {
-  margin: 0;
-  color: var(--tx-text);
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-}
-
-/* ---------------------------------------------------------
-   SEARCH AND FILTER CONTROLS
---------------------------------------------------------- */
-
-.history-controls {
-  padding: 20px 24px;
-  display: grid;
-  grid-template-columns: minmax(220px, 1.6fr) repeat(3, minmax(130px, 1fr));
-  gap: 11px;
-  border-bottom: 1px solid var(--tx-border);
-  background: color-mix(in srgb, var(--tx-card) 32%, var(--tx-panel));
-}
-
-.history-controls input,
-.history-controls select {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 13px;
-  border: 1px solid var(--tx-border);
-  border-radius: 11px;
-  outline: none;
-  background: var(--tx-card);
-  color: var(--tx-text);
-  font-size: 12px;
-  font-weight: 500;
-  transition:
-    border-color var(--tx-transition),
-    box-shadow var(--tx-transition),
-    background var(--tx-transition);
-}
-
-.history-controls input::placeholder {
-  color: var(--tx-muted);
-  opacity: 0.8;
-}
-
-.history-controls input:focus,
-.history-controls select:focus {
-  border-color: var(--tx-purple);
-  box-shadow: 0 0 0 3px color-mix(
-    in srgb,
-    var(--tx-purple) 13%,
-    transparent
-  );
-}
-
-.history-controls select {
-  cursor: pointer;
-}
-
-.history-controls input[type="date"] {
-  min-width: 0;
-  color-scheme: dark;
-}
-
-html[data-theme="light"] .history-controls input[type="date"] {
-  color-scheme: light;
-}
-
-.history-controls button {
-  min-height: 44px;
-  padding: 0 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-
-  border: 1px solid var(--tx-border);
-  border-radius: 11px;
-
-  background: var(--tx-card);
-  color: var(--tx-text);
-
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-
-  transition: all var(--tx-transition);
-}
-
-.history-controls button:hover {
-  transform: translateY(-2px);
-  color: var(--tx-purple);
-  border-color: var(--tx-purple);
-  background: color-mix(
-    in srgb,
-    var(--tx-purple) 8%,
-    var(--tx-card)
-  );
-}
-
-#clearTransactionFilters {
-  grid-column: 1 / 2;
-}
-
-#exportTransactions {
-  grid-column: 2 / 3;
-  color: white;
-  background: linear-gradient(135deg, #8d72f5, #6445d5);
-  border-color: transparent;
-  box-shadow: 0 5px 15px rgba(112, 81, 222, 0.2);
-}
-
-#exportTransactions:hover {
-  color: white;
-  border-color: transparent;
-  background: linear-gradient(135deg, #9b83ff, #7455e4);
-  box-shadow: 0 8px 20px rgba(112, 81, 222, 0.3);
-}
-
-/* ---------------------------------------------------------
-   TRANSACTION LIST
---------------------------------------------------------- */
-
-.transaction-list {
-  display: flex;
-  flex-direction: column;
-  padding: 5px 20px;
-}
-
-.transaction-item {
-  min-width: 0;
-  min-height: 94px;
-  padding: 17px 12px;
-
-  display: flex;
-  align-items: center;
-  gap: 15px;
-
-  border-bottom: 1px solid var(--tx-border);
-  border-radius: 12px;
-
-  transition:
-    background var(--tx-transition),
-    border-color var(--tx-transition);
-}
-
-.transaction-item:last-child {
-  border-bottom: none;
-}
-
-.transaction-item:hover {
-  background: color-mix(
-    in srgb,
-    var(--tx-purple) 5%,
-    transparent
-  );
-}
-
-.transaction-icon {
-  width: 47px;
-  height: 47px;
-  flex-shrink: 0;
-
-  display: grid;
-  place-items: center;
-
-  border: 1px solid color-mix(
-    in srgb,
-    var(--tx-purple) 22%,
-    var(--tx-border)
-  );
-
-  border-radius: 15px;
-
-  background: color-mix(
-    in srgb,
-    var(--tx-purple) 12%,
-    var(--tx-card)
-  );
-
-  color: var(--tx-purple);
-  font-size: 21px;
-}
-
-.transaction-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.transaction-info h3 {
-  margin: 0 0 7px;
-  color: var(--tx-text);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.transaction-info p,
-.transaction-info small {
-  display: block;
-  margin: 0 0 5px;
-  color: var(--tx-muted);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.transaction-amount {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 9px;
-  flex-shrink: 0;
-  text-align: right;
-}
-
-.transaction-amount strong {
-  color: var(--tx-text);
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 14px;
-  font-weight: 750;
-  letter-spacing: -0.2px;
-  overflow-wrap: anywhere;
-}
-
-/* ---------------------------------------------------------
-   STATUS BADGES
---------------------------------------------------------- */
-
-.status {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-
-  padding: 6px 11px;
-
-  border: 1px solid transparent;
-  border-radius: 30px;
-
-  background: color-mix(in srgb, var(--tx-muted) 10%, transparent);
-  color: var(--tx-muted);
-
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.25px;
-  text-transform: capitalize;
-}
-
-.status::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.status.completed {
-  color: #22bd88;
-  background: rgba(34, 189, 136, 0.10);
-  border-color: rgba(34, 189, 136, 0.18);
-}
-
-.status.pending {
-  color: #e8b653;
-  background: rgba(232, 182, 83, 0.10);
-  border-color: rgba(232, 182, 83, 0.18);
-}
-
-.status.rejected,
-.status.failed {
-  color: #ed747d;
-  background: rgba(237, 116, 125, 0.10);
-  border-color: rgba(237, 116, 125, 0.18);
-}
-
-/* ---------------------------------------------------------
-   MORE DETAILS BUTTON
---------------------------------------------------------- */
-
-.transaction-details-btn {
-  min-height: 32px;
-  padding: 0 12px;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-
-  border: 1px solid color-mix(
-    in srgb,
-    var(--tx-purple) 30%,
-    var(--tx-border)
-  );
-
-  border-radius: 9px;
-
-  background: color-mix(
-    in srgb,
-    var(--tx-purple) 9%,
-    var(--tx-card)
-  );
-
-  color: var(--tx-purple);
-
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.15px;
-
-  transition: all var(--tx-transition);
-}
-
-.transaction-details-btn::after {
-  content: "↗";
-  font-size: 12px;
-  transition: transform var(--tx-transition);
-}
-
-.transaction-details-btn:hover {
-  color: white;
-  background: linear-gradient(135deg, #9278ff, #6747d8);
-  border-color: transparent;
-  box-shadow: 0 5px 15px rgba(112, 81, 222, 0.22);
-  transform: translateY(-2px);
-}
-
-.transaction-details-btn:hover::after {
-  transform: translate(2px, -2px);
-}
-
-/* ---------------------------------------------------------
-   EMPTY STATES
---------------------------------------------------------- */
-
-.empty-state {
-  padding: 65px 20px;
-  text-align: center;
-}
-
-.empty-icon {
-  width: 58px;
-  height: 58px;
-  margin: 0 auto 18px;
-
-  display: grid;
-  place-items: center;
-
-  background: color-mix(
-    in srgb,
-    var(--tx-purple) 11%,
-    var(--tx-card)
-  );
-
-  border: 1px solid color-mix(
-    in srgb,
-    var(--tx-purple) 22%,
-    var(--tx-border)
-  );
-
-  border-radius: 17px;
-  color: var(--tx-purple);
-  font-size: 25px;
-}
-
-.empty-state h3 {
-  margin: 0 0 9px;
-  color: var(--tx-text);
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.empty-state p {
-  max-width: 390px;
-  margin: 0 auto;
-  color: var(--tx-muted);
-  font-size: 12px;
-  line-height: 1.8;
-}
-
-/* ---------------------------------------------------------
-   PAGINATION
---------------------------------------------------------- */
-
-.history-pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 22px 15px 15px;
-}
-
-.history-pagination button {
-  min-width: 37px;
-  height: 37px;
-  padding: 0 10px;
-
-  border: 1px solid var(--tx-border);
-  border-radius: 10px;
-
-  background: var(--tx-card);
-  color: var(--tx-muted);
-
-  font-size: 12px;
-  font-weight: 650;
-
-  transition: all var(--tx-transition);
-}
-
-.history-pagination button:hover:not(:disabled) {
-  color: var(--tx-purple);
-  border-color: var(--tx-purple);
-  background: color-mix(
-    in srgb,
-    var(--tx-purple) 9%,
-    var(--tx-card)
-  );
-}
-
-.history-pagination button.active {
-  color: white;
-  background: linear-gradient(135deg, #9278ff, #6747d8);
-  border-color: transparent;
-  box-shadow: 0 4px 13px rgba(112, 81, 222, 0.22);
-}
-
-.history-pagination button:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.history-result-count {
-  padding: 5px 15px 21px;
-  text-align: center;
-  color: var(--tx-muted);
-  font-size: 11px;
-}
-
-/* ---------------------------------------------------------
-   TRANSACTION DETAILS MODAL
---------------------------------------------------------- */
-
-.transaction-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 20px;
-
-  background: rgba(5, 6, 13, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.transaction-modal.hidden {
-  display: none;
-}
-
-.transaction-modal-content {
-  width: 100%;
-  max-width: 510px;
-  max-height: 88vh;
-  overflow-y: auto;
-
-  background:
-    radial-gradient(
-      ellipse at 100% 0%,
-      color-mix(in srgb, var(--tx-purple) 12%, transparent),
-      transparent 48%
-    ),
-    var(--tx-panel);
-
-  border: 1px solid var(--tx-border);
-  border-radius: 22px;
-
-  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.35);
-
-  animation: transactionModalAppear 0.22s ease;
-}
-
-@keyframes transactionModalAppear {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.98);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.modal-header {
-  min-height: 76px;
-  padding: 20px 23px;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-
-  border-bottom: 1px solid var(--tx-border);
-}
-
-.modal-header h2 {
-  margin: 0;
-  color: var(--tx-text);
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-}
-
-.modal-close {
-  width: 37px;
-  height: 37px;
-  flex-shrink: 0;
-
-  display: grid;
-  place-items: center;
-
-  border: 1px solid var(--tx-border);
-  border-radius: 11px;
-
-  background: var(--tx-card);
-  color: var(--tx-muted);
-
-  font-size: 23px;
-  line-height: 1;
-
-  transition: all var(--tx-transition);
-}
-
-.modal-close:hover {
-  color: #ed747d;
-  border-color: #ed747d;
-  background: rgba(237, 116, 125, 0.09);
-  transform: rotate(90deg);
-}
-
-.modal-body {
-  padding: 13px 23px 20px;
-}
-
-.detail-row {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 15px 0;
-  border-bottom: 1px solid var(--tx-border);
-}
-
-.detail-row:last-child {
-  border-bottom: none;
-}
-
-.detail-row span {
-  color: var(--tx-muted);
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-}
-
-.detail-row strong {
-  color: var(--tx-text);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
-
-/* ---------------------------------------------------------
-   PDF BUTTON
---------------------------------------------------------- */
-
-.modal-footer {
-  padding: 0 23px 23px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.transaction-pdf-btn {
-  min-height: 45px;
-  padding: 0 19px;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-
-  background: linear-gradient(135deg, #9278ff, #6747d8);
-  color: white;
-
-  border: none;
-  border-radius: 11px;
-
-  font-size: 12px;
-  font-weight: 750;
-
-  box-shadow: 0 6px 18px rgba(112, 81, 222, 0.23);
-
-  transition: all var(--tx-transition);
-}
-
-.transaction-pdf-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 9px 23px rgba(112, 81, 222, 0.32);
-  background: linear-gradient(135deg, #a18aff, #7959e8);
-}
-
-.transaction-pdf-btn span {
-  font-size: 17px;
-}
-
-/* ---------------------------------------------------------
-   PERIFI TOAST
---------------------------------------------------------- */
-
-.perifi-toast {
-  position: fixed;
-  right: 25px;
-  bottom: 25px;
-  z-index: 10000;
-
-  max-width: 350px;
-  padding: 15px 19px;
-
-  background: var(--tx-panel);
-  color: var(--tx-text);
-
-  border: 1px solid var(--tx-border);
-  border-left: 4px solid #ed747d;
-  border-radius: 12px;
-
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
-
-  font-size: 12px;
-  line-height: 1.6;
-
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(12px);
-
-  transition: all 0.25s ease;
-}
-
-.perifi-toast.show {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-
-.perifi-toast.success {
-  border-left-color: #25c98a;
-}
-
-/* ---------------------------------------------------------
-   HIDDEN ELEMENTS
---------------------------------------------------------- */
-
-[hidden] {
-  display: none !important;
-}
-
-/* ---------------------------------------------------------
-   RESPONSIVE — TABLET
---------------------------------------------------------- */
-
-@media (max-width: 1100px) {
-  .transactions-page {
-    width: 92%;
-  }
-
-  .history-controls {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .history-controls input[type="search"] {
-    grid-column: span 2;
-  }
-
-  #clearTransactionFilters,
-  #exportTransactions {
-    grid-column: auto;
-  }
-}
-
-@media (max-width: 760px) {
-  .transactions-page {
-    width: 92%;
-    padding-top: 30px;
-  }
-
-  .summary-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .summary-card:last-child {
-    grid-column: 1 / -1;
-  }
-
-  .history-controls {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 17px;
-  }
-
-  .history-controls input[type="search"] {
-    grid-column: 1 / -1;
-  }
-}
-
-/* ---------------------------------------------------------
-   RESPONSIVE — MOBILE
---------------------------------------------------------- */
-
-@media (max-width: 600px) {
-  .transactions-page {
-    width: calc(100% - 34px);
-    padding-top: 28px;
-    padding-bottom: 30px;
-  }
-
-  .page-heading {
-    margin-bottom: 24px;
-  }
-
-  .page-heading h1 {
-    font-size: 28px;
-  }
-
-  .page-heading p {
-    font-size: 12px;
-  }
-
-  .summary-grid {
-    gap: 10px;
-    margin-bottom: 21px;
-  }
-
-  .summary-card {
-    min-height: 125px;
-    padding: 17px;
-    border-radius: 16px;
-  }
-
-  .summary-card p {
-    font-size: 11px;
-  }
-
-  .summary-card h2 {
-    font-size: 27px;
-  }
-
-  .history-card {
-    border-radius: 18px;
-  }
-
-  .history-header {
-    min-height: 68px;
-    padding: 19px;
-  }
-
-  .history-header h2 {
-    font-size: 17px;
-  }
-
-  .history-controls {
-    grid-template-columns: 1fr 1fr;
-    gap: 9px;
-    padding: 14px;
-  }
-
-  .history-controls input,
-  .history-controls select {
-    min-height: 42px;
-    padding: 0 10px;
-    font-size: 11px;
-  }
-
-  .history-controls input[type="search"] {
-    grid-column: 1 / -1;
-  }
-
-  .history-controls input[type="date"] {
-    min-width: 0;
-    font-size: 10px;
-  }
-
-  .history-controls button {
-    min-height: 41px;
-    padding: 0 9px;
-    font-size: 10px;
-  }
-
-  #clearTransactionFilters,
-  #exportTransactions {
-    grid-column: auto;
-  }
-
-  .transaction-list {
-    padding: 3px 12px;
-  }
-
-  .transaction-item {
-    min-height: 85px;
-    gap: 10px;
-    padding: 14px 4px;
-  }
-
-  .transaction-icon {
-    width: 39px;
-    height: 39px;
-    border-radius: 12px;
-    font-size: 18px;
-  }
-
-  .transaction-info h3 {
-    font-size: 11px;
-  }
-
-  .transaction-info p,
-  .transaction-info small {
-    font-size: 9px;
-  }
-
-  .transaction-amount {
-    gap: 7px;
-  }
-
-  .transaction-amount strong {
-    font-size: 11px;
-  }
-
-  .status {
-    padding: 5px 8px;
-    font-size: 9px;
-  }
-
-  .transaction-details-btn {
-    min-height: 29px;
-    padding: 0 8px;
-    font-size: 9px;
-  }
-
-  .empty-state {
-    padding: 48px 17px;
-  }
-
-  .history-pagination {
-    gap: 6px;
-    padding-top: 17px;
-  }
-
-  .history-pagination button {
-    min-width: 33px;
-    height: 34px;
-    font-size: 11px;
-  }
-
-  .history-result-count {
-    font-size: 10px;
-  }
-
-  .transaction-modal {
-    padding: 12px;
-  }
-
-  .transaction-modal-content {
-    max-height: 91vh;
-    border-radius: 18px;
-  }
-
-  .modal-header {
-    min-height: 66px;
-    padding: 17px;
-  }
-
-  .modal-header h2 {
-    font-size: 17px;
-  }
-
-  .modal-body {
-    padding: 10px 17px 17px;
-  }
-
-  .detail-row {
-    padding: 13px 0;
-  }
-
-  .detail-row strong {
-    font-size: 12px;
-  }
-
-  .modal-footer {
-    padding: 0 17px 17px;
-  }
-
-  .transaction-pdf-btn {
-    width: 100%;
-  }
-
-  .perifi-toast {
-    left: 15px;
-    right: 15px;
-    bottom: 15px;
-    max-width: none;
-  }
-}
-
-@media (max-width: 380px) {
-  .transactions-page {
-    width: calc(100% - 26px);
-  }
-
-  .summary-card {
-    padding: 14px;
-  }
-
-  .summary-card h2 {
-    font-size: 24px;
-  }
-
-  .transaction-item {
-    gap: 8px;
-  }
-
-  .transaction-icon {
-    width: 35px;
-    height: 35px;
-  }
-
-  .transaction-amount strong {
-    font-size: 10px;
-  }
-
-  .transaction-details-btn {
-    padding: 0 6px;
-    font-size: 8px;
-  }
-}
-
-/* ---------------------------------------------------------
-   ACCESSIBILITY
---------------------------------------------------------- */
-
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--tx-purple);
-  outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-</style>
 <body>
 
   <%- include("../partial/main-navigation", {
-  activePage: "transactions",
-  returnTo: "/transactions"
-}) %>
+    activePage: "transactions",
+    returnTo: "/transactions"
+  }) %>
 
   <main class="transactions-page">
 
@@ -1246,6 +993,8 @@ select:focus-visible {
       <h1>Transactions</h1>
       <p>Track and manage your wallet activity in one place.</p>
     </section>
+
+    <!-- SUMMARY -->
 
     <section class="summary-grid">
 
@@ -1266,1167 +1015,1137 @@ select:focus-visible {
 
     </section>
 
+    <!-- TRANSACTION HISTORY -->
+
     <section class="history-card">
 
       <div class="history-header">
         <h2>Transaction history</h2>
       </div>
 
-      
-<div class="history-controls">
+      <!-- FILTERS -->
 
-  <input
-    type="search"
-    id="transactionSearch"
-    placeholder="Search description, reference, asset..."
-    aria-label="Search transactions"
-  >
+      <div class="history-controls">
 
-  <select id="transactionTypeFilter" aria-label="Filter by type">
-    <option value="all">All types</option>
-    <option value="send">Sent</option>
-    <option value="receive">Received</option>
-    <option value="deposit">Deposits</option>
-    <option value="withdrawal">Withdrawals</option>
-    <option value="buy">Purchases</option>
-    <option value="sell">Sales</option>
-    <option value="swap">Swaps</option>
-  </select>
+        <input
+          type="search"
+          id="transactionSearch"
+          placeholder="Search description, reference, asset..."
+          aria-label="Search transactions"
+        >
 
-  <select id="transactionStatusFilter" aria-label="Filter by status">
-    <option value="all">All statuses</option>
-    <option value="completed">Completed</option>
-    <option value="pending">Pending</option>
-    <option value="failed">Failed</option>
-    <option value="rejected">Rejected</option>
-  </select>
+        <select id="transactionTypeFilter" aria-label="Filter by type">
+          <option value="all">All types</option>
+          <option value="send">Sent</option>
+          <option value="receive">Received</option>
+          <option value="deposit">Deposits</option>
+          <option value="withdrawal">Withdrawals</option>
+          <option value="buy">Purchases</option>
+          <option value="sell">Sales</option>
+          <option value="swap">Swaps</option>
+        </select>
 
-  <select id="transactionAssetFilter" aria-label="Filter by asset">
-    <option value="all">All assets</option>
-  </select>
+        <select id="transactionStatusFilter" aria-label="Filter by status">
+          <option value="all">All statuses</option>
+          <option value="completed">Completed</option>
+          <option value="pending">Pending</option>
+          <option value="failed">Failed</option>
+          <option value="rejected">Rejected</option>
+        </select>
 
-  <input
-    type="date"
-    id="transactionDateFrom"
-    aria-label="From date"
-  >
+        <select id="transactionAssetFilter" aria-label="Filter by asset">
+          <option value="all">All assets</option>
+        </select>
 
-  <input
-    type="date"
-    id="transactionDateTo"
-    aria-label="To date"
-  >
+        <input
+          type="date"
+          id="transactionDateFrom"
+          aria-label="From date"
+        >
 
-  <button type="button" id="clearTransactionFilters">
-    Clear filters
-  </button>
+        <input
+          type="date"
+          id="transactionDateTo"
+          aria-label="To date"
+        >
 
-  <button type="button" id="exportTransactions">
-    Export CSV
-  </button>
+        <button type="button" id="clearTransactionFilters">
+          <i class="fa-solid fa-filter-circle-xmark"></i>
+          Clear filters
+        </button>
 
-</div>
+        <button type="button" id="exportTransactions">
+          <i class="fa-solid fa-file-csv"></i>
+          Export CSV
+        </button>
 
+      </div>
 
-     <% if (transactions.length === 0) { %>
+      <% if (transactions.length === 0) { %>
 
-  <div class="empty-state">
-    <div class="empty-icon">↔</div>
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i class="fa-solid fa-arrow-right-arrow-left"></i>
+          </div>
 
-    <h3>No transactions yet</h3>
-
-    <p>
-      Your wallet transactions will appear here once you start
-      sending or receiving cryptocurrency.
-    </p>
-  </div>
-
-<% } else { %>
-
-  <div class="transaction-list" id="transaction-list">
-    <% transactions.forEach(tx => { %>
-
-      <article
-       class="transaction-item"
-       data-transaction-id="<%= tx.id %>"
-      >
-
-        <div class="transaction-icon">
-          ↔
-        </div>
-
-        <div class="transaction-info">
-          <h3><%= tx.description || tx.transaction_type %></h3>
+          <h3>No transactions yet</h3>
 
           <p>
-            <%= tx.symbol %> · <%= tx.network %>
+            Your wallet transactions will appear here once you start
+            sending or receiving cryptocurrency.
           </p>
-
-          <small>
-            <%= new Date(tx.created_at).toLocaleString() %>
-          </small>
         </div>
 
-     <div class="transaction-amount">
-        <strong>
-       <%= tx.symbol === "USD"
-          ? Number(tx.amount).toFixed(2)
-          : Number(tx.amount).toFixed(8).replace(/\.?0+$/, "")
-       %> <%= tx.symbol %>
-       </strong>
+      <% } else { %>
 
-       <span class="status <%= tx.status %>">
-       <%= tx.status %>
-      </span>
+        <div class="transaction-list" id="transaction-list">
 
-     <button
-      type="button"
-      class="transaction-details-btn"
-      data-transaction-id="<%= tx.id %>"
-       >
-     More details
-     </button>
-     </div>
+          <% transactions.forEach(tx => { %>
 
-      </article>
+            <article
+              class="transaction-item"
+              data-transaction-id="<%= tx.id %>"
+            >
 
-    <% }) %>
+              <div class="transaction-icon">
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+              </div>
 
-  </div>
+              <div class="transaction-info">
 
+                <h3><%= tx.description || tx.transaction_type %></h3>
 
-    <div id="historyNoResults" class="empty-state" hidden>
-  <div class="empty-icon">⌕</div>
-  <h3>No matching transactions</h3>
-  <p>Try changing your search or adjusting your filters.</p>
-</div>
+                <p>
+                  <%= tx.symbol %> · <%= tx.network %>
+                </p>
 
-<div class="history-pagination" id="historyPagination"></div>
+                <small>
+                  <%= new Date(tx.created_at).toLocaleString() %>
+                </small>
 
-<div class="history-result-count" id="historyResultCount"></div>
+              </div>
 
-<% } %>
+              <div class="transaction-amount">
+
+                <strong>
+                  <%= tx.symbol === "USD"
+                    ? Number(tx.amount).toFixed(2)
+                    : Number(tx.amount).toFixed(8).replace(/\.?0+$/, "")
+                  %> <%= tx.symbol %>
+                </strong>
+
+                <span class="status <%= tx.status %>">
+                  <%= tx.status %>
+                </span>
+
+                <button
+                  type="button"
+                  class="transaction-details-btn"
+                  data-transaction-id="<%= tx.id %>"
+                >
+                  Details
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </button>
+
+              </div>
+
+            </article>
+
+          <% }) %>
+
+        </div>
+
+        <div id="historyNoResults" class="empty-state" hidden>
+          <div class="empty-icon">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </div>
+
+          <h3>No matching transactions</h3>
+
+          <p>
+            Try changing your search or adjusting your filters.
+          </p>
+        </div>
+
+        <div class="history-pagination" id="historyPagination"></div>
+
+        <div class="history-result-count" id="historyResultCount"></div>
+
+      <% } %>
 
     </section>
 
   </main>
-  <!-- Transaction Details Modal -->
-<div id="transaction-modal" class="transaction-modal hidden">
 
-  <div class="transaction-modal-content">
+  <!-- TRANSACTION DETAILS MODAL -->
 
-    <div class="modal-header">
-      <h2>Transaction details</h2>
+  <div id="transaction-modal" class="transaction-modal hidden">
 
-      <button
-        type="button"
-        id="close-transaction-modal"
-        class="modal-close"
-      >
-        &times;
-      </button>
+    <div class="transaction-modal-content">
+
+      <div class="modal-header">
+        <h2>Transaction details</h2>
+
+        <button
+          type="button"
+          id="close-transaction-modal"
+          class="modal-close"
+          aria-label="Close transaction details"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body" id="transaction-modal-body"></div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          id="download-transaction-pdf"
+          class="transaction-pdf-btn"
+        >
+          <i class="fa-solid fa-file-pdf"></i>
+          Download PDF
+        </button>
+      </div>
+
     </div>
 
-   <div class="modal-body" id="transaction-modal-body">
-  <!-- Transaction details will appear here -->
-</div>
-
-<div class="modal-footer">
-  <button
-    type="button"
-    id="download-transaction-pdf"
-    class="transaction-pdf-btn"
-  >
-    <span>↓</span> Download PDF
-  </button>
   </div>
 
-  </div>
-
-</div>
+  <!-- TOAST -->
 
   <div
-  id="perifi-toast"
-  class="perifi-toast"
-  role="status"
-  aria-live="polite"
-></div>
+    id="perifi-toast"
+    class="perifi-toast"
+    role="status"
+    aria-live="polite"
+  ></div>
 
-<script src="/js/main-navigation.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
-<script type="application/json" id="transaction-data"><%- JSON.stringify(transactions).replace(/</g, '\\u003c') %></script>
+  <!-- SCRIPTS -->
 
-<script>
-  const transactions = JSON.parse(
-    document.getElementById("transaction-data").textContent
-  );
+  <script src="/js/main-navigation.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 
-  const modal = document.getElementById("transaction-modal");
-  const modalBody = document.getElementById("transaction-modal-body");
-  const closeModal = document.getElementById("close-transaction-modal");
-  // PeriFi in-app notification
-const perifiToast = document.getElementById("perifi-toast");
+  <script type="application/json" id="transaction-data"><%- JSON.stringify(transactions).replace(/</g, '\\u003c') %></script>
 
-let perifiToastTimer;
+  <script>
+    const transactions = JSON.parse(
+      document.getElementById("transaction-data").textContent
+    );
 
-function showPerifiToast(message, type = "error") {
-  clearTimeout(perifiToastTimer);
+    const modal = document.getElementById("transaction-modal");
+    const modalBody = document.getElementById("transaction-modal-body");
+    const closeModal = document.getElementById("close-transaction-modal");
+    const perifiToast = document.getElementById("perifi-toast");
 
-  perifiToast.textContent = message;
-  perifiToast.className = `perifi-toast show ${type}`;
+    let perifiToastTimer;
 
-  perifiToastTimer = setTimeout(() => {
-    perifiToast.classList.remove("show", "error", "success");
-  }, 3500);
-}
+    /* =====================================================
+       TOAST
+    ===================================================== */
 
-  function escapeHtml(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[char]);
-  }
+    function showPerifiToast(message, type = "error") {
+      clearTimeout(perifiToastTimer);
 
-  function showTransactionDetails(tx) {
-    const amount = tx.symbol === "USD"
-      ? Number(tx.amount).toFixed(2)
-      : Number(tx.amount).toFixed(8).replace(/\.?0+$/, "");
+      perifiToast.textContent = message;
+      perifiToast.className = `perifi-toast show ${type}`;
 
-    const isTransfer = tx.transaction_type === "transfer";
-    const isOutgoing = tx.reference?.endsWith("-S");
-    const isIncoming = tx.reference?.endsWith("-R");
-
-    let parties = "";
-
-    if (isTransfer) {
-      parties = `
-        <div class="detail-row">
-          <span>From</span>
-          <strong>${escapeHtml(
-            isOutgoing ? "Your wallet" : tx.counterparty_name || "Unknown sender"
-          )}</strong>
-        </div>
-
-        <div class="detail-row">
-          <span>Sender address</span>
-          <strong>${escapeHtml(
-            isOutgoing ? tx.wallet_address : tx.counterparty_wallet_address || tx.recipient_address
-          )}</strong>
-        </div>
-
-        <div class="detail-row">
-          <span>To</span>
-          <strong>${escapeHtml(
-            isIncoming ? "Your wallet" : tx.counterparty_name || "Unknown recipient"
-          )}</strong>
-        </div>
-
-        <div class="detail-row">
-          <span>Recipient address</span>
-          <strong>${escapeHtml(
-            isIncoming ? tx.wallet_address : tx.counterparty_wallet_address || tx.recipient_address
-          )}</strong>
-        </div>
-      `;
+      perifiToastTimer = setTimeout(() => {
+        perifiToast.classList.remove("show", "error", "success");
+      }, 3500);
     }
 
-    modalBody.innerHTML = `
-      <div class="detail-row">
-        <span>Transaction type</span>
-        <strong>${escapeHtml(tx.transaction_type)}</strong>
-      </div>
+    /* =====================================================
+       SAFE HTML
+    ===================================================== */
 
-      <div class="detail-row">
-        <span>Amount</span>
-        <strong>${escapeHtml(amount)} ${escapeHtml(tx.symbol)}</strong>
-      </div>
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
 
-      <div class="detail-row">
-        <span>Network</span>
-        <strong>${escapeHtml(tx.network)}</strong>
-      </div>
+    /* =====================================================
+       TRANSACTION DETAILS
+    ===================================================== */
 
-      <div class="detail-row">
-        <span>Status</span>
-        <strong>${escapeHtml(tx.status)}</strong>
-      </div>
+    function showTransactionDetails(tx) {
+      const amount = tx.symbol === "USD"
+        ? Number(tx.amount).toFixed(2)
+        : Number(tx.amount).toFixed(8).replace(/\.?0+$/, "");
 
-      ${parties}
+      const isTransfer = tx.transaction_type === "transfer";
+      const isOutgoing = tx.reference?.endsWith("-S");
+      const isIncoming = tx.reference?.endsWith("-R");
 
-      <div class="detail-row">
-        <span>Description</span>
-        <strong>${escapeHtml(tx.description || "—")}</strong>
-      </div>
+      let parties = "";
 
-      <div class="detail-row">
-        <span>Reference</span>
-        <strong>${escapeHtml(tx.reference || "—")}</strong>
-      </div>
+      if (isTransfer) {
+        parties = `
+          <div class="detail-row">
+            <span>From</span>
+            <strong>${escapeHtml(
+              isOutgoing ? "Your wallet" : tx.counterparty_name || "Unknown sender"
+            )}</strong>
+          </div>
 
-      <div class="detail-row">
-        <span>Date</span>
-        <strong>${escapeHtml(new Date(tx.created_at).toLocaleString())}</strong>
-      </div>
-    `;
+          <div class="detail-row">
+            <span>Sender address</span>
+            <strong>${escapeHtml(
+              isOutgoing ? tx.wallet_address : tx.counterparty_wallet_address || tx.recipient_address
+            )}</strong>
+          </div>
+
+          <div class="detail-row">
+            <span>To</span>
+            <strong>${escapeHtml(
+              isIncoming ? "Your wallet" : tx.counterparty_name || "Unknown recipient"
+            )}</strong>
+          </div>
+
+          <div class="detail-row">
+            <span>Recipient address</span>
+            <strong>${escapeHtml(
+              isIncoming ? tx.wallet_address : tx.counterparty_wallet_address || tx.recipient_address
+            )}</strong>
+          </div>
+        `;
+      }
+
+      modalBody.innerHTML = `
+        <div class="detail-row">
+          <span>Transaction type</span>
+          <strong>${escapeHtml(tx.transaction_type)}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Amount</span>
+          <strong>${escapeHtml(amount)} ${escapeHtml(tx.symbol)}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Network</span>
+          <strong>${escapeHtml(tx.network)}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Status</span>
+          <strong>${escapeHtml(tx.status)}</strong>
+        </div>
+
+        ${parties}
+
+        <div class="detail-row">
+          <span>Description</span>
+          <strong>${escapeHtml(tx.description || "—")}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Reference</span>
+          <strong>${escapeHtml(tx.reference || "—")}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Date</span>
+          <strong>${escapeHtml(new Date(tx.created_at).toLocaleString())}</strong>
+        </div>
+      `;
 
       modal.dataset.transactionId = String(tx.id);
       modal.classList.remove("hidden");
-  }
+    }
 
-  document.querySelectorAll(".transaction-details-btn").forEach(button => {
-    button.addEventListener("click", () => {
-      const tx = transactions.find(
-        item => String(item.id) === button.dataset.transactionId
+    document.querySelectorAll(".transaction-details-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        const tx = transactions.find(
+          item => String(item.id) === button.dataset.transactionId
+        );
+
+        if (tx) showTransactionDetails(tx);
+      });
+    });
+
+    function hideTransactionModal() {
+      modal.classList.add("hidden");
+    }
+
+    closeModal.addEventListener("click", hideTransactionModal);
+
+    modal.addEventListener("click", event => {
+      if (event.target === modal) hideTransactionModal();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") hideTransactionModal();
+    });
+
+    /* =====================================================
+       TRANSACTION HISTORY
+       Search, filters, pagination and CSV export
+    ===================================================== */
+
+    (() => {
+      const historyRows = Array.isArray(transactions) ? transactions : [];
+
+      const searchInput = document.getElementById("transactionSearch");
+      const typeFilter = document.getElementById("transactionTypeFilter");
+      const statusFilter = document.getElementById("transactionStatusFilter");
+      const assetFilter = document.getElementById("transactionAssetFilter");
+      const dateFrom = document.getElementById("transactionDateFrom");
+      const dateTo = document.getElementById("transactionDateTo");
+
+      const clearButton = document.getElementById("clearTransactionFilters");
+      const exportButton = document.getElementById("exportTransactions");
+
+      const transactionList = document.getElementById("transaction-list");
+      const noResults = document.getElementById("historyNoResults");
+      const pagination = document.getElementById("historyPagination");
+      const resultCount = document.getElementById("historyResultCount");
+
+      if (!transactionList || !searchInput) return;
+
+      const transactionElements = Array.from(
+        transactionList.querySelectorAll(".transaction-item")
       );
 
-      if (tx) showTransactionDetails(tx);
-    });
-  });
-
-  function hideTransactionModal() {
-    modal.classList.add("hidden");
-  }
-
-  closeModal.addEventListener("click", hideTransactionModal);
-
-  modal.addEventListener("click", event => {
-    if (event.target === modal) hideTransactionModal();
-  });
-
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") hideTransactionModal();
-  });
-
-
-
-/* =========================================================
-   PERIFI — TRANSACTION HISTORY
-   Search, filters, pagination and CSV export
-========================================================= */
-
-(() => {
-  const historyRows = Array.isArray(transactions) ? transactions : [];
-
-  const searchInput = document.getElementById("transactionSearch");
-  const typeFilter = document.getElementById("transactionTypeFilter");
-  const statusFilter = document.getElementById("transactionStatusFilter");
-  const assetFilter = document.getElementById("transactionAssetFilter");
-  const dateFrom = document.getElementById("transactionDateFrom");
-  const dateTo = document.getElementById("transactionDateTo");
-
-  const clearButton = document.getElementById("clearTransactionFilters");
-  const exportButton = document.getElementById("exportTransactions");
-
-  const transactionList = document.getElementById("transaction-list");
-  const noResults = document.getElementById("historyNoResults");
-  const pagination = document.getElementById("historyPagination");
-  const resultCount = document.getElementById("historyResultCount");
-
-  if (!transactionList || !searchInput) return;
-
-  const transactionElements = Array.from(
-    transactionList.querySelectorAll(".transaction-item")
-  );
-
-  const itemsPerPage = 10;
-  let currentPage = 1;
-
-  // Add a fallback transfer option if one is needed.
-  if (
-    typeFilter &&
-    !Array.from(typeFilter.options).some(option => option.value === "transfer")
-  ) {
-    const option = document.createElement("option");
-    option.value = "transfer";
-    option.textContent = "Other transfers";
-    typeFilter.appendChild(option);
-  }
-
-  // Match database transaction types to readable filter categories.
-  function getHistoryType(tx) {
-    const type = String(tx.transaction_type || "").toLowerCase();
-    const reference = String(tx.reference || "");
-
-    if (type === "transfer") {
-      if (reference.endsWith("-S")) return "send";
-      if (reference.endsWith("-R")) return "receive";
-      return "transfer";
-    }
-
-    if (["send", "sent"].includes(type)) return "send";
-    if (["receive", "received"].includes(type)) return "receive";
-
-    if (type.includes("deposit")) return "deposit";
-    if (type.includes("withdraw")) return "withdrawal";
-    if (type.includes("buy") || type.includes("purchase")) return "buy";
-    if (type.includes("sell")) return "sell";
-    if (type.includes("swap")) return "swap";
-
-    return type;
-  }
-
-  // Build asset options from the complete transaction history.
-  const assetOptions = new Map();
-
-  historyRows.forEach(tx => {
-    const symbol = String(tx.symbol || "Unknown");
-    const network = String(tx.network || "Unknown");
-    const key = `${symbol}|||${network}`;
-
-    if (!assetOptions.has(key)) {
-      assetOptions.set(key, `${symbol} · ${network}`);
-    }
-  });
-
-  if (assetFilter) {
-    assetOptions.forEach((label, value) => {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = label;
-      assetFilter.appendChild(option);
-    });
-  }
-
-  // Search across useful transaction details.
-  function matchesSearch(tx, query) {
-    if (!query) return true;
-
-    const searchableFields = [
-      tx.description,
-      tx.reference,
-      tx.symbol,
-      tx.network,
-      tx.transaction_type,
-      tx.counterparty_name,
-      tx.wallet_address,
-      tx.counterparty_wallet_address,
-      tx.recipient_address
-    ];
-
-    return searchableFields.some(value =>
-      String(value || "").toLowerCase().includes(query)
-    );
-  }
-
-  // Convert a timestamp into a local YYYY-MM-DD date.
-  function getLocalDate(value) {
-    if (!value) return "";
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) return "";
-
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-  }
-
-  // Apply every selected filter.
-  function getFilteredTransactions() {
-    const query = searchInput.value.trim().toLowerCase();
-    const selectedType = typeFilter?.value || "all";
-    const selectedStatus = statusFilter?.value || "all";
-    const selectedAsset = assetFilter?.value || "all";
-    const fromDate = dateFrom?.value || "";
-    const toDate = dateTo?.value || "";
-
-    return historyRows.filter(tx => {
-      if (!matchesSearch(tx, query)) return false;
+      const itemsPerPage = 10;
+      let currentPage = 1;
 
       if (
-        selectedType !== "all" &&
-        getHistoryType(tx) !== selectedType
+        typeFilter &&
+        !Array.from(typeFilter.options).some(option => option.value === "transfer")
       ) {
-        return false;
+        const option = document.createElement("option");
+        option.value = "transfer";
+        option.textContent = "Other transfers";
+        typeFilter.appendChild(option);
       }
 
-      const status = String(tx.status || "").toLowerCase();
+      function getHistoryType(tx) {
+        const type = String(tx.transaction_type || "").toLowerCase();
+        const reference = String(tx.reference || "");
 
-      if (selectedStatus !== "all" && status !== selectedStatus) {
-        return false;
+        if (type === "transfer") {
+          if (reference.endsWith("-S")) return "send";
+          if (reference.endsWith("-R")) return "receive";
+          return "transfer";
+        }
+
+        if (["send", "sent"].includes(type)) return "send";
+        if (["receive", "received"].includes(type)) return "receive";
+
+        if (type.includes("deposit")) return "deposit";
+        if (type.includes("withdraw")) return "withdrawal";
+        if (type.includes("buy") || type.includes("purchase")) return "buy";
+        if (type.includes("sell")) return "sell";
+        if (type.includes("swap")) return "swap";
+
+        return type;
       }
 
-      const assetKey = `${tx.symbol || "Unknown"}|||${tx.network || "Unknown"}`;
+      /* Build asset filter options */
 
-      if (selectedAsset !== "all" && assetKey !== selectedAsset) {
-        return false;
-      }
+      const assetOptions = new Map();
 
-      const transactionDate = getLocalDate(tx.created_at);
+      historyRows.forEach(tx => {
+        const symbol = String(tx.symbol || "Unknown");
+        const network = String(tx.network || "Unknown");
+        const key = `${symbol}|||${network}`;
 
-      if (fromDate && (!transactionDate || transactionDate < fromDate)) {
-        return false;
-      }
-
-      if (toDate && (!transactionDate || transactionDate > toDate)) {
-        return false;
-      }
-
-      return true;
-    });
-  }
-
-  // Display pagination controls.
-  function renderPagination(totalPages) {
-    pagination.innerHTML = "";
-
-    if (totalPages <= 1) return;
-
-    const previousButton = document.createElement("button");
-    previousButton.type = "button";
-    previousButton.textContent = "‹";
-    previousButton.disabled = currentPage === 1;
-    previousButton.setAttribute("aria-label", "Previous page");
-
-    previousButton.addEventListener("click", () => {
-      currentPage--;
-      renderHistory();
-    });
-
-    pagination.appendChild(previousButton);
-
-    for (let page = 1; page <= totalPages; page++) {
-      const button = document.createElement("button");
-
-      button.type = "button";
-      button.textContent = String(page);
-      button.classList.toggle("active", page === currentPage);
-      button.setAttribute("aria-label", `Page ${page}`);
-
-      if (page === currentPage) {
-        button.setAttribute("aria-current", "page");
-      }
-
-      button.addEventListener("click", () => {
-        currentPage = page;
-        renderHistory();
+        if (!assetOptions.has(key)) {
+          assetOptions.set(key, `${symbol} · ${network}`);
+        }
       });
 
-      pagination.appendChild(button);
-    }
+      if (assetFilter) {
+        assetOptions.forEach((label, value) => {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = label;
+          assetFilter.appendChild(option);
+        });
+      }
 
-    const nextButton = document.createElement("button");
-    nextButton.type = "button";
-    nextButton.textContent = "›";
-    nextButton.disabled = currentPage === totalPages;
-    nextButton.setAttribute("aria-label", "Next page");
+      function matchesSearch(tx, query) {
+        if (!query) return true;
 
-    nextButton.addEventListener("click", () => {
-      currentPage++;
+        const searchableFields = [
+          tx.description,
+          tx.reference,
+          tx.symbol,
+          tx.network,
+          tx.transaction_type,
+          tx.counterparty_name,
+          tx.wallet_address,
+          tx.counterparty_wallet_address,
+          tx.recipient_address
+        ];
+
+        return searchableFields.some(value =>
+          String(value || "").toLowerCase().includes(query)
+        );
+      }
+
+      function getLocalDate(value) {
+        if (!value) return "";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "";
+
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+      }
+
+      function getFilteredTransactions() {
+        const query = searchInput.value.trim().toLowerCase();
+        const selectedType = typeFilter?.value || "all";
+        const selectedStatus = statusFilter?.value || "all";
+        const selectedAsset = assetFilter?.value || "all";
+        const fromDate = dateFrom?.value || "";
+        const toDate = dateTo?.value || "";
+
+        return historyRows.filter(tx => {
+          if (!matchesSearch(tx, query)) return false;
+
+          if (
+            selectedType !== "all" &&
+            getHistoryType(tx) !== selectedType
+          ) {
+            return false;
+          }
+
+          const status = String(tx.status || "").toLowerCase();
+
+          if (selectedStatus !== "all" && status !== selectedStatus) {
+            return false;
+          }
+
+          const assetKey = `${tx.symbol || "Unknown"}|||${tx.network || "Unknown"}`;
+
+          if (selectedAsset !== "all" && assetKey !== selectedAsset) {
+            return false;
+          }
+
+          const transactionDate = getLocalDate(tx.created_at);
+
+          if (fromDate && (!transactionDate || transactionDate < fromDate)) {
+            return false;
+          }
+
+          if (toDate && (!transactionDate || transactionDate > toDate)) {
+            return false;
+          }
+
+          return true;
+        });
+      }
+
+      /* Pagination */
+
+      function renderPagination(totalPages) {
+        pagination.innerHTML = "";
+
+        if (totalPages <= 1) return;
+
+        const previousButton = document.createElement("button");
+        previousButton.type = "button";
+        previousButton.innerHTML = '<i class="fa-solid fa-chevron-left"></i>';
+        previousButton.disabled = currentPage === 1;
+        previousButton.setAttribute("aria-label", "Previous page");
+
+        previousButton.addEventListener("click", () => {
+          currentPage--;
+          renderHistory();
+        });
+
+        pagination.appendChild(previousButton);
+
+        for (let page = 1; page <= totalPages; page++) {
+          const button = document.createElement("button");
+
+          button.type = "button";
+          button.textContent = String(page);
+          button.classList.toggle("active", page === currentPage);
+          button.setAttribute("aria-label", `Page ${page}`);
+
+          if (page === currentPage) {
+            button.setAttribute("aria-current", "page");
+          }
+
+          button.addEventListener("click", () => {
+            currentPage = page;
+            renderHistory();
+          });
+
+          pagination.appendChild(button);
+        }
+
+        const nextButton = document.createElement("button");
+        nextButton.type = "button";
+        nextButton.innerHTML = '<i class="fa-solid fa-chevron-right"></i>';
+        nextButton.disabled = currentPage === totalPages;
+        nextButton.setAttribute("aria-label", "Next page");
+
+        nextButton.addEventListener("click", () => {
+          currentPage++;
+          renderHistory();
+        });
+
+        pagination.appendChild(nextButton);
+      }
+
+      /* Render filtered history */
+
+      function renderHistory() {
+        const filteredTransactions = getFilteredTransactions();
+
+        const total = filteredTransactions.length;
+        const totalPages = Math.ceil(total / itemsPerPage);
+
+        if (currentPage > totalPages) {
+          currentPage = Math.max(totalPages, 1);
+        }
+
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = Math.min(startIndex + itemsPerPage, total);
+
+        const visibleTransactions = filteredTransactions.slice(
+          startIndex,
+          endIndex
+        );
+
+        const visibleIds = new Set(
+          visibleTransactions.map(tx => String(tx.id))
+        );
+
+        transactionElements.forEach(element => {
+          const id = String(element.dataset.transactionId);
+          element.hidden = !visibleIds.has(id);
+        });
+
+        const hasResults = total > 0;
+
+        noResults.hidden = hasResults;
+        transactionList.hidden = !hasResults;
+        pagination.hidden = !hasResults;
+
+        if (!hasResults) {
+          resultCount.textContent = "0 transactions found";
+          pagination.innerHTML = "";
+          return;
+        }
+
+        resultCount.textContent =
+          `Showing ${startIndex + 1}–${endIndex} of ${total} transactions`;
+
+        renderPagination(totalPages);
+      }
+
+      /* Clear filters */
+
+      function clearFilters() {
+        searchInput.value = "";
+
+        if (typeFilter) typeFilter.value = "all";
+        if (statusFilter) statusFilter.value = "all";
+        if (assetFilter) assetFilter.value = "all";
+
+        if (dateFrom) dateFrom.value = "";
+        if (dateTo) dateTo.value = "";
+
+        currentPage = 1;
+        renderHistory();
+      }
+
+      /* CSV export */
+
+      function csvCell(value) {
+        const text = String(value ?? "");
+        return `"${text.replace(/"/g, '""')}"`;
+      }
+
+      function exportFilteredTransactions() {
+        const filteredTransactions = getFilteredTransactions();
+
+        if (!filteredTransactions.length) {
+          showPerifiToast("There are no transactions to export.");
+          return;
+        }
+
+        const headers = [
+          "Date",
+          "Type",
+          "Asset",
+          "Network",
+          "Amount",
+          "Status",
+          "Reference",
+          "Description",
+          "Counterparty"
+        ];
+
+        const rows = filteredTransactions.map(tx => [
+          tx.created_at ? new Date(tx.created_at).toISOString() : "",
+          getHistoryType(tx),
+          tx.symbol || "",
+          tx.network || "",
+          tx.amount ?? "",
+          tx.status || "",
+          tx.reference || "",
+          tx.description || "",
+          tx.counterparty_name || ""
+        ]);
+
+        const csvContent = [
+          headers,
+          ...rows
+        ]
+          .map(row => row.map(csvCell).join(","))
+          .join("\r\n");
+
+        const blob = new Blob(
+          ["\uFEFF" + csvContent],
+          { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = `perifi-transactions-${getLocalDate(new Date())}.csv`;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      /* Filter events */
+
+      [
+        searchInput,
+        typeFilter,
+        statusFilter,
+        assetFilter,
+        dateFrom,
+        dateTo
+      ].filter(Boolean).forEach(control => {
+        control.addEventListener("input", () => {
+          currentPage = 1;
+          renderHistory();
+        });
+
+        control.addEventListener("change", () => {
+          currentPage = 1;
+          renderHistory();
+        });
+      });
+
+      clearButton?.addEventListener("click", clearFilters);
+      exportButton?.addEventListener("click", exportFilteredTransactions);
+
       renderHistory();
-    });
+    })();
 
-    pagination.appendChild(nextButton);
-  }
+    /* =====================================================
+       TRANSACTION PDF RECEIPT
+    ===================================================== */
 
-  // Render the filtered transaction history.
-  function renderHistory() {
-    const filteredTransactions = getFilteredTransactions();
-
-    const total = filteredTransactions.length;
-    const totalPages = Math.ceil(total / itemsPerPage);
-
-    if (currentPage > totalPages) {
-      currentPage = Math.max(totalPages, 1);
-    }
-
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = Math.min(startIndex + itemsPerPage, total);
-
-    const visibleTransactions = filteredTransactions.slice(
-      startIndex,
-      endIndex
+    const downloadTransactionPdfButton = document.getElementById(
+      "download-transaction-pdf"
     );
 
-    const visibleIds = new Set(
-      visibleTransactions.map(tx => String(tx.id))
-    );
+    downloadTransactionPdfButton?.addEventListener("click", () => {
+      const transactionId = modal.dataset.transactionId;
 
-    transactionElements.forEach(element => {
-      const id = String(element.dataset.transactionId);
-      element.hidden = !visibleIds.has(id);
-    });
-
-    const hasResults = total > 0;
-
-    noResults.hidden = hasResults;
-    transactionList.hidden = !hasResults;
-    pagination.hidden = !hasResults;
-
-    if (!hasResults) {
-      resultCount.textContent = "0 transactions found";
-      pagination.innerHTML = "";
-      return;
-    }
-
-    resultCount.textContent =
-      `Showing ${startIndex + 1}–${endIndex} of ${total} transactions`;
-
-    renderPagination(totalPages);
-  }
-
-  // Reset all filters.
-  function clearFilters() {
-    searchInput.value = "";
-
-    if (typeFilter) typeFilter.value = "all";
-    if (statusFilter) statusFilter.value = "all";
-    if (assetFilter) assetFilter.value = "all";
-
-    if (dateFrom) dateFrom.value = "";
-    if (dateTo) dateTo.value = "";
-
-    currentPage = 1;
-    renderHistory();
-  }
-
-  // Safely format values for CSV.
-  function csvCell(value) {
-    const text = String(value ?? "");
-    return `"${text.replace(/"/g, '""')}"`;
-  }
-
-  // Export every currently filtered transaction, not just this page.
-  function exportFilteredTransactions() {
-    const filteredTransactions = getFilteredTransactions();
-
-  if (!filteredTransactions.length) {
-  showPerifiToast("There are no transactions to export.");
-  return;
-}
-
-    const headers = [
-      "Date",
-      "Type",
-      "Asset",
-      "Network",
-      "Amount",
-      "Status",
-      "Reference",
-      "Description",
-      "Counterparty"
-    ];
-
-    const rows = filteredTransactions.map(tx => [
-      tx.created_at
-        ? new Date(tx.created_at).toISOString()
-        : "",
-      getHistoryType(tx),
-      tx.symbol || "",
-      tx.network || "",
-      tx.amount ?? "",
-      tx.status || "",
-      tx.reference || "",
-      tx.description || "",
-      tx.counterparty_name || ""
-    ]);
-
-    const csvContent = [
-      headers,
-      ...rows
-    ]
-      .map(row => row.map(csvCell).join(","))
-      .join("\r\n");
-
-    const blob = new Blob(
-      ["\uFEFF" + csvContent],
-      { type: "text/csv;charset=utf-8;" }
-    );
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = `perifi-transactions-${getLocalDate(new Date())}.csv`;
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  // Search and filter events.
-  [
-    searchInput,
-    typeFilter,
-    statusFilter,
-    assetFilter,
-    dateFrom,
-    dateTo
-  ].filter(Boolean).forEach(control => {
-    control.addEventListener("input", () => {
-      currentPage = 1;
-      renderHistory();
-    });
-
-    control.addEventListener("change", () => {
-      currentPage = 1;
-      renderHistory();
-    });
-  });
-
-  clearButton?.addEventListener("click", clearFilters);
-  exportButton?.addEventListener("click", exportFilteredTransactions);
-
-  // Initial render.
-  renderHistory();
-})();
-
-
-
-/* =========================================================
-   PERIFI — DOWNLOAD TRANSACTION PDF FROM DETAILS MODAL
-========================================================= */
-
-
-/* =========================================================
-   PERIFI — PREMIUM TRANSACTION RECEIPT
-   Signature Edition
-========================================================= */
-
-const downloadTransactionPdfButton = document.getElementById(
-  "download-transaction-pdf"
-);
-
-downloadTransactionPdfButton?.addEventListener("click", () => {
-  const transactionId = modal.dataset.transactionId;
-
-  const tx = transactions.find(
-    item => String(item.id) === transactionId
-  );
-
-  if (!tx) {
-    showPerifiToast("Unable to find this transaction.");
-    return;
-  }
-
-  if (!window.jspdf?.jsPDF) {
-    showPerifiToast(
-      "PDF service is unavailable. Please refresh and try again."
-    );
-    return;
-  }
-
-  const { jsPDF } = window.jspdf;
-
-  const pdf = new jsPDF({
-    orientation: "portrait",
-    unit: "mm",
-    format: "a4"
-  });
-
-  /* ---------------------------------------------------------
-     BRAND COLORS
-  --------------------------------------------------------- */
-
-  const colors = {
-    dark: [16, 24, 18],
-    green: [181, 243, 107],
-    white: [255, 255, 255],
-    paper: [248, 249, 246],
-    text: [35, 43, 37],
-    muted: [115, 124, 117],
-    border: [225, 230, 223],
-    softGreen: [239, 248, 230],
-    amber: [255, 244, 220],
-    red: [255, 235, 235]
-  };
-
-  const pageWidth = pdf.internal.pageSize.getWidth();
-  const pageHeight = pdf.internal.pageSize.getHeight();
-
-  const margin = 20;
-  const contentWidth = pageWidth - margin * 2;
-
-  /* ---------------------------------------------------------
-     TRANSACTION DATA
-  --------------------------------------------------------- */
-
-  const rawAmount = Number(tx.amount);
-
-  const amount = Number.isFinite(rawAmount)
-    ? tx.symbol === "USD"
-      ? rawAmount.toLocaleString("en-US", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        })
-      : rawAmount.toFixed(8).replace(/\.?0+$/, "")
-    : "0";
-
-  const symbol = tx.symbol || "";
-
-  const formattedAmount = `${amount} ${symbol}`.trim();
-
-  const date = tx.created_at
-    ? new Date(tx.created_at).toLocaleString(undefined, {
-        dateStyle: "medium",
-        timeStyle: "short"
-      })
-    : "Unavailable";
-
-  const reference = tx.reference || "Not available";
-
-  const status = String(tx.status || "Unknown");
-
-  const normalizedStatus = status.toLowerCase();
-
-  const statusColor =
-    normalizedStatus === "completed" || normalizedStatus === "approved"
-      ? colors.softGreen
-      : normalizedStatus === "pending"
-        ? colors.amber
-        : normalizedStatus === "failed" || normalizedStatus === "rejected"
-          ? colors.red
-          : [240, 242, 239];
-
-  const statusTextColor =
-    normalizedStatus === "completed" || normalizedStatus === "approved"
-      ? [55, 112, 39]
-      : normalizedStatus === "pending"
-        ? [151, 101, 20]
-        : normalizedStatus === "failed" || normalizedStatus === "rejected"
-          ? [170, 55, 55]
-          : colors.text;
-
-  /* ---------------------------------------------------------
-     PDF HELPERS
-  --------------------------------------------------------- */
-
-  const drawPageHeader = (continuation = false) => {
-    pdf.setFillColor(...colors.dark);
-    pdf.rect(0, 0, pageWidth, continuation ? 30 : 47, "F");
-
-    pdf.setFillColor(...colors.green);
-    pdf.rect(0, 0, 3, continuation ? 30 : 47, "F");
-
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(23);
-    pdf.setTextColor(...colors.green);
-    pdf.text("PeriFi", margin, continuation ? 18 : 22);
-
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(8);
-    pdf.setTextColor(...colors.white);
-
-    pdf.text(
-      continuation ? "TRANSACTION RECEIPT  /  CONTINUED" : "FINANCIAL RECORD",
-      pageWidth - margin,
-      continuation ? 18 : 20,
-      { align: "right" }
-    );
-
-    if (!continuation) {
-      pdf.setFontSize(9);
-      pdf.setTextColor(210, 219, 209);
-      pdf.text(
-        "TRANSACTION RECEIPT",
-        margin,
-        34
+      const tx = transactions.find(
+        item => String(item.id) === transactionId
       );
-    }
-  };
 
-  const drawFooter = () => {
-    pdf.setDrawColor(...colors.border);
-    pdf.line(margin, pageHeight - 17, pageWidth - margin, pageHeight - 17);
-
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(7.5);
-    pdf.setTextColor(...colors.muted);
-
-    pdf.text(
-      "PERIFI  |  YOUR FINANCIAL RECORD",
-      margin,
-      pageHeight - 10
-    );
-
-    pdf.text(
-      `PAGE ${pdf.internal.getCurrentPageInfo().pageNumber}`,
-      pageWidth - margin,
-      pageHeight - 10,
-      { align: "right" }
-    );
-  };
-
-  const addNewPage = () => {
-    pdf.addPage();
-    drawPageHeader(true);
-    y = 43;
-  };
-
-  const ensureSpace = (requiredHeight) => {
-    if (y + requiredHeight > pageHeight - 25) {
-      addNewPage();
-    }
-  };
-
-  /* ---------------------------------------------------------
-     PAGE BACKGROUND & HEADER
-  --------------------------------------------------------- */
-
-  pdf.setFillColor(...colors.paper);
-  pdf.rect(0, 0, pageWidth, pageHeight, "F");
-
-  drawPageHeader();
-
-  /* ---------------------------------------------------------
-     AMOUNT CARD
-  --------------------------------------------------------- */
-
-  const cardY = 59;
-  const cardHeight = 57;
-
-  pdf.setFillColor(...colors.white);
-  pdf.roundedRect(
-    margin,
-    cardY,
-    contentWidth,
-    cardHeight,
-    3,
-    3,
-    "F"
-  );
-
-  pdf.setFillColor(...colors.green);
-  pdf.roundedRect(
-    margin,
-    cardY,
-    2,
-    cardHeight,
-    1,
-    1,
-    "F"
-  );
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(8);
-  pdf.setTextColor(...colors.muted);
-  pdf.text("TRANSACTION AMOUNT", margin + 8, cardY + 12);
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(23);
-  pdf.setTextColor(...colors.dark);
-
-  const amountLines = pdf.splitTextToSize(
-    formattedAmount,
-    contentWidth - 16
-  );
-
-  pdf.text(amountLines.slice(0, 2), margin + 8, cardY + 27);
-
-  /* ---------------------------------------------------------
-     STATUS BADGE
-  --------------------------------------------------------- */
-
-  const badgeWidth = Math.max(
-    27,
-    pdf.getTextWidth(status.toUpperCase()) + 12
-  );
-
-  const badgeY = cardY + 39;
-
-  pdf.setFillColor(...statusColor);
-  pdf.roundedRect(
-    margin + 8,
-    badgeY - 5,
-    badgeWidth,
-    9,
-    2,
-    2,
-    "F"
-  );
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(7);
-  pdf.setTextColor(...statusTextColor);
-  pdf.text(status.toUpperCase(), margin + 8 + 6, badgeY + 1);
-
-  /* ---------------------------------------------------------
-     TRANSACTION INFORMATION
-  --------------------------------------------------------- */
-
-  let y = 132;
-
-  const sectionHeading = (heading) => {
-    ensureSpace(15);
-
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(9);
-    pdf.setTextColor(...colors.dark);
-    pdf.text(heading.toUpperCase(), margin, y);
-
-    y += 8;
-
-    pdf.setDrawColor(...colors.border);
-    pdf.line(margin, y - 3, pageWidth - margin, y - 3);
-
-    y += 3;
-  };
-
-  const detailRow = (label, value) => {
-    if (value === null || value === undefined || value === "") {
-      return;
-    }
-
-    const labelX = margin;
-    const valueX = 76;
-    const valueWidth = pageWidth - margin - valueX;
-
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(8.5);
-
-    const lines = pdf.splitTextToSize(
-      String(value),
-      valueWidth
-    );
-
-    const rowHeight = Math.max(10, lines.length * 4.5 + 4);
-
-    ensureSpace(rowHeight);
-
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(8);
-    pdf.setTextColor(...colors.muted);
-    pdf.text(label, labelX, y);
-
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(8.5);
-    pdf.setTextColor(...colors.text);
-    pdf.text(lines, valueX, y);
-
-    y += rowHeight;
-
-    pdf.setDrawColor(...colors.border);
-    pdf.line(margin, y - 3, pageWidth - margin, y - 3);
-  };
-
-  /* ---------------------------------------------------------
-     BASIC DETAILS
-  --------------------------------------------------------- */
-
-  sectionHeading("Transaction details");
-
-  detailRow("Transaction ID", tx.id);
-  detailRow("Transaction type", tx.transaction_type);
-  detailRow("Description", tx.description || "Not provided");
-  detailRow("Network", tx.network || "Not applicable");
-  detailRow("Date and time", date);
-  detailRow("Reference", reference);
-
-  /* ---------------------------------------------------------
-     TRANSFER INFORMATION
-  --------------------------------------------------------- */
-
-  const isOutgoing = tx.reference?.endsWith("-S");
-  const isIncoming = tx.reference?.endsWith("-R");
-
-  if (tx.transaction_type === "transfer") {
-    sectionHeading("Transfer information");
-
-    const counterparty = tx.counterparty_name || "Unknown";
-
-    if (isOutgoing) {
-      detailRow("From", "Your PeriFi wallet");
-      detailRow("To", counterparty);
-
-      if (tx.wallet_address) {
-        detailRow("Sender address", tx.wallet_address);
+      if (!tx) {
+        showPerifiToast("Unable to find this transaction.");
+        return;
       }
 
-      if (tx.counterparty_wallet_address) {
-        detailRow("Recipient address", tx.counterparty_wallet_address);
-      }
-    } else if (isIncoming) {
-      detailRow("From", counterparty);
-      detailRow("To", "Your PeriFi wallet");
-
-      if (tx.counterparty_wallet_address) {
-        detailRow("Sender address", tx.counterparty_wallet_address);
+      if (!window.jspdf?.jsPDF) {
+        showPerifiToast(
+          "PDF service is unavailable. Please refresh and try again."
+        );
+        return;
       }
 
-      if (tx.wallet_address) {
-        detailRow("Recipient address", tx.wallet_address);
+      const { jsPDF } = window.jspdf;
+
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4"
+      });
+
+      const colors = {
+        dark: [16, 24, 18],
+        green: [181, 243, 107],
+        white: [255, 255, 255],
+        paper: [248, 249, 246],
+        text: [35, 43, 37],
+        muted: [115, 124, 117],
+        border: [225, 230, 223],
+        softGreen: [239, 248, 230],
+        amber: [255, 244, 220],
+        red: [255, 235, 235]
+      };
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      const margin = 20;
+      const contentWidth = pageWidth - margin * 2;
+
+      /* Transaction data */
+
+      const rawAmount = Number(tx.amount);
+
+      const amount = Number.isFinite(rawAmount)
+        ? tx.symbol === "USD"
+          ? rawAmount.toLocaleString("en-US", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            })
+          : rawAmount.toFixed(8).replace(/\.?0+$/, "")
+        : "0";
+
+      const symbol = tx.symbol || "";
+      const formattedAmount = `${amount} ${symbol}`.trim();
+
+      const date = tx.created_at
+        ? new Date(tx.created_at).toLocaleString(undefined, {
+            dateStyle: "medium",
+            timeStyle: "short"
+          })
+        : "Unavailable";
+
+      const reference = tx.reference || "Not available";
+      const status = String(tx.status || "Unknown");
+      const normalizedStatus = status.toLowerCase();
+
+      const statusColor =
+        normalizedStatus === "completed" || normalizedStatus === "approved"
+          ? colors.softGreen
+          : normalizedStatus === "pending"
+            ? colors.amber
+            : normalizedStatus === "failed" || normalizedStatus === "rejected"
+              ? colors.red
+              : [240, 242, 239];
+
+      const statusTextColor =
+        normalizedStatus === "completed" || normalizedStatus === "approved"
+          ? [55, 112, 39]
+          : normalizedStatus === "pending"
+            ? [151, 101, 20]
+            : normalizedStatus === "failed" || normalizedStatus === "rejected"
+              ? [170, 55, 55]
+              : colors.text;
+
+      /* PDF helpers */
+
+      const drawPageHeader = (continuation = false) => {
+        pdf.setFillColor(...colors.dark);
+        pdf.rect(0, 0, pageWidth, continuation ? 30 : 47, "F");
+
+        pdf.setFillColor(...colors.green);
+        pdf.rect(0, 0, 3, continuation ? 30 : 47, "F");
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(23);
+        pdf.setTextColor(...colors.green);
+        pdf.text("PeriFi", margin, continuation ? 18 : 22);
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(8);
+        pdf.setTextColor(...colors.white);
+
+        pdf.text(
+          continuation ? "TRANSACTION RECEIPT / CONTINUED" : "FINANCIAL RECORD",
+          pageWidth - margin,
+          continuation ? 18 : 20,
+          { align: "right" }
+        );
+
+        if (!continuation) {
+          pdf.setFontSize(9);
+          pdf.setTextColor(210, 219, 209);
+          pdf.text("TRANSACTION RECEIPT", margin, 34);
+        }
+      };
+
+      const drawFooter = () => {
+        pdf.setDrawColor(...colors.border);
+        pdf.line(margin, pageHeight - 17, pageWidth - margin, pageHeight - 17);
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(7.5);
+        pdf.setTextColor(...colors.muted);
+
+        pdf.text("PERIFI | YOUR FINANCIAL RECORD", margin, pageHeight - 10);
+
+        pdf.text(
+          `PAGE ${pdf.internal.getCurrentPageInfo().pageNumber}`,
+          pageWidth - margin,
+          pageHeight - 10,
+          { align: "right" }
+        );
+      };
+
+      let y = 132;
+
+      const addNewPage = () => {
+        pdf.addPage();
+        drawPageHeader(true);
+        y = 43;
+      };
+
+      const ensureSpace = requiredHeight => {
+        if (y + requiredHeight > pageHeight - 25) {
+          addNewPage();
+        }
+      };
+
+      /* Page background */
+
+      pdf.setFillColor(...colors.paper);
+      pdf.rect(0, 0, pageWidth, pageHeight, "F");
+
+      drawPageHeader();
+
+      /* Amount card */
+
+      const cardY = 59;
+      const cardHeight = 57;
+
+      pdf.setFillColor(...colors.white);
+      pdf.roundedRect(
+        margin,
+        cardY,
+        contentWidth,
+        cardHeight,
+        3,
+        3,
+        "F"
+      );
+
+      pdf.setFillColor(...colors.green);
+      pdf.roundedRect(
+        margin,
+        cardY,
+        2,
+        cardHeight,
+        1,
+        1,
+        "F"
+      );
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(8);
+      pdf.setTextColor(...colors.muted);
+      pdf.text("TRANSACTION AMOUNT", margin + 8, cardY + 12);
+
+      pdf.setFontSize(23);
+      pdf.setTextColor(...colors.dark);
+
+      const amountLines = pdf.splitTextToSize(
+        formattedAmount,
+        contentWidth - 16
+      );
+
+      pdf.text(amountLines.slice(0, 2), margin + 8, cardY + 27);
+
+      /* Status badge */
+
+      const badgeWidth = Math.max(
+        27,
+        pdf.getTextWidth(status.toUpperCase()) + 12
+      );
+
+      const badgeY = cardY + 39;
+
+      pdf.setFillColor(...statusColor);
+      pdf.roundedRect(
+        margin + 8,
+        badgeY - 5,
+        badgeWidth,
+        9,
+        2,
+        2,
+        "F"
+      );
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(7);
+      pdf.setTextColor(...statusTextColor);
+      pdf.text(status.toUpperCase(), margin + 14, badgeY + 1);
+
+      /* Section heading */
+
+      const sectionHeading = heading => {
+        ensureSpace(15);
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(9);
+        pdf.setTextColor(...colors.dark);
+        pdf.text(heading.toUpperCase(), margin, y);
+
+        y += 8;
+
+        pdf.setDrawColor(...colors.border);
+        pdf.line(margin, y - 3, pageWidth - margin, y - 3);
+
+        y += 3;
+      };
+
+      /* Detail row */
+
+      const detailRow = (label, value) => {
+        if (value === null || value === undefined || value === "") {
+          return;
+        }
+
+        const labelX = margin;
+        const valueX = 76;
+        const valueWidth = pageWidth - margin - valueX;
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(8.5);
+
+        const lines = pdf.splitTextToSize(String(value), valueWidth);
+        const rowHeight = Math.max(10, lines.length * 4.5 + 4);
+
+        ensureSpace(rowHeight);
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(8);
+        pdf.setTextColor(...colors.muted);
+        pdf.text(label, labelX, y);
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(8.5);
+        pdf.setTextColor(...colors.text);
+        pdf.text(lines, valueX, y);
+
+        y += rowHeight;
+
+        pdf.setDrawColor(...colors.border);
+        pdf.line(margin, y - 3, pageWidth - margin, y - 3);
+      };
+
+      /* Transaction details */
+
+      sectionHeading("Transaction details");
+
+      detailRow("Transaction ID", tx.id);
+      detailRow("Transaction type", tx.transaction_type);
+      detailRow("Description", tx.description || "Not provided");
+      detailRow("Network", tx.network || "Not applicable");
+      detailRow("Date and time", date);
+      detailRow("Reference", reference);
+
+      /* Transfer information */
+
+      const isOutgoing = tx.reference?.endsWith("-S");
+      const isIncoming = tx.reference?.endsWith("-R");
+
+      if (tx.transaction_type === "transfer") {
+        sectionHeading("Transfer information");
+
+        const counterparty = tx.counterparty_name || "Unknown";
+
+        if (isOutgoing) {
+          detailRow("From", "Your PeriFi wallet");
+          detailRow("To", counterparty);
+          detailRow("Sender address", tx.wallet_address);
+          detailRow("Recipient address", tx.counterparty_wallet_address);
+        } else if (isIncoming) {
+          detailRow("From", counterparty);
+          detailRow("To", "Your PeriFi wallet");
+          detailRow("Sender address", tx.counterparty_wallet_address);
+          detailRow("Recipient address", tx.wallet_address);
+        } else {
+          detailRow("Counterparty", counterparty);
+        }
+      } else if (
+        tx.counterparty_name ||
+        tx.wallet_address ||
+        tx.recipient_address
+      ) {
+        sectionHeading("Additional information");
+
+        detailRow("Counterparty", tx.counterparty_name);
+        detailRow("Wallet address", tx.wallet_address);
+        detailRow("Recipient address", tx.recipient_address);
       }
-    } else {
-      detailRow("Counterparty", counterparty);
-    }
-  } else {
-    if (tx.counterparty_name || tx.wallet_address || tx.recipient_address) {
-      sectionHeading("Additional information");
 
-      detailRow("Counterparty", tx.counterparty_name);
-      detailRow("Wallet address", tx.wallet_address);
-      detailRow("Recipient address", tx.recipient_address);
-    }
-  }
+      /* Record notice */
 
-  /* ---------------------------------------------------------
-     RECORD NOTICE
-  --------------------------------------------------------- */
+      ensureSpace(27);
 
-  ensureSpace(27);
+      y += 8;
 
-  y += 8;
+      pdf.setFillColor(239, 243, 236);
+      pdf.roundedRect(
+        margin,
+        y,
+        contentWidth,
+        19,
+        2,
+        2,
+        "F"
+      );
 
-  pdf.setFillColor(239, 243, 236);
-  pdf.roundedRect(
-    margin,
-    y,
-    contentWidth,
-    19,
-    2,
-    2,
-    "F"
-  );
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(7.5);
+      pdf.setTextColor(...colors.muted);
 
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(7.5);
-  pdf.setTextColor(...colors.muted);
+      const notice = pdf.splitTextToSize(
+        "This document contains the transaction details recorded in your PeriFi account at the time of generation.",
+        contentWidth - 12
+      );
 
-  const notice = pdf.splitTextToSize(
-    "This document contains the transaction details recorded in your PeriFi account at the time of generation.",
-    contentWidth - 12
-  );
+      pdf.text(notice, margin + 6, y + 8);
 
-  pdf.text(notice, margin + 6, y + 8);
+      /* Page footers */
 
-  /* ---------------------------------------------------------
-     PAGE FOOTERS
-  --------------------------------------------------------- */
+      const totalPages = pdf.internal.getNumberOfPages();
 
-  const totalPages = pdf.internal.getNumberOfPages();
+      for (let page = 1; page <= totalPages; page++) {
+        pdf.setPage(page);
+        drawFooter();
+      }
 
-  for (let page = 1; page <= totalPages; page++) {
-    pdf.setPage(page);
-    drawFooter();
-  }
+      /* Download */
 
-  /* ---------------------------------------------------------
-     DOWNLOAD FILE
-  --------------------------------------------------------- */
+      const safeReference = String(reference)
+        .replace(/[^a-zA-Z0-9-_]/g, "_")
+        .slice(0, 40);
 
-  const safeReference = String(reference)
-    .replace(/[^a-zA-Z0-9-_]/g, "_")
-    .slice(0, 40);
+      const safeId = String(tx.id)
+        .replace(/[^a-zA-Z0-9-_]/g, "_");
 
-  const safeId = String(tx.id)
-    .replace(/[^a-zA-Z0-9-_]/g, "_");
+      pdf.save(
+        `PeriFi-Receipt-${safeId}-${safeReference}.pdf`
+      );
+    });
+  </script>
 
-  pdf.save(
-    `PeriFi-Receipt-${safeId}-${safeReference}.pdf`
-  );
-});
+  <%- include("../partial/pwa-scripts") %>
 
-
-
-
-</script>
-<%- include("../partial/pwa-scripts") %>
 </body>
 </html>
