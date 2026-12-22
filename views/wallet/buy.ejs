@@ -1,578 +1,811 @@
 
 <!DOCTYPE html>
 <html lang="en" data-theme="<%= currentUser?.theme_preference || 'dark' %>">
-  <head>
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>PeriFi | Add Funds</title>
 
   <link rel="stylesheet" href="/css/global.css">
   <link rel="stylesheet" href="/css/wallet-navigation.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
   <style>
-    * {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: "Inter", sans-serif;
-}
-
-:root {
-  --buy-accent: #b5f36b;
-  --buy-panel: var(--wallet-panel, var(--bg-card));
-  --buy-border: var(--wallet-border, var(--border-color));
-}
-
-.deposit-page {
-  width: min(1250px, calc(100% - 40px));
-  margin: 38px auto 60px;
-}
-
-.page-heading {
-  margin-bottom: 26px;
-}
-
-.page-heading h1 {
-  margin: 0 0 9px;
-  font-size: 30px;
-  font-weight: 750;
-  letter-spacing: -0.8px;
-}
-
-.page-heading p {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.deposit-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(270px, 0.85fr);
-  gap: 22px;
-  align-items: start;
-}
-
-.deposit-panel,
-.deposit-side-card {
-  background: var(--buy-panel);
-  border: 1px solid var(--buy-border);
-  border-radius: 20px;
-}
-
-.deposit-panel {
-  min-width: 0;
-  padding: 26px;
-}
-
-.section-label {
-  display: block;
-  margin-bottom: 13px;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.payment-methods {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 28px;
-}
-
-.payment-method {
-  min-width: 0;
-  min-height: 125px;
-  padding: 17px 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 9px;
-  border: 1px solid var(--buy-border);
-  border-radius: 13px;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.2s, background 0.2s, transform 0.2s;
-}
-
-.payment-method:hover {
-  border-color: var(--buy-accent);
-  transform: translateY(-2px);
-}
-
-.payment-method.selected {
-  border-color: var(--buy-accent);
-  background: rgba(181, 243, 107, 0.09);
-  box-shadow: inset 0 0 0 1px rgba(181, 243, 107, 0.12);
-}
-
-.method-icon {
-  display: grid;
-  place-items: center;
-  width: 39px;
-  height: 39px;
-  border-radius: 11px;
-  background: rgba(181, 243, 107, 0.12);
-  font-size: 21px;
-}
-
-.method-name {
-  display: block;
-  font-size: 13px;
-  font-weight: 750;
-}
-
-.method-description {
-  display: block;
-  margin-top: 5px;
-  color: var(--text-secondary);
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-.form-group {
-  margin-bottom: 21px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 10px;
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.form-group select,
-.form-group input {
-  width: 100%;
-  min-height: 49px;
-  padding: 13px 14px;
-  border: 1px solid var(--buy-border);
-  border-radius: 11px;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 14px;
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.form-group select:focus,
-.form-group input:focus {
-  border-color: var(--buy-accent);
-  box-shadow: 0 0 0 3px rgba(181, 243, 107, 0.09);
-}
-
-.amount-input input {
-  min-height: 59px;
-  font-size: 22px;
-  font-weight: 750;
-}
-
-.input-hint {
-  margin-top: 8px;
-  color: var(--text-secondary);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.deposit-summary {
-  padding: 18px;
-  margin-bottom: 20px;
-  border: 1px solid var(--buy-border);
-  border-radius: 13px;
-  background: var(--bg-primary);
-}
-
-.summary-heading {
-  margin: 0 0 17px;
-  font-size: 13px;
-  font-weight: 750;
-}
-
-.summary-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 15px;
-  margin-bottom: 14px;
-  font-size: 13px;
-}
-
-.summary-row:last-child {
-  margin-bottom: 0;
-  padding-top: 13px;
-  border-top: 1px solid var(--buy-border);
-}
-
-.summary-row span:first-child {
-  color: var(--text-secondary);
-}
-
-.summary-row span:last-child {
-  text-align: right;
-  overflow-wrap: anywhere;
-  font-weight: 600;
-}
-
-.confirm-button {
-  width: 100%;
-  min-height: 51px;
-  padding: 14px;
-  border: none;
-  border-radius: 11px;
-  background: var(--buy-accent);
-  color: #101510;
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: opacity 0.2s, transform 0.2s;
-}
-
-.confirm-button:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-.confirm-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.page-message {
-  display: none;
-  padding: 13px 14px;
-  margin-bottom: 18px;
-  border-radius: 10px;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.page-message.error {
-  display: block;
-  color: #ff9999;
-  background: rgba(255, 70, 70, 0.08);
-  border: 1px solid rgba(255, 70, 70, 0.25);
-}
-
-.page-message.success {
-  display: block;
-  color: var(--buy-accent);
-  background: rgba(181, 243, 107, 0.08);
-  border: 1px solid rgba(181, 243, 107, 0.25);
-}
-
-.pin-confirmation {
-  display: none;
-  padding: 20px;
-  margin-bottom: 20px;
-  border: 1px solid var(--buy-border);
-  border-radius: 13px;
-  background: var(--bg-primary);
-}
-
-.pin-confirmation h3 {
-  margin: 0 0 8px;
-  font-size: 16px;
-}
-
-.pin-confirmation p {
-  margin: 0 0 18px;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.pin-confirmation input {
-  width: 100%;
-  min-height: 52px;
-  padding: 13px;
-  border: 1px solid var(--buy-border);
-  border-radius: 11px;
-  background: var(--buy-panel);
-  color: var(--text-primary);
-  font-size: 20px;
-  letter-spacing: 8px;
-  text-align: center;
-  outline: none;
-}
-
-.pin-confirmation input:focus {
-  border-color: var(--buy-accent);
-}
-
-.pin-actions {
-  display: flex;
-  gap: 11px;
-  margin-top: 16px;
-}
-
-.pin-actions button {
-  flex: 1;
-  min-height: 46px;
-  padding: 12px;
-  border-radius: 10px;
-  font-weight: 750;
-  cursor: pointer;
-}
-
-.pin-actions button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.cancel-pin-button {
-  border: 1px solid var(--buy-border);
-  background: transparent;
-  color: var(--text-primary);
-}
-
-.confirm-pin-button {
-  border: none;
-  background: var(--buy-accent);
-  color: #101510;
-}
-
-.deposit-notice {
-  display: flex;
-  gap: 11px;
-  padding: 15px;
-  margin-top: 20px;
-  border: 1px solid rgba(181, 243, 107, 0.2);
-  border-radius: 12px;
-  background: rgba(181, 243, 107, 0.06);
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.notice-icon {
-  flex-shrink: 0;
-  font-size: 17px;
-}
-
-.deposit-notice strong {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--text-primary);
-  font-size: 12px;
-}
-
-/* Right-side information panel */
-
-.deposit-side {
-  display: grid;
-  gap: 16px;
-}
-
-.deposit-side-card {
-  padding: 22px;
-}
-
-.side-card-icon {
-  display: grid;
-  place-items: center;
-  width: 43px;
-  height: 43px;
-  margin-bottom: 16px;
-  border-radius: 13px;
-  background: rgba(181, 243, 107, 0.12);
-  color: var(--buy-accent);
-  font-size: 20px;
-}
-
-.deposit-side-card h2 {
-  margin: 0 0 9px;
-  font-size: 16px;
-}
-
-.deposit-side-card > p {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.deposit-steps {
-  display: grid;
-  gap: 18px;
-  margin-top: 21px;
-}
-
-.deposit-step {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.step-number {
-  display: grid;
-  place-items: center;
-  width: 27px;
-  height: 27px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: rgba(181, 243, 107, 0.13);
-  color: var(--buy-accent);
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.step-content strong {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 12px;
-}
-
-.step-content span {
-  display: block;
-  color: var(--text-secondary);
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-.deposit-security {
-  border-color: rgba(181, 243, 107, 0.2);
-}
-
-.deposit-security .side-card-icon {
-  background: rgba(181, 243, 107, 0.12);
-}
-
-/* Deposit status toast */
-
-.deposit-toast {
-  position: fixed !important;
-  top: 24px !important;
-  right: 24px !important;
-  z-index: 999999 !important;
-  width: min(360px, calc(100% - 32px));
-  padding: 16px;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  background: var(--buy-panel);
-  border: 1px solid var(--buy-border);
-  border-radius: 14px;
-  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.25);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-15px);
-  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
-}
-
-.deposit-toast.show {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0);
-}
-
-.toast-icon {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: rgba(181, 243, 107, 0.13);
-  color: #8bdc45;
-  font-weight: bold;
-}
-
-.toast-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.toast-title {
-  margin-bottom: 5px;
-  color: var(--text-primary);
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.toast-message {
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 900px) {
-  .deposit-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .deposit-side {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 600px) {
-  .deposit-page {
-    width: min(100% - 28px, 1250px);
-    margin: 25px auto 40px;
-  }
-
-  .page-heading h1 {
-    font-size: 25px;
-  }
-
-  .deposit-panel {
-    padding: 18px;
-    border-radius: 16px;
-  }
-
-  .payment-methods {
-    grid-template-columns: 1fr;
-    gap: 9px;
-  }
-
-  .payment-method {
-    min-height: 75px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 12px 14px;
-  }
-
-  .method-icon {
-    flex-shrink: 0;
-  }
-
-  .deposit-side {
-    grid-template-columns: 1fr;
-  }
-
-  .deposit-side-card {
-    padding: 19px;
-  }
-
-  .pin-actions {
-    flex-direction: column;
-  }
-
-  .deposit-toast {
-    top: 15px !important;
-    right: 16px !important;
-  }
-}
+    * { box-sizing: border-box; }
+
+    :root {
+      --buy-accent: #b5f36b;
+      --buy-panel: var(--wallet-panel, var(--bg-card));
+      --buy-border: var(--wallet-border, var(--border-color));
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: "Inter", sans-serif;
+    }
+
+    .deposit-page {
+      width: min(1250px, calc(100% - 40px));
+      margin: 38px auto 60px;
+    }
+
+    .page-heading { margin-bottom: 26px; }
+
+    .page-heading h1 {
+      margin: 0 0 9px;
+      font-size: 30px;
+      font-weight: 750;
+      letter-spacing: -.8px;
+    }
+
+    .page-heading p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .deposit-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(270px, .85fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .deposit-panel,
+    .deposit-side-card {
+      background: var(--buy-panel);
+      border: 1px solid var(--buy-border);
+      border-radius: 20px;
+    }
+
+    .deposit-panel {
+      min-width: 0;
+      padding: 26px;
+    }
+
+    .section-label {
+      display: block;
+      margin-bottom: 13px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .payment-methods {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .payment-method {
+      min-width: 0;
+      min-height: 125px;
+      padding: 17px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 9px;
+      border: 1px solid var(--buy-border);
+      border-radius: 13px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .2s, background .2s, transform .2s;
+    }
+
+    .payment-method:hover {
+      border-color: var(--buy-accent);
+      transform: translateY(-2px);
+    }
+
+    .payment-method.selected {
+      border-color: var(--buy-accent);
+      background: rgba(181,243,107,.09);
+      box-shadow: inset 0 0 0 1px rgba(181,243,107,.12);
+    }
+
+    .method-icon {
+      display: grid;
+      place-items: center;
+      width: 39px;
+      height: 39px;
+      border-radius: 11px;
+      background: rgba(181,243,107,.12);
+      font-size: 21px;
+    }
+
+    .method-name {
+      display: block;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .method-description {
+      display: block;
+      margin-top: 5px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .form-group { margin-bottom: 21px; }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .form-group select,
+    .form-group input {
+      width: 100%;
+      min-height: 49px;
+      padding: 13px 14px;
+      border: 1px solid var(--buy-border);
+      border-radius: 11px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .form-group select:focus,
+    .form-group input:focus {
+      border-color: var(--buy-accent);
+      box-shadow: 0 0 0 3px rgba(181,243,107,.09);
+    }
+
+    .amount-input input {
+      min-height: 59px;
+      font-size: 22px;
+      font-weight: 750;
+    }
+
+    .input-hint {
+      margin-top: 8px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .deposit-summary {
+      padding: 18px;
+      margin-bottom: 20px;
+      border: 1px solid var(--buy-border);
+      border-radius: 13px;
+      background: var(--bg-primary);
+    }
+
+    .summary-heading {
+      margin: 0 0 17px;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 15px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .summary-row:last-child {
+      margin-bottom: 0;
+      padding-top: 13px;
+      border-top: 1px solid var(--buy-border);
+    }
+
+    .summary-row span:first-child { color: var(--text-secondary); }
+
+    .summary-row span:last-child {
+      text-align: right;
+      overflow-wrap: anywhere;
+      font-weight: 600;
+    }
+
+    .confirm-button {
+      width: 100%;
+      min-height: 51px;
+      padding: 14px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--buy-accent);
+      color: #101510;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity .2s, transform .2s;
+    }
+
+    .confirm-button:hover:not(:disabled) { transform: translateY(-1px); }
+
+    .confirm-button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .page-message {
+      display: none;
+      padding: 13px 14px;
+      margin-bottom: 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .page-message.error {
+      display: block;
+      color: #ff9999;
+      background: rgba(255,70,70,.08);
+      border: 1px solid rgba(255,70,70,.25);
+    }
+
+    .page-message.success {
+      display: block;
+      color: var(--buy-accent);
+      background: rgba(181,243,107,.08);
+      border: 1px solid rgba(181,243,107,.25);
+    }
+
+    .deposit-notice {
+      display: flex;
+      gap: 11px;
+      padding: 15px;
+      margin-top: 20px;
+      border: 1px solid rgba(181,243,107,.2);
+      border-radius: 12px;
+      background: rgba(181,243,107,.06);
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .notice-icon { flex-shrink: 0; font-size: 17px; }
+
+    .deposit-notice strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+      font-size: 12px;
+    }
+
+    .deposit-side { display: grid; gap: 16px; }
+
+    .deposit-side-card { padding: 22px; }
+
+    .side-card-icon {
+      display: grid;
+      place-items: center;
+      width: 43px;
+      height: 43px;
+      margin-bottom: 16px;
+      border-radius: 13px;
+      background: rgba(181,243,107,.12);
+      color: var(--buy-accent);
+      font-size: 20px;
+    }
+
+    .deposit-side-card h2 {
+      margin: 0 0 9px;
+      font-size: 16px;
+    }
+
+    .deposit-side-card > p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .deposit-steps {
+      display: grid;
+      gap: 18px;
+      margin-top: 21px;
+    }
+
+    .deposit-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .step-number {
+      display: grid;
+      place-items: center;
+      width: 27px;
+      height: 27px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: rgba(181,243,107,.13);
+      color: var(--buy-accent);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .step-content strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+
+    .step-content span {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .deposit-security { border-color: rgba(181,243,107,.2); }
+
+    /* Toast */
+
+    .deposit-toast {
+      position: fixed !important;
+      top: 24px !important;
+      right: 24px !important;
+      z-index: 999999 !important;
+      width: min(360px, calc(100% - 32px));
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--buy-panel);
+      border: 1px solid var(--buy-border);
+      border-radius: 14px;
+      box-shadow: 0 10px 35px rgba(0,0,0,.25);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-15px);
+      transition: opacity .3s ease, transform .3s ease, visibility .3s ease;
+    }
+
+    .deposit-toast.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .toast-icon {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(181,243,107,.13);
+      color: #8bdc45;
+      font-weight: bold;
+    }
+
+    .toast-content { flex: 1; min-width: 0; }
+
+    .toast-title {
+      margin-bottom: 5px;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .toast-message {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    /* =====================================================
+       STANDARD PERIFI TRANSACTION PIN MODAL
+    ===================================================== */
+
+    .pin-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0,0,0,.76);
+      backdrop-filter: blur(9px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+
+    .pin-overlay.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .pin-dialog {
+      position: relative;
+      width: min(410px, 100%);
+      padding: 30px;
+      border: 1px solid var(--buy-border);
+      border-radius: 23px;
+      background: var(--buy-panel);
+      color: var(--text-primary);
+      text-align: center;
+      box-shadow: 0 25px 80px rgba(0,0,0,.4);
+      transform: translateY(15px) scale(.97);
+      transition: transform .25s ease;
+    }
+
+    .pin-overlay.is-open .pin-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .pin-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 35px;
+      height: 35px;
+      padding: 0;
+      border: 1px solid var(--buy-border);
+      border-radius: 10px;
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      font-size: 21px;
+      cursor: pointer;
+    }
+
+    .pin-modal-icon {
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 5px auto 19px;
+      border-radius: 18px;
+      background: rgba(181,243,107,.12);
+      color: var(--buy-accent);
+      font-size: 24px;
+    }
+
+    .pin-eyebrow {
+      display: block;
+      color: var(--buy-accent);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.7px;
+      margin-bottom: 11px;
+    }
+
+    .pin-dialog h2 {
+      margin: 0 0 9px;
+      font-size: 21px;
+    }
+
+    .pin-description {
+      margin: 0 0 24px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .pin-input-wrap {
+      position: relative;
+      margin-bottom: 9px;
+    }
+
+    .pin-input-wrap input {
+      width: 100%;
+      height: 59px;
+      padding: 12px 52px 12px 15px;
+      border: 1px solid var(--buy-border);
+      border-radius: 13px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      text-align: center;
+      font-size: 25px;
+      font-weight: 750;
+      letter-spacing: 13px;
+      outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .pin-input-wrap input:focus {
+      border-color: var(--buy-accent);
+      box-shadow: 0 0 0 3px rgba(181,243,107,.1);
+    }
+
+    .pin-input-wrap input::placeholder {
+      color: var(--text-secondary);
+      opacity: .45;
+      letter-spacing: 8px;
+    }
+
+    .toggle-pin {
+      position: absolute;
+      top: 50%;
+      right: 13px;
+      transform: translateY(-50%);
+      padding: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .pin-hint {
+      margin: 0 0 17px;
+      color: var(--text-secondary);
+      font-size: 10px;
+    }
+
+    .pin-status {
+      display: none;
+      padding: 11px;
+      margin-bottom: 14px;
+      border-radius: 9px;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .pin-status.error {
+      display: block;
+      color: #ff8585;
+      background: rgba(239,68,68,.1);
+      border: 1px solid rgba(239,68,68,.2);
+    }
+
+    .confirm-pin-button {
+      width: 100%;
+      min-height: 49px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--buy-accent);
+      color: #111b0b;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .confirm-pin-button:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .confirm-pin-button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .cancel-pin-button {
+      width: 100%;
+      margin-top: 9px;
+      padding: 10px;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .cancel-pin-button:disabled,
+    .pin-close:disabled { opacity: .5; cursor: not-allowed; }
+
+    .pin-security-footer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      margin-top: 19px;
+      padding-top: 16px;
+      border-top: 1px solid var(--buy-border);
+      color: var(--text-secondary);
+      font-size: 10px;
+    }
+
+    .pin-security-footer i { color: var(--buy-accent); }
+
+    /* =====================================================
+       TRANSACTION SUCCESS MODAL
+    ===================================================== */
+
+    .success-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000001;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(0,0,0,.78);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+
+    .success-overlay.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .success-dialog {
+      width: min(440px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 30px;
+      border: 1px solid var(--buy-border);
+      border-radius: 23px;
+      background: var(--buy-panel);
+      color: var(--text-primary);
+      text-align: center;
+      box-shadow: 0 25px 80px rgba(0,0,0,.4);
+      transform: translateY(16px) scale(.97);
+      transition: transform .25s ease;
+    }
+
+    .success-overlay.is-open .success-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .success-check {
+      width: 70px;
+      height: 70px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: rgba(181,243,107,.13);
+      color: var(--buy-accent);
+      font-size: 30px;
+      animation: successPop .45s ease both;
+    }
+
+    .success-check i {
+      animation: checkAppear .35s .15s ease both;
+    }
+
+    @keyframes successPop {
+      from { opacity: 0; transform: scale(.65); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes checkAppear {
+      from { opacity: 0; transform: scale(.4) rotate(-25deg); }
+      to { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    .success-eyebrow {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--buy-accent);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.7px;
+    }
+
+    .success-dialog h2 {
+      margin: 0 0 9px;
+      font-size: 22px;
+    }
+
+    .success-description {
+      margin: 0 0 22px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .success-details {
+      padding: 15px;
+      margin-bottom: 20px;
+      border: 1px solid var(--buy-border);
+      border-radius: 13px;
+      background: var(--bg-primary);
+      text-align: left;
+    }
+
+    .success-detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--buy-border);
+      font-size: 12px;
+    }
+
+    .success-detail-row:first-child { padding-top: 0; }
+    .success-detail-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    .success-detail-row span {
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .success-detail-row strong {
+      text-align: right;
+      overflow-wrap: anywhere;
+      font-weight: 700;
+    }
+
+    .success-done-button {
+      width: 100%;
+      min-height: 49px;
+      padding: 13px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--buy-accent);
+      color: #111b0b;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .success-done-button:hover { filter: brightness(1.06); }
+
+    @media (max-width: 900px) {
+      .deposit-layout { grid-template-columns: minmax(0,1fr); }
+      .deposit-side { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .deposit-page {
+        width: min(100% - 28px,1250px);
+        margin: 25px auto 40px;
+      }
+
+      .page-heading h1 { font-size: 25px; }
+      .deposit-panel { padding: 18px; border-radius: 16px; }
+      .payment-methods { grid-template-columns: 1fr; gap: 9px; }
+
+      .payment-method {
+        min-height: 75px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 12px 14px;
+      }
+
+      .method-icon { flex-shrink: 0; }
+      .deposit-side { grid-template-columns: 1fr; }
+      .deposit-side-card { padding: 19px; }
+      .deposit-toast { top: 15px !important; right: 16px !important; }
+
+      .pin-dialog {
+        padding: 27px 21px 22px;
+        border-radius: 20px;
+      }
+
+      .pin-dialog h2 { font-size: 19px; }
+      .pin-input-wrap input { height: 56px; font-size: 23px; }
+      .confirm-pin-button { min-height: 51px; }
+
+      .success-dialog {
+        padding: 25px 20px;
+        border-radius: 20px;
+      }
+
+      .success-dialog h2 { font-size: 20px; }
+    }
   </style>
+
   <%- include("../partial/pwa-head") %>
 </head>
 
-    <body>
-
+<body>
   <div class="deposit-toast" id="depositToast" role="status" aria-live="polite">
     <div class="toast-icon" id="toastIcon">✓</div>
-
     <div class="toast-content">
       <div class="toast-title" id="toastTitle">Deposit successful</div>
       <div class="toast-message" id="toastMessage"></div>
@@ -582,69 +815,44 @@ body {
   <%- include('../partial/wallet-navigation', { activePage: 'buy' }) %>
 
   <main class="deposit-page">
-
     <section class="page-heading">
       <h1>Add Funds</h1>
-      <p>
-        Add funds to your PeriFi wallet using your preferred funding method.
-      </p>
+      <p>Add funds to your PeriFi wallet using your preferred funding method.</p>
     </section>
 
     <div class="deposit-layout">
-
-      <!-- Main funding form -->
       <section class="deposit-panel">
-
-        <form id="depositForm">
-
+        <form id="depositForm" novalidate>
           <span class="section-label">Choose payment method</span>
 
           <div class="payment-methods">
-
-            <button
-              type="button"
-              class="payment-method selected"
-              data-method="bank_transfer"
-            >
+            <button type="button" class="payment-method selected" data-method="bank_transfer" aria-pressed="true">
               <span class="method-icon">🏦</span>
-
               <span>
                 <span class="method-name">Bank Transfer</span>
                 <span class="method-description">Bank funding</span>
               </span>
             </button>
 
-            <button
-              type="button"
-              class="payment-method"
-              data-method="card"
-            >
+            <button type="button" class="payment-method" data-method="card" aria-pressed="false">
               <span class="method-icon">💳</span>
-
               <span>
                 <span class="method-name">Card Payment</span>
                 <span class="method-description">Card funding</span>
               </span>
             </button>
 
-            <button
-              type="button"
-              class="payment-method"
-              data-method="crypto"
-            >
+            <button type="button" class="payment-method" data-method="crypto" aria-pressed="false">
               <span class="method-icon">₿</span>
-
               <span>
                 <span class="method-name">Crypto Deposit</span>
                 <span class="method-description">Crypto funding</span>
               </span>
             </button>
-
           </div>
 
           <div class="form-group">
             <label for="walletId">Select wallet</label>
-
             <select id="walletId" required>
               <option value="">Loading wallets...</option>
             </select>
@@ -652,25 +860,22 @@ body {
 
           <div class="form-group">
             <label for="amount">Amount to add</label>
-
             <div class="amount-input">
               <input
                 type="number"
                 id="amount"
-                min="0.000000000001"
+                min="0"
                 step="any"
                 placeholder="0.00"
                 required
               >
             </div>
-
             <div class="input-hint" id="amountHint">
               Enter the amount you want to add.
             </div>
           </div>
 
           <div class="deposit-summary">
-
             <h3 class="summary-heading">Deposit summary</h3>
 
             <div class="summary-row">
@@ -687,94 +892,38 @@ body {
               <span>Deposit amount</span>
               <span id="summaryAmount">0</span>
             </div>
-
           </div>
 
-          <div id="pageMessage" class="page-message"></div>
+          <div id="pageMessage" class="page-message" role="alert" aria-live="polite"></div>
 
-          <div class="pin-confirmation" id="pinConfirmation">
-
-            <h3>Confirm your deposit</h3>
-
-            <p>
-              Enter your six-digit Transaction PIN to authorize
-              this deposit.
-            </p>
-
-            <div class="form-group">
-              <label for="transactionPin">Transaction PIN</label>
-
-              <input
-                type="password"
-                id="transactionPin"
-                inputmode="numeric"
-                maxlength="6"
-                pattern="[0-9]{6}"
-                autocomplete="off"
-                placeholder="••••••"
-              >
-            </div>
-
-            <div class="pin-actions">
-
-              <button
-                type="button"
-                class="cancel-pin-button"
-                id="cancelPinButton"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="submit"
-                class="confirm-pin-button"
-                id="confirmPinButton"
-              >
-                Confirm Deposit
-              </button>
-
-            </div>
-
-          </div>
-
-          <button type="submit" class="confirm-button" id="confirmButton">
+          <button type="submit" class="confirm-button" id="confirmButton" disabled>
             Continue
           </button>
-
         </form>
 
         <div class="deposit-notice">
           <span class="notice-icon">ⓘ</span>
-
           <div>
             <strong>PeriFi funding notice</strong>
-            This is an internal PeriFi balance simulation. No actual bank
-            transfer, card charge, or blockchain transaction takes place.
-            The selected method records how you chose to fund your wallet.
+            This records a funding entry in your PeriFi wallet. No actual bank transfer,
+            card charge, or blockchain transaction takes place. The selected method
+            records how you chose to fund your wallet.
           </div>
         </div>
-
       </section>
 
-      <!-- Supporting information -->
       <aside class="deposit-side">
-
         <section class="deposit-side-card">
-
           <div class="side-card-icon">↗</div>
-
           <h2>Fund your wallet</h2>
-
           <p>
-            Choose how you want to add funds, select the wallet you want
-            to credit, and enter your preferred amount.
+            Choose how you want to add funds, select the wallet you want to credit,
+            and enter your preferred amount.
           </p>
 
           <div class="deposit-steps">
-
             <div class="deposit-step">
               <span class="step-number">1</span>
-
               <div class="step-content">
                 <strong>Choose a method</strong>
                 <span>Select bank transfer, card payment, or crypto deposit.</span>
@@ -783,7 +932,6 @@ body {
 
             <div class="deposit-step">
               <span class="step-number">2</span>
-
               <div class="step-content">
                 <strong>Select your wallet</strong>
                 <span>Choose the PeriFi wallet you want to fund.</span>
@@ -792,36 +940,157 @@ body {
 
             <div class="deposit-step">
               <span class="step-number">3</span>
-
               <div class="step-content">
                 <strong>Confirm your deposit</strong>
                 <span>Review the details and authorize with your Transaction PIN.</span>
               </div>
             </div>
-
           </div>
-
         </section>
 
         <section class="deposit-side-card deposit-security">
-
           <div class="side-card-icon">⌑</div>
-
           <h2>Transaction security</h2>
-
           <p>
-            Your six-digit Transaction PIN is required before a deposit
-            can be recorded. Always review your selected wallet and amount
-            before confirming.
+            Your six-digit Transaction PIN is required before a deposit can be recorded.
+            Always review your selected wallet and amount before confirming.
           </p>
-
         </section>
-
       </aside>
-
     </div>
-
   </main>
+
+  <!-- Standard transaction PIN modal -->
+
+  <div class="pin-overlay" id="pinOverlay" aria-hidden="true">
+    <section
+      class="pin-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pinTitle"
+      aria-describedby="pinDescription"
+    >
+      <button
+        type="button"
+        class="pin-close"
+        id="closePinButton"
+        aria-label="Close PIN popup"
+      >
+        &times;
+      </button>
+
+      <div class="pin-modal-icon">
+        <i class="fas fa-shield-alt"></i>
+      </div>
+
+      <span class="pin-eyebrow">SECURE AUTHORIZATION</span>
+
+      <h2 id="pinTitle">Enter your transaction PIN</h2>
+
+      <p class="pin-description" id="pinDescription">
+        Enter your six-digit PIN to continue with this transaction.
+      </p>
+
+      <div class="pin-input-wrap">
+        <input
+          type="password"
+          id="transactionPin"
+          inputmode="numeric"
+          maxlength="6"
+          pattern="[0-9]{6}"
+          autocomplete="off"
+          placeholder="••••••"
+          aria-label="Six-digit transaction PIN"
+        >
+
+        <button
+          type="button"
+          class="toggle-pin"
+          id="togglePinButton"
+          aria-label="Show PIN"
+        >
+          <i class="fas fa-eye"></i>
+        </button>
+      </div>
+
+      <p class="pin-hint">Enter all six digits</p>
+
+      <div id="pinStatus" class="pin-status" role="alert" aria-live="polite"></div>
+
+      <button type="button" class="confirm-pin-button" id="confirmPinButton">
+        Continue
+        <i class="fas fa-arrow-right"></i>
+      </button>
+
+      <button type="button" class="cancel-pin-button" id="cancelPinButton">
+        Cancel transaction
+      </button>
+
+      <div class="pin-security-footer">
+        <i class="fas fa-lock"></i>
+        Your PIN is used only to authorize this transaction.
+      </div>
+    </section>
+  </div>
+
+  <!-- Successful transaction modal -->
+
+  <div
+    class="success-overlay"
+    id="successOverlay"
+    aria-hidden="true"
+  >
+    <section
+      class="success-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="successTitle"
+      aria-describedby="successDescription"
+    >
+      <div class="success-check">
+        <i class="fas fa-check"></i>
+      </div>
+
+      <span class="success-eyebrow">PERIFI TRANSACTION</span>
+
+      <h2 id="successTitle">Transaction Successful</h2>
+
+      <p class="success-description" id="successDescription">
+        Your deposit has been successfully recorded in your PeriFi wallet.
+      </p>
+
+      <div class="success-details">
+        <div class="success-detail-row">
+          <span>Transaction type</span>
+          <strong>Wallet deposit</strong>
+        </div>
+
+        <div class="success-detail-row">
+          <span>Payment method</span>
+          <strong id="successMethod">Bank Transfer</strong>
+        </div>
+
+        <div class="success-detail-row">
+          <span>Wallet</span>
+          <strong id="successWallet">--</strong>
+        </div>
+
+        <div class="success-detail-row">
+          <span>Amount added</span>
+          <strong id="successAmount">--</strong>
+        </div>
+
+        <div class="success-detail-row" id="successReferenceRow" hidden>
+          <span>Reference</span>
+          <strong id="successReference"></strong>
+        </div>
+      </div>
+
+      <button type="button" class="success-done-button" id="successDoneButton">
+        Done
+      </button>
+    </section>
+  </div>
 
   <script>
     const walletSelect = document.getElementById("walletId");
@@ -836,17 +1105,39 @@ body {
     const confirmButton = document.getElementById("confirmButton");
     const pageMessage = document.getElementById("pageMessage");
 
-    const pinConfirmation = document.getElementById("pinConfirmation");
+    const pinOverlay = document.getElementById("pinOverlay");
     const transactionPinInput = document.getElementById("transactionPin");
+    const pinStatus = document.getElementById("pinStatus");
+
     const cancelPinButton = document.getElementById("cancelPinButton");
+    const closePinButton = document.getElementById("closePinButton");
     const confirmPinButton = document.getElementById("confirmPinButton");
+    const togglePinButton = document.getElementById("togglePinButton");
+
+    const successOverlay = document.getElementById("successOverlay");
+    const successDoneButton = document.getElementById("successDoneButton");
+
+    const successMethod = document.getElementById("successMethod");
+    const successWallet = document.getElementById("successWallet");
+    const successAmount = document.getElementById("successAmount");
+    const successReferenceRow = document.getElementById("successReferenceRow");
+    const successReference = document.getElementById("successReference");
 
     const depositToast = document.getElementById("depositToast");
     const toastTitle = document.getElementById("toastTitle");
     const toastMessage = document.getElementById("toastMessage");
     const toastIcon = document.getElementById("toastIcon");
 
-    let toastTimeout;
+    const paymentMethods = {
+      bank_transfer: "Bank Transfer",
+      card: "Card Payment",
+      crypto: "Crypto Deposit"
+    };
+
+    let selectedMethod = "bank_transfer";
+    let userWallets = [];
+    let toastTimeout = null;
+    let isSubmitting = false;
 
     function showToast(message, type = "success") {
       clearTimeout(toastTimeout);
@@ -864,17 +1155,7 @@ body {
       }, 4500);
     }
 
-    const paymentMethods = {
-      bank_transfer: "Bank Transfer",
-      card: "Card Payment",
-      crypto: "Crypto Deposit"
-    };
-
-    let selectedMethod = "bank_transfer";
-    let userWallets = [];
-    let pinStepVisible = false;
-
-    function showMessage(message, type) {
+    function showMessage(message, type = "error") {
       pageMessage.textContent = message;
       pageMessage.className = `page-message ${type}`;
     }
@@ -884,54 +1165,116 @@ body {
       pageMessage.className = "page-message";
     }
 
+    function showPinError(message) {
+      pinStatus.textContent = message;
+      pinStatus.className = "pin-status error";
+    }
+
+    function clearPinError() {
+      pinStatus.textContent = "";
+      pinStatus.className = "pin-status";
+    }
+
     function getSelectedWallet() {
       return userWallets.find(
         wallet => String(wallet.id) === walletSelect.value
       );
     }
 
+    function getWalletDecimals(wallet) {
+      const value = Number(wallet?.decimal_places);
+
+      return Number.isInteger(value) && value >= 0 && value <= 18
+        ? value
+        : 8;
+    }
+
     function updateSummary() {
       const wallet = getSelectedWallet();
 
-      summaryMethod.textContent = paymentMethods[selectedMethod];
+      summaryMethod.textContent =
+        paymentMethods[selectedMethod] || "Bank Transfer";
+
       summaryWallet.textContent = wallet
-        ? `${wallet.name} (${wallet.symbol} · ${wallet.network})`
+        ? `${wallet.name} (${wallet.symbol} · ${wallet.network || "Wallet"})`
         : "Not selected";
 
       summaryAmount.textContent = wallet
         ? `${amountInput.value || "0"} ${wallet.symbol}`
         : amountInput.value || "0";
+
+      confirmButton.disabled =
+        !wallet ||
+        !amountInput.value ||
+        !Number.isFinite(Number(amountInput.value)) ||
+        Number(amountInput.value) <= 0 ||
+        isSubmitting;
     }
 
-    
-function updateDecimalPrecision() {
-  const wallet = getSelectedWallet();
+    function updateDecimalPrecision() {
+      const wallet = getSelectedWallet();
 
-  if (!wallet) return;
+      if (!wallet) {
+        amountInput.removeAttribute("max");
+        amountHint.textContent =
+          "Select a wallet, then enter the amount you want to add.";
 
-  const decimals = Number(wallet.decimal_places);
+        updateSummary();
+        return;
+      }
 
-  // Allow decimal input without browser step-mismatch errors.
-  amountInput.step = "any";
+      const decimals = getWalletDecimals(wallet);
 
-  amountInput.placeholder = decimals > 0
-    ? `0.${"0".repeat(Math.min(decimals, 2))}`
-    : "0";
+      amountInput.step = decimals === 0
+        ? "1"
+        : `0.${"0".repeat(Math.max(0, decimals - 1))}1`;
 
-  amountHint.textContent =
-    `Maximum ${decimals} decimal places for ${wallet.symbol}.`;
+      amountInput.placeholder = decimals > 0
+        ? `0.${"0".repeat(Math.min(decimals, 2))}`
+        : "0";
 
-  updateSummary();
-}
+      amountHint.textContent =
+        `Maximum ${decimals} decimal places for ${wallet.symbol}.`;
 
+      updateSummary();
+    }
+
+    async function readResponse(response) {
+      const text = await response.text();
+
+      let result;
+
+      try {
+        result = text ? JSON.parse(text) : {};
+      } catch {
+        throw new Error(
+          "The server returned an unexpected response. Please try again."
+        );
+      }
+
+      return result;
+    }
 
     async function loadWallets() {
+      confirmButton.disabled = true;
+
       try {
-        const response = await fetch("/api/wallet/balances");
-        const result = await response.json();
+        const response = await fetch("/api/wallet/balances", {
+          method: "GET",
+          headers: { "Accept": "application/json" },
+          cache: "no-store"
+        });
+
+        const result = await readResponse(response);
 
         if (!response.ok || !result.success) {
           throw new Error(result.message || "Unable to load wallets.");
+        }
+
+        if (!Array.isArray(result.wallets)) {
+          throw new Error(
+            "Wallet information could not be loaded. Please refresh the page."
+          );
         }
 
         userWallets = result.wallets;
@@ -944,7 +1287,7 @@ function updateDecimalPrecision() {
 
           option.value = wallet.id;
           option.textContent =
-            `${wallet.name} (${wallet.symbol} · ${wallet.network})`;
+            `${wallet.name} (${wallet.symbol} · ${wallet.network || "Wallet"})`;
 
           walletSelect.appendChild(option);
         });
@@ -953,9 +1296,12 @@ function updateDecimalPrecision() {
           walletSelect.innerHTML =
             '<option value="">No wallets available</option>';
 
-          confirmButton.disabled = true;
           showMessage("Create a wallet before adding funds.", "error");
+        } else {
+          clearMessage();
         }
+
+        updateDecimalPrecision();
 
       } catch (error) {
         console.error("Wallet loading error:", error);
@@ -963,18 +1309,117 @@ function updateDecimalPrecision() {
         walletSelect.innerHTML =
           '<option value="">Unable to load wallets</option>';
 
-        confirmButton.disabled = true;
-        showMessage(error.message, "error");
+        showMessage(error.message || "Unable to load wallets.", "error");
       }
+
+      updateSummary();
+    }
+
+    function openPinPopup() {
+      if (isSubmitting) return;
+
+      clearMessage();
+      clearPinError();
+
+      transactionPinInput.value = "";
+      transactionPinInput.type = "password";
+
+      togglePinButton.innerHTML =
+        '<i class="fas fa-eye"></i>';
+
+      togglePinButton.setAttribute("aria-label", "Show PIN");
+
+      pinOverlay.classList.add("is-open");
+      pinOverlay.setAttribute("aria-hidden", "false");
+
+      document.body.style.overflow = "hidden";
+
+      setTimeout(() => transactionPinInput.focus(), 150);
+    }
+
+    function closePinPopup() {
+      if (isSubmitting) return;
+
+      pinOverlay.classList.remove("is-open");
+      pinOverlay.setAttribute("aria-hidden", "true");
+
+      transactionPinInput.value = "";
+      transactionPinInput.type = "password";
+
+      clearPinError();
+
+      togglePinButton.innerHTML =
+        '<i class="fas fa-eye"></i>';
+
+      togglePinButton.setAttribute("aria-label", "Show PIN");
+
+      document.body.style.overflow = "";
+    }
+
+    function openSuccessModal(details) {
+      successMethod.textContent = details.method;
+      successWallet.textContent = details.wallet;
+      successAmount.textContent = details.amount;
+
+      if (details.reference) {
+        successReference.textContent = details.reference;
+        successReferenceRow.hidden = false;
+      } else {
+        successReference.textContent = "";
+        successReferenceRow.hidden = true;
+      }
+
+      successOverlay.classList.add("is-open");
+      successOverlay.setAttribute("aria-hidden", "false");
+
+      document.body.style.overflow = "hidden";
+
+      setTimeout(() => successDoneButton.focus(), 150);
+    }
+
+    function closeSuccessModal() {
+      successOverlay.classList.remove("is-open");
+      successOverlay.setAttribute("aria-hidden", "true");
+
+      document.body.style.overflow = "";
+    }
+
+    function validateDeposit() {
+      const wallet = getSelectedWallet();
+      const rawAmount = amountInput.value.trim();
+      const amount = Number(rawAmount);
+
+      if (!wallet) return "Please select a wallet.";
+
+      if (!rawAmount || !Number.isFinite(amount) || amount <= 0) {
+        return "Enter a valid amount greater than zero.";
+      }
+
+      const decimals = getWalletDecimals(wallet);
+      const enteredDecimals = rawAmount.split(".")[1]?.length || 0;
+
+      if (enteredDecimals > decimals) {
+        return `This wallet supports a maximum of ${decimals} decimal places.`;
+      }
+
+      if (!paymentMethods[selectedMethod]) {
+        return "Please choose a payment method.";
+      }
+
+      return null;
     }
 
     document.querySelectorAll(".payment-method").forEach(button => {
       button.addEventListener("click", () => {
+        if (isSubmitting) return;
+
         document.querySelectorAll(".payment-method").forEach(item => {
           item.classList.remove("selected");
+          item.setAttribute("aria-pressed", "false");
         });
 
         button.classList.add("selected");
+        button.setAttribute("aria-pressed", "true");
 
         selectedMethod = button.dataset.method;
 
@@ -984,70 +1429,77 @@ function updateDecimalPrecision() {
     });
 
     walletSelect.addEventListener("change", () => {
+      if (isSubmitting) return;
+
       clearMessage();
       updateDecimalPrecision();
     });
 
-    amountInput.addEventListener("input", updateSummary);
+    amountInput.addEventListener("input", () => {
+      if (isSubmitting) return;
 
-    depositForm.addEventListener("submit", async event => {
+      clearMessage();
+      updateSummary();
+    });
+
+    depositForm.addEventListener("submit", event => {
       event.preventDefault();
+
+      if (isSubmitting) return;
 
       clearMessage();
 
-      const wallet = getSelectedWallet();
-      const amount = amountInput.value;
+      const validationError = validateDeposit();
 
-      if (!wallet) {
-        showMessage("Please select a wallet.", "error");
+      if (validationError) {
+        showMessage(validationError, "error");
         return;
       }
 
-      if (!amount || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
-        showMessage("Enter a valid amount greater than zero.", "error");
+      openPinPopup();
+    });
+
+    confirmPinButton.addEventListener("click", async () => {
+      if (isSubmitting) return;
+
+      const validationError = validateDeposit();
+
+      if (validationError) {
+        closePinPopup();
+        showMessage(validationError, "error");
         return;
       }
 
-      const decimals = Number(wallet.decimal_places);
-      const enteredDecimals = amount.split(".")[1]?.length || 0;
-
-      if (enteredDecimals > decimals) {
-        showMessage(
-          `This wallet supports a maximum of ${decimals} decimal places.`,
-          "error"
-        );
-        return;
-      }
-
-      // Show PIN confirmation before processing.
-      if (!pinStepVisible) {
-        pinStepVisible = true;
-
-        pinConfirmation.style.display = "block";
-        confirmButton.style.display = "none";
-
-        transactionPinInput.focus();
-
-        return;
-      }
-
-      const pin = transactionPinInput.value;
+      const pin = transactionPinInput.value.trim();
 
       if (!/^\d{6}$/.test(pin)) {
-        showMessage("Enter your six-digit Transaction PIN.", "error");
+        showPinError("Please enter your complete 6-digit PIN.");
         transactionPinInput.focus();
         return;
       }
+
+      const wallet = getSelectedWallet();
+      const amount = amountInput.value.trim();
+      const method = paymentMethods[selectedMethod];
+
+      isSubmitting = true;
 
       confirmPinButton.disabled = true;
       cancelPinButton.disabled = true;
-      confirmPinButton.textContent = "Processing...";
+      closePinButton.disabled = true;
+      confirmButton.disabled = true;
+
+      confirmPinButton.innerHTML =
+        '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+      clearPinError();
 
       try {
         const response = await fetch("/api/wallet/deposit", {
           method: "POST",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "Accept": "application/json"
           },
           body: JSON.stringify({
             walletId: wallet.id,
@@ -1057,71 +1509,146 @@ function updateDecimalPrecision() {
           })
         });
 
-        const result = await response.json();
+        const result = await readResponse(response);
 
         if (!response.ok || !result.success) {
           throw new Error(result.message || "Deposit failed.");
         }
 
-        pageMessage.textContent = "";
-        pageMessage.className = "page-message";
+        // Close PIN popup after confirmed backend success.
+        pinOverlay.classList.remove("is-open");
+        pinOverlay.setAttribute("aria-hidden", "true");
+
+        transactionPinInput.value = "";
+        transactionPinInput.type = "password";
+
+        togglePinButton.innerHTML =
+          '<i class="fas fa-eye"></i>';
+
+        clearPinError();
+        amountInput.value = "";
+        clearMessage();
+        updateSummary();
+
+        // Use a reference only when the backend actually supplies one.
+        const reference =
+          result.deposit?.reference ||
+          result.deposit?.transaction?.reference ||
+          result.transaction?.reference ||
+          null;
+
+        // Update the displayed wallet balance when supplied by the backend.
+        if (result.deposit?.balance !== undefined) {
+          const updatedBalance = Number(result.deposit.balance);
+
+          if (Number.isFinite(updatedBalance)) {
+            wallet.balance = updatedBalance;
+          }
+        }
+
+        // Show the success modal without redirecting or refreshing the page.
+        openSuccessModal({
+          method,
+          wallet: `${wallet.name} (${wallet.symbol})`,
+          amount: `${amount} ${wallet.symbol}`,
+          reference
+        });
 
         showToast(
-          `Successfully deposited ${amount} ${wallet.symbol} into your PeriFi wallet.`
+          `Successfully deposited ${amount} ${wallet.symbol} into your PeriFi wallet.`,
+          "success"
         );
-
-        amountInput.value = "";
-        transactionPinInput.value = "";
-
-        pinConfirmation.style.display = "none";
-        confirmButton.style.display = "block";
-
-        pinStepVisible = false;
-
-        updateSummary();
 
       } catch (error) {
         console.error("Deposit error:", error);
 
-        showMessage(error.message, "error");
+        const message =
+          error.message || "Deposit failed. Please try again.";
+
+        // Keep the PIN popup open so the user can correct their PIN
+        // or retry after a server-side error.
+        showPinError(message);
 
         transactionPinInput.value = "";
-
-        if (error.message.includes("locked")) {
-          pinConfirmation.style.display = "none";
-          confirmButton.style.display = "block";
-          pinStepVisible = false;
-        } else {
-          transactionPinInput.focus();
-        }
+        transactionPinInput.focus();
 
       } finally {
+        isSubmitting = false;
+
         confirmPinButton.disabled = false;
         cancelPinButton.disabled = false;
-        confirmPinButton.textContent = "Confirm Deposit";
+        closePinButton.disabled = false;
+
+        confirmPinButton.innerHTML =
+          'Continue <i class="fas fa-arrow-right"></i>';
+
+        updateSummary();
       }
     });
 
-    cancelPinButton.addEventListener("click", () => {
-      pinConfirmation.style.display = "none";
-      confirmButton.style.display = "block";
+    cancelPinButton.addEventListener("click", closePinPopup);
+    closePinButton.addEventListener("click", closePinPopup);
 
-      transactionPinInput.value = "";
+    pinOverlay.addEventListener("click", event => {
+      if (event.target === pinOverlay) {
+        closePinPopup();
+      }
+    });
 
-      pinStepVisible = false;
+    togglePinButton.addEventListener("click", () => {
+      const shouldShow = transactionPinInput.type === "password";
 
-      clearMessage();
+      transactionPinInput.type = shouldShow ? "text" : "password";
+
+      togglePinButton.innerHTML = shouldShow
+        ? '<i class="fas fa-eye-slash"></i>'
+        : '<i class="fas fa-eye"></i>';
+
+      togglePinButton.setAttribute(
+        "aria-label",
+        shouldShow ? "Hide PIN" : "Show PIN"
+      );
+
+      transactionPinInput.focus();
+    });
+
+    transactionPinInput.addEventListener("input", () => {
+      transactionPinInput.value =
+        transactionPinInput.value.replace(/\D/g, "").slice(0, 6);
+
+      clearPinError();
+    });
+
+    transactionPinInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        confirmPinButton.click();
+      }
+    });
+
+    successDoneButton.addEventListener("click", closeSuccessModal);
+
+    successOverlay.addEventListener("click", event => {
+      if (event.target === successOverlay) {
+        closeSuccessModal();
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+
+      if (pinOverlay.classList.contains("is-open")) {
+        closePinPopup();
+      }
+
+      if (successOverlay.classList.contains("is-open")) {
+        closeSuccessModal();
+      }
     });
 
     loadWallets();
   </script>
 
-
-
-
-<%- include("../partial/pwa-scripts") %>
+  <%- include("../partial/pwa-scripts") %>
 </body>
 </html>
-
-
-

@@ -4,18 +4,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>PeriFi | Sell Crypto</title>
 
   <link rel="stylesheet" href="/css/global.css">
   <link rel="stylesheet" href="/css/wallet-navigation.css">
 
-  
 <style>
-
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   min-height: 100vh;
@@ -26,13 +21,13 @@ body {
 
 :root {
   --sell-accent: #b5f36b;
-  --sell-accent-soft: rgba(181, 243, 107, .12);
-  --sell-panel: var(--wallet-panel, var(--bg-card));
-  --sell-border: var(--wallet-border, var(--border-color));
+  --sell-accent-soft: rgba(181,243,107,.12);
+  --sell-panel: var(--wallet-panel,var(--bg-card));
+  --sell-border: var(--wallet-border,var(--border-color));
 }
 
 .sell-page {
-  width: min(1250px, 100%);
+  width: min(1250px,100%);
   margin: 0 auto;
   padding: 30px 24px 55px;
 }
@@ -47,7 +42,7 @@ body {
 
 .page-heading h1 {
   margin: 0 0 9px;
-  font-size: clamp(25px, 3vw, 32px);
+  font-size: clamp(25px,3vw,32px);
   font-weight: 750;
   letter-spacing: -.8px;
 }
@@ -83,13 +78,12 @@ body {
 
 .sell-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(270px, .75fr);
+  grid-template-columns: minmax(0,1.4fr) minmax(270px,.75fr);
   align-items: start;
   gap: 20px;
 }
 
-.sell-card,
-.sell-info-card {
+.sell-card,.sell-info-card {
   min-width: 0;
   background: var(--sell-panel);
   border: 1px solid var(--sell-border);
@@ -106,28 +100,22 @@ body {
   margin-bottom: 11px;
 }
 
-.card-heading {
-  margin-bottom: 25px;
-}
+.card-heading { margin-bottom: 25px; }
 
-.card-heading h2,
-.sell-info-card h2 {
+.card-heading h2,.sell-info-card h2 {
   font-size: 18px;
   font-weight: 700;
   margin: 0 0 8px;
 }
 
-.card-heading p,
-.sell-info-card p {
+.card-heading p,.sell-info-card p {
   color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.7;
   margin: 0;
 }
 
-.field {
-  margin-bottom: 21px;
-}
+.field { margin-bottom: 21px; }
 
 .field label {
   display: block;
@@ -137,8 +125,7 @@ body {
   color: var(--text-secondary);
 }
 
-.field select,
-.field input {
+.field select,.field input {
   width: 100%;
   min-height: 48px;
   padding: 13px 14px;
@@ -151,16 +138,12 @@ body {
   transition: .2s ease;
 }
 
-.field select:focus,
-.field input:focus {
+.field select:focus,.field input:focus {
   border-color: var(--sell-accent);
-  box-shadow: 0 0 0 3px rgba(181, 243, 107, .09);
+  box-shadow: 0 0 0 3px rgba(181,243,107,.09);
 }
 
-.field input:disabled {
-  opacity: .55;
-  cursor: not-allowed;
-}
+.field input:disabled { opacity: .55; cursor: not-allowed; }
 
 .field small {
   display: block;
@@ -233,7 +216,7 @@ body {
   padding: 15px;
   border-radius: 12px;
   background: var(--sell-accent-soft);
-  border: 1px solid rgba(181, 243, 107, .2);
+  border: 1px solid rgba(181,243,107,.2);
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.8;
@@ -259,10 +242,7 @@ body {
   transform: translateY(-1px);
 }
 
-.primary-btn:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
+.primary-btn:disabled { opacity: .45; cursor: not-allowed; }
 
 .message {
   display: none;
@@ -277,65 +257,138 @@ body {
 .message.error {
   display: block;
   color: #ff8585;
-  background: rgba(255, 100, 100, .1);
-  border: 1px solid rgba(255, 100, 100, .3);
+  background: rgba(255,100,100,.1);
+  border: 1px solid rgba(255,100,100,.3);
 }
 
 .message.success {
   display: block;
   color: #65d995;
-  background: rgba(60, 180, 110, .1);
-  border: 1px solid rgba(60, 180, 110, .3);
+  background: rgba(60,180,110,.1);
+  border: 1px solid rgba(60,180,110,.3);
 }
 
-.pin-panel {
+/* Standard PeriFi PIN authorization */
+
+.pin-panel,.success-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
   display: none;
-  margin-top: 22px;
-  padding: 21px;
-  border: 1px solid var(--sell-border);
-  border-radius: 14px;
-  background: var(--bg-primary);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0,0,0,.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
-.pin-panel h3 {
+.pin-panel.is-open,.success-overlay.is-open { display: flex; }
+
+.pin-dialog,.success-dialog {
+  width: min(100%,420px);
+  padding: 28px;
+  border: 1px solid var(--sell-border);
+  border-radius: 20px;
+  background: var(--sell-panel);
+  box-shadow: 0 24px 80px rgba(0,0,0,.4);
+  animation: modalAppear .2s ease-out;
+}
+
+@keyframes modalAppear {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.pin-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 17px;
+  border-radius: 14px;
+  background: var(--sell-accent-soft);
+  color: var(--sell-accent);
+  font-size: 21px;
+}
+
+.pin-eyebrow {
+  display: block;
+  color: var(--sell-accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
+}
+
+.pin-dialog h3 {
   margin: 0 0 8px;
-  font-size: 16px;
+  font-size: 19px;
   color: var(--text-primary);
 }
 
-.pin-panel p {
+.pin-dialog p {
+  margin: 0 0 20px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
-.pin-panel input {
+.pin-input-wrap { position: relative; margin-bottom: 9px; }
+
+.pin-dialog input {
   width: 100%;
-  min-height: 52px;
-  padding: 14px;
-  border-radius: 11px;
+  min-height: 54px;
+  padding: 13px 55px 13px 16px;
   border: 1px solid var(--sell-border);
-  background: var(--sell-panel);
+  border-radius: 12px;
+  outline: none;
+  background: var(--bg-primary);
   color: var(--text-primary);
   text-align: center;
-  letter-spacing: 9px;
-  font-size: 20px;
-  margin: 10px 0 15px;
+  letter-spacing: 10px;
+  font-size: 22px;
 }
 
-.pin-panel input:focus {
+.pin-dialog input:focus {
   border-color: var(--sell-accent);
-  outline: none;
+  box-shadow: 0 0 0 3px rgba(181,243,107,.1);
 }
 
-.pin-actions {
-  display: flex;
-  gap: 10px;
+.pin-visibility-btn {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 8px;
 }
 
-.cancel-btn,
-.confirm-btn {
-  min-height: 45px;
+.pin-hint {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 11px;
+  margin: 9px 0 17px;
+}
+
+.pin-error {
+  display: none;
+  margin: 0 0 14px;
+  color: #ff8585;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pin-error.show { display: block; }
+
+.pin-actions { display: flex; gap: 10px; }
+
+.cancel-btn,.confirm-btn {
+  min-height: 46px;
   padding: 12px;
   border-radius: 10px;
   cursor: pointer;
@@ -351,37 +404,131 @@ body {
   color: var(--text-primary);
 }
 
-.cancel-btn:hover {
-  background: var(--sell-panel);
-}
+.cancel-btn:hover { background: var(--bg-primary); }
 
 .confirm-btn {
   flex: 2;
-  border: none;
+  border: 0;
   background: var(--sell-accent);
   color: #101809;
 }
 
-.confirm-btn:hover:not(:disabled) {
+.confirm-btn:hover:not(:disabled) { background: #c8ff83; }
+.confirm-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.pin-security-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-top: 1px solid var(--sell-border);
+  margin-top: 20px;
+  padding-top: 15px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* Transaction success modal */
+
+.success-dialog { text-align: center; }
+
+.success-check {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: rgba(101,217,149,.13);
+  border: 1px solid rgba(101,217,149,.35);
+  color: #65d995;
+  font-size: 36px;
+  animation: successPop .45s ease-out;
+}
+
+@keyframes successPop {
+  0% { opacity: 0; transform: scale(.5); }
+  65% { transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.success-eyebrow {
+  display: block;
+  color: #65d995;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  margin-bottom: 10px;
+}
+
+.success-dialog h2 {
+  margin: 0 0 9px;
+  font-size: 22px;
+  color: var(--text-primary);
+}
+
+.success-description {
+  margin: 0 0 23px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.success-details {
+  padding: 17px;
+  margin-bottom: 22px;
+  border: 1px solid var(--sell-border);
+  border-radius: 13px;
+  background: var(--bg-primary);
+  text-align: left;
+}
+
+.success-detail {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+  font-size: 12px;
+}
+
+.success-detail:last-child { margin-bottom: 0; }
+
+.success-detail span { color: var(--text-secondary); }
+
+.success-detail strong {
+  color: var(--text-primary);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.success-detail.received strong {
+  color: var(--sell-accent);
+  font-size: 16px;
+}
+
+.success-done {
+  width: 100%;
+  min-height: 47px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--sell-accent);
+  color: #101809;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.success-done:hover {
   background: #c8ff83;
+  transform: translateY(-1px);
 }
 
-.confirm-btn:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
-
-.sell-info-card {
-  padding: 24px;
-}
-
-.sell-info-card h2 {
-  margin-bottom: 12px;
-}
-
-.sell-info-card p {
-  margin-bottom: 19px;
-}
+.sell-info-card { padding: 24px; }
+.sell-info-card h2 { margin-bottom: 12px; }
+.sell-info-card p { margin-bottom: 19px; }
 
 .sell-info-list {
   display: grid;
@@ -424,13 +571,8 @@ body {
   font-size: 12px;
 }
 
-.sell-detail:last-child {
-  margin-bottom: 0;
-}
-
-.sell-detail span {
-  color: var(--text-secondary);
-}
+.sell-detail:last-child { margin-bottom: 0; }
+.sell-detail span { color: var(--text-secondary); }
 
 .sell-detail strong {
   color: var(--text-primary);
@@ -450,8 +592,8 @@ body {
   font-size: 12px;
   font-weight: 750;
   display: none;
-  z-index: 9999;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, .2);
+  z-index: 11000;
+  box-shadow: 0 8px 30px rgba(0,0,0,.2);
 }
 
 .wallet-footer {
@@ -461,52 +603,28 @@ body {
   margin-top: 30px;
 }
 
-@media (max-width: 850px) {
-  .sell-layout {
-    grid-template-columns: 1fr;
-  }
+@media(max-width:850px) {
+  .sell-layout { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 600px) {
-  .sell-page {
-    padding: 23px 15px 40px;
-  }
-
-  .page-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .page-heading h1 {
-    font-size: 26px;
-  }
-
-  .sell-card,
-  .sell-info-card {
-    padding: 20px;
-    border-radius: 16px;
-  }
-
-  .price-info {
-    font-size: 12px;
-  }
-
-  .pin-actions {
-    flex-direction: column;
-  }
+@media(max-width:600px) {
+  .sell-page { padding: 23px 15px 40px; }
+  .page-heading { align-items: flex-start; flex-direction: column; }
+  .page-heading h1 { font-size: 26px; }
+  .sell-card,.sell-info-card { padding: 20px; border-radius: 16px; }
+  .price-info { font-size: 12px; }
+  .pin-dialog,.success-dialog { padding: 23px; }
+  .pin-actions { flex-direction: column-reverse; }
 }
-
 </style>
+
 <%- include("../partial/pwa-head") %>
 </head>
 
-
 <body>
-
   <%- include('../partial/wallet-navigation', { activePage: 'sell' }) %>
 
   <main class="sell-page">
-
     <header class="page-heading">
       <div>
         <h1>Sell Crypto</h1>
@@ -515,36 +633,25 @@ body {
           in your PeriFi USD wallet.
         </p>
       </div>
-
-      <a href="/wallets" class="secondary-btn">
-        ← My Wallets
-      </a>
+      <a href="/wallets" class="secondary-btn">← My Wallets</a>
     </header>
 
     <div class="sell-layout">
-
       <section class="sell-card">
-
         <div class="card-heading">
           <span class="card-eyebrow">SELL ASSETS</span>
           <h2>Convert Crypto to USD</h2>
-          <p>
-            Choose your crypto wallet and enter the amount you want to sell.
-          </p>
+          <p>Choose your crypto wallet and enter the amount you want to sell.</p>
         </div>
 
-        <div id="pageMessage" class="message"></div>
+        <div id="pageMessage" class="message" role="alert" aria-live="polite"></div>
 
         <div class="field">
           <label for="walletSelect">Select crypto wallet</label>
-
           <select id="walletSelect">
             <option value="">Loading wallets...</option>
           </select>
-
-          <small id="walletBalance">
-            Select a wallet to view its available balance.
-          </small>
+          <small id="walletBalance">Select a wallet to view its available balance.</small>
         </div>
 
         <div class="price-info">
@@ -554,45 +661,28 @@ body {
 
         <div class="field">
           <label for="amountInput">Amount to sell</label>
-
-          <input
-            type="number"
-            id="amountInput"
-            placeholder="0.00"
-            min="0"
-            step="any"
-            disabled
-          >
-
-          <small id="amountHint">
-            Choose a crypto wallet first.
-          </small>
+          <input type="number" id="amountInput" placeholder="0.00" min="0" step="any" disabled>
+          <small id="amountHint">Choose a crypto wallet first.</small>
         </div>
 
         <div class="summary">
-
           <h3>Sale Summary</h3>
-
           <div class="summary-row">
             <span>Asset</span>
             <strong id="summaryAsset">—</strong>
           </div>
-
           <div class="summary-row">
             <span>Amount to sell</span>
             <strong id="summaryAmount">0</strong>
           </div>
-
           <div class="summary-row">
             <span>Price per coin</span>
             <strong id="summaryPrice">$0.00</strong>
           </div>
-
           <div class="summary-row total">
             <span>You receive</span>
             <strong id="estimatedUsd">$0.00</strong>
           </div>
-
         </div>
 
         <div class="notice">
@@ -605,440 +695,622 @@ body {
         <button type="button" id="sellButton" class="primary-btn" disabled>
           Continue to Sell
         </button>
-
-        <div class="pin-panel" id="pinPanel">
-
-          <h3>Confirm Sale</h3>
-
-          <p>
-            Enter your 6-digit Transaction PIN to complete this sale.
-          </p>
-
-          <input
-            type="password"
-            id="pinInput"
-            maxlength="6"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            placeholder="••••••"
-            autocomplete="off"
-          >
-
-          <div class="pin-actions">
-
-            <button type="button" class="cancel-btn" id="cancelPin">
-              Cancel
-            </button>
-
-            <button type="button" class="confirm-btn" id="confirmSell">
-              Confirm Sale
-            </button>
-
-          </div>
-
-        </div>
-
       </section>
 
       <aside class="sell-info-card">
-
         <span class="card-eyebrow">SELLING INFORMATION</span>
-
         <h2>Before you sell</h2>
-
         <p>
           Review your wallet balance and estimated proceeds before
           confirming your transaction.
         </p>
 
         <ul class="sell-info-list">
-
-          <li>
-            <span class="info-dot"></span>
-            <span>
-              Select the cryptocurrency wallet you want to sell from.
-            </span>
-          </li>
-
-          <li>
-            <span class="info-dot"></span>
-            <span>
-              You cannot sell more than your available wallet balance.
-            </span>
-          </li>
-
-          <li>
-            <span class="info-dot"></span>
-            <span>
-              Your Transaction PIN is required to confirm the sale.
-            </span>
-          </li>
-
-          <li>
-            <span class="info-dot"></span>
-            <span>
-              The proceeds are credited to your PeriFi USD wallet.
-            </span>
-          </li>
-
+          <li><span class="info-dot"></span><span>Select the cryptocurrency wallet you want to sell from.</span></li>
+          <li><span class="info-dot"></span><span>You cannot sell more than your available wallet balance.</span></li>
+          <li><span class="info-dot"></span><span>Your Transaction PIN is required to confirm the sale.</span></li>
+          <li><span class="info-dot"></span><span>The proceeds are credited to your PeriFi USD wallet.</span></li>
         </ul>
 
         <div class="info-divider"></div>
-
-        <div class="sell-detail">
-          <span>Transaction type</span>
-          <strong>Crypto sale</strong>
-        </div>
-
-        <div class="sell-detail">
-          <span>Receive asset</span>
-          <strong>USD</strong>
-        </div>
-
-        <div class="sell-detail">
-          <span>Confirmation</span>
-          <strong>Transaction PIN</strong>
-        </div>
-
+        <div class="sell-detail"><span>Transaction type</span><strong>Crypto sale</strong></div>
+        <div class="sell-detail"><span>Receive asset</span><strong>USD</strong></div>
+        <div class="sell-detail"><span>Confirmation</span><strong>Transaction PIN</strong></div>
       </aside>
-
     </div>
 
-    <footer class="wallet-footer">
-      PeriFi · Your money, your control.
-    </footer>
-
+    <footer class="wallet-footer">PeriFi · Your money, your control.</footer>
   </main>
 
-  <div class="toast" id="toast"></div>
+  <!-- Transaction PIN -->
+  <div class="pin-panel" id="pinPanel" aria-hidden="true">
+    <section class="pin-dialog" role="dialog" aria-modal="true"
+      aria-labelledby="pinTitle" aria-describedby="pinDescription">
 
+      <div class="pin-icon" aria-hidden="true">⌑</div>
+      <span class="pin-eyebrow">SECURE AUTHORIZATION</span>
+
+      <h3 id="pinTitle">Enter your transaction PIN</h3>
+      <p id="pinDescription">
+        Enter your six-digit PIN to continue with this transaction.
+      </p>
+
+      <div class="pin-input-wrap">
+        <input
+          type="password"
+          id="pinInput"
+          maxlength="6"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          autocomplete="off"
+          placeholder="••••••"
+          aria-label="Six-digit Transaction PIN"
+        >
+        <button type="button" class="pin-visibility-btn"
+          id="togglePinVisibility" aria-label="Show PIN" aria-pressed="false">
+          Show
+        </button>
+      </div>
+
+      <small class="pin-hint">Enter all six digits</small>
+      <div class="pin-error" id="pinError" role="alert" aria-live="polite"></div>
+
+      <div class="pin-actions">
+        <button type="button" class="cancel-btn" id="cancelPin">Cancel transaction</button>
+        <button type="button" class="confirm-btn" id="confirmSell">Continue</button>
+      </div>
+
+      <div class="pin-security-footer">
+        <span aria-hidden="true">♢</span>
+        Your PIN is used only to authorize this transaction.
+      </div>
+    </section>
+  </div>
+
+  <!-- Transaction success -->
+  <div class="success-overlay" id="successOverlay" aria-hidden="true">
+    <section class="success-dialog" role="dialog" aria-modal="true"
+      aria-labelledby="successTitle" aria-describedby="successDescription">
+
+      <div class="success-check" aria-hidden="true">✓</div>
+      <span class="success-eyebrow">TRANSACTION COMPLETE</span>
+
+      <h2 id="successTitle">Transaction Successful</h2>
+      <p class="success-description" id="successDescription">
+        Your crypto sale has been completed successfully.
+      </p>
+
+      <div class="success-details">
+        <div class="success-detail">
+          <span>Asset sold</span>
+          <strong id="successAsset">—</strong>
+        </div>
+        <div class="success-detail">
+          <span>Amount sold</span>
+          <strong id="successAmount">—</strong>
+        </div>
+        <div class="success-detail received">
+          <span>USD received</span>
+          <strong id="successReceived">—</strong>
+        </div>
+        <div class="success-detail" id="successReferenceRow" hidden>
+          <span>Reference</span>
+          <strong id="successReference">—</strong>
+        </div>
+      </div>
+
+      <button type="button" class="success-done" id="successDone">Done</button>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-  const walletSelect = document.getElementById("walletSelect");
-  const amountInput = document.getElementById("amountInput");
-  const walletBalance = document.getElementById("walletBalance");
-  const amountHint = document.getElementById("amountHint");
-  const marketPrice = document.getElementById("marketPrice");
+"use strict";
 
-  const summaryAsset = document.getElementById("summaryAsset");
-  const summaryAmount = document.getElementById("summaryAmount");
-  const summaryPrice = document.getElementById("summaryPrice");
-  const estimatedUsd = document.getElementById("estimatedUsd");
+const walletSelect = document.getElementById("walletSelect");
+const amountInput = document.getElementById("amountInput");
+const walletBalance = document.getElementById("walletBalance");
+const amountHint = document.getElementById("amountHint");
+const marketPrice = document.getElementById("marketPrice");
 
-  const sellButton = document.getElementById("sellButton");
-  const pinPanel = document.getElementById("pinPanel");
-  const pinInput = document.getElementById("pinInput");
-  const confirmSell = document.getElementById("confirmSell");
-  const cancelPin = document.getElementById("cancelPin");
+const summaryAsset = document.getElementById("summaryAsset");
+const summaryAmount = document.getElementById("summaryAmount");
+const summaryPrice = document.getElementById("summaryPrice");
+const estimatedUsd = document.getElementById("estimatedUsd");
 
-  const pageMessage = document.getElementById("pageMessage");
-  const toast = document.getElementById("toast");
+const sellButton = document.getElementById("sellButton");
+const pinPanel = document.getElementById("pinPanel");
+const pinInput = document.getElementById("pinInput");
+const confirmSell = document.getElementById("confirmSell");
+const cancelPin = document.getElementById("cancelPin");
+const togglePinVisibility = document.getElementById("togglePinVisibility");
+const pinError = document.getElementById("pinError");
 
-  let wallets = [];
-  let marketPrices = [];
-  let selectedWallet = null;
-  let selectedPrice = null;
+const successOverlay = document.getElementById("successOverlay");
+const successDone = document.getElementById("successDone");
+const successAsset = document.getElementById("successAsset");
+const successAmount = document.getElementById("successAmount");
+const successReceived = document.getElementById("successReceived");
+const successReference = document.getElementById("successReference");
+const successReferenceRow = document.getElementById("successReferenceRow");
 
-  function formatMoney(value) {
-    return Number(value || 0).toLocaleString("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
+const pageMessage = document.getElementById("pageMessage");
+const toast = document.getElementById("toast");
+
+let wallets = [];
+let marketPrices = [];
+let selectedWallet = null;
+let selectedPrice = null;
+let isSubmitting = false;
+let toastTimer = null;
+
+function formatMoney(value) {
+  const number = Number(value);
+  return (Number.isFinite(number) ? number : 0).toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function formatNumber(value, decimals = 8) {
+  const number = Number(value);
+  const safeNumber = Number.isFinite(number) ? number : 0;
+  const safeDecimals = Number.isInteger(Number(decimals))
+    ? Math.min(18, Math.max(0, Number(decimals)))
+    : 8;
+
+  return safeNumber.toLocaleString("en-US", {
+    maximumFractionDigits: safeDecimals
+  });
+}
+
+function getWalletDecimals(wallet) {
+  const decimals = Number(wallet?.decimal_places);
+  return Number.isInteger(decimals) && decimals >= 0 && decimals <= 18
+    ? decimals
+    : 8;
+}
+
+function showMessage(message, type = "error") {
+  pageMessage.textContent = message;
+  pageMessage.className = `message ${type}`;
+}
+
+function clearMessage() {
+  pageMessage.textContent = "";
+  pageMessage.className = "message";
+}
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.style.display = "block";
+
+  if (toastTimer) clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+    toast.style.display = "none";
+    toastTimer = null;
+  }, 3500);
+}
+
+async function readResponse(response) {
+  try {
+    return await response.json();
+  } catch {
+    throw new Error("The server returned an invalid response. Please try again.");
+  }
+}
+
+function getSelectedWallet() {
+  return wallets.find(wallet => String(wallet.id) === walletSelect.value) || null;
+}
+
+function getCoinPrice(symbol) {
+  if (!symbol || !Array.isArray(marketPrices)) return null;
+
+  return marketPrices.find(coin =>
+    coin?.symbol &&
+    String(coin.symbol).toUpperCase() === String(symbol).toUpperCase()
+  ) || null;
+}
+
+function updateSummary() {
+  selectedWallet = getSelectedWallet();
+
+  if (!selectedWallet) {
+    selectedPrice = null;
+    sellButton.disabled = true;
+    return;
   }
 
-  function formatNumber(value, decimals = 8) {
-    return Number(value || 0).toLocaleString("en-US", {
-      maximumFractionDigits: decimals
-    });
+  selectedPrice = getCoinPrice(selectedWallet.symbol);
+
+  const amount = Number(amountInput.value);
+  const balance = Number(selectedWallet.balance);
+  const price = Number(selectedPrice?.price);
+
+  const validAmount = Number.isFinite(amount) && amount > 0;
+  const validBalance = Number.isFinite(balance) && balance >= 0;
+  const validPrice = Number.isFinite(price) && price > 0;
+  const estimated = validAmount && validPrice ? amount * price : 0;
+
+  summaryAsset.textContent = `${selectedWallet.name} (${selectedWallet.symbol})`;
+  summaryAmount.textContent =
+    `${formatNumber(validAmount ? amount : 0, getWalletDecimals(selectedWallet))} ${selectedWallet.symbol}`;
+  summaryPrice.textContent = formatMoney(validPrice ? price : 0);
+  estimatedUsd.textContent = formatMoney(estimated);
+  marketPrice.textContent = validPrice ? formatMoney(price) : "Unavailable";
+
+  sellButton.disabled =
+    isSubmitting ||
+    !validAmount ||
+    !validBalance ||
+    amount > balance ||
+    !validPrice;
+}
+
+function updateWalletDetails() {
+  selectedWallet = getSelectedWallet();
+  amountInput.value = "";
+  clearMessage();
+
+  if (!selectedWallet) {
+    amountInput.disabled = true;
+    amountInput.removeAttribute("max");
+    walletBalance.textContent = "Select a crypto wallet.";
+    amountHint.textContent = "Choose a wallet first.";
+    marketPrice.textContent = "—";
+    summaryAsset.textContent = "—";
+    summaryAmount.textContent = "0";
+    summaryPrice.textContent = "$0.00";
+    estimatedUsd.textContent = "$0.00";
+    sellButton.disabled = true;
+    return;
   }
 
-  function showMessage(message, type) {
-    pageMessage.textContent = message;
-    pageMessage.className = "message " + type;
+  const decimals = getWalletDecimals(selectedWallet);
+  const balance = Number(selectedWallet.balance);
+
+  amountInput.disabled = false;
+  amountInput.step = "any";
+  amountInput.placeholder = "0.00";
+  amountInput.max = Number.isFinite(balance) ? String(balance) : "0";
+
+  walletBalance.textContent =
+    `Available balance: ${formatNumber(balance, decimals)} ${selectedWallet.symbol}`;
+  amountHint.textContent = `Maximum ${decimals} decimal places.`;
+
+  updateSummary();
+}
+
+function openPinPopup() {
+  clearMessage();
+  pinError.textContent = "";
+  pinError.classList.remove("show");
+  pinInput.value = "";
+  pinInput.type = "password";
+
+  togglePinVisibility.textContent = "Show";
+  togglePinVisibility.setAttribute("aria-label", "Show PIN");
+  togglePinVisibility.setAttribute("aria-pressed", "false");
+
+  pinPanel.classList.add("is-open");
+  pinPanel.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+
+  setTimeout(() => pinInput.focus(), 50);
+}
+
+function closePinPopup() {
+  pinPanel.classList.remove("is-open");
+  pinPanel.setAttribute("aria-hidden", "true");
+
+  pinInput.value = "";
+  pinInput.type = "password";
+
+  togglePinVisibility.textContent = "Show";
+  togglePinVisibility.setAttribute("aria-label", "Show PIN");
+  togglePinVisibility.setAttribute("aria-pressed", "false");
+
+  pinError.textContent = "";
+  pinError.classList.remove("show");
+
+  if (!successOverlay.classList.contains("is-open")) {
+    document.body.style.overflow = "";
+  }
+}
+
+function showPinError(message) {
+  pinError.textContent = message;
+  pinError.classList.add("show");
+  pinInput.focus();
+}
+
+function openSuccessModal(sale, saleDetails) {
+  const soldAmount = sale?.sold?.amount ?? saleDetails.rawAmount;
+  const soldSymbol = sale?.sold?.symbol ?? saleDetails.wallet.symbol;
+  const receivedAmount = Number(sale?.received?.amount);
+
+  successAsset.textContent = soldSymbol;
+  successAmount.textContent =
+    `${formatNumber(soldAmount, getWalletDecimals(saleDetails.wallet))} ${soldSymbol}`;
+
+  successReceived.textContent = Number.isFinite(receivedAmount)
+    ? formatMoney(receivedAmount)
+    : "Confirmed";
+
+  // Only display a reference if the server actually returned one.
+  const reference =
+    sale?.reference ??
+    sale?.transaction?.reference ??
+    sale?.received?.reference ??
+    null;
+
+  successReferenceRow.hidden = !reference;
+  successReference.textContent = reference ? String(reference) : "";
+
+  successOverlay.classList.add("is-open");
+  successOverlay.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+
+  setTimeout(() => successDone.focus(), 50);
+}
+
+function closeSuccessModal() {
+  successOverlay.classList.remove("is-open");
+  successOverlay.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+
+function validateSale() {
+  const wallet = getSelectedWallet();
+  const rawAmount = amountInput.value.trim();
+  const amount = Number(rawAmount);
+
+  if (!wallet || !rawAmount) {
+    throw new Error("Select a crypto wallet and enter an amount.");
   }
 
-  function clearMessage() {
-    pageMessage.textContent = "";
-    pageMessage.className = "message";
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new Error("Enter an amount greater than zero.");
   }
 
-  function showToast(message) {
-    toast.textContent = message;
-    toast.style.display = "block";
+  const balance = Number(wallet.balance);
 
-    setTimeout(() => {
-      toast.style.display = "none";
-    }, 3500);
+  if (!Number.isFinite(balance) || amount > balance) {
+    throw new Error("You do not have enough available crypto balance.");
   }
 
-  function getSelectedWallet() {
-    return wallets.find(
-      wallet => String(wallet.id) === walletSelect.value
-    );
+  const decimals = getWalletDecimals(wallet);
+  const decimalPart = rawAmount.split(".")[1] || "";
+
+  if (decimalPart.length > decimals) {
+    throw new Error(`This wallet supports a maximum of ${decimals} decimal places.`);
   }
 
-  function getCoinPrice(symbol) {
-    return marketPrices.find(
-      coin => coin.symbol.toUpperCase() === symbol.toUpperCase()
-    );
+  const price = getCoinPrice(wallet.symbol);
+
+  if (!price || !Number.isFinite(Number(price.price)) || Number(price.price) <= 0) {
+    throw new Error("Market price is unavailable. Please try again shortly.");
   }
 
-  function updateSummary() {
-    selectedWallet = getSelectedWallet();
+  return { wallet, amount, rawAmount };
+}
 
-    if (!selectedWallet) {
-      selectedPrice = null;
-      return;
+async function loadWallets() {
+  try {
+    const response = await fetch("/api/wallet/balances");
+    const data = await readResponse(response);
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Unable to load wallets.");
     }
 
-    selectedPrice = getCoinPrice(selectedWallet.symbol);
+    if (!Array.isArray(data.wallets)) {
+      throw new Error("Wallet information is unavailable. Please refresh the page.");
+    }
 
-    const amount = Number(amountInput.value);
-    const price = Number(selectedPrice?.price || 0);
+    wallets = data.wallets.filter(wallet =>
+      wallet &&
+      String(wallet.symbol || "").toUpperCase() !== "USD" &&
+      Number.isFinite(Number(wallet.balance)) &&
+      Number(wallet.balance) > 0
+    );
 
-    const estimated = amount > 0 && price > 0
-      ? amount * price
-      : 0;
+    walletSelect.innerHTML = '<option value="">Select a crypto wallet</option>';
 
-    summaryAsset.textContent =
-      `${selectedWallet.name} (${selectedWallet.symbol})`;
+    wallets.forEach(wallet => {
+      const option = document.createElement("option");
+      option.value = String(wallet.id);
+      option.textContent =
+        `${wallet.name || wallet.symbol} (${wallet.symbol}) — ${formatNumber(wallet.balance)} ${wallet.symbol}`;
+      walletSelect.appendChild(option);
+    });
 
-    summaryAmount.textContent =
-      `${formatNumber(amount)} ${selectedWallet.symbol}`;
+    if (!wallets.length) {
+      walletSelect.innerHTML = '<option value="">No crypto balance available</option>';
+    }
 
-    summaryPrice.textContent = formatMoney(price);
-    estimatedUsd.textContent = formatMoney(estimated);
+    updateWalletDetails();
+  } catch (error) {
+    wallets = [];
+    walletSelect.innerHTML = '<option value="">Unable to load wallets</option>';
+    updateWalletDetails();
+    showMessage(error.message || "Unable to load wallets.", "error");
+  }
+}
 
-    marketPrice.textContent = price > 0
-      ? formatMoney(price)
-      : "Unavailable";
+async function loadMarketPrices() {
+  try {
+    const response = await fetch("/api/market-prices");
+    const data = await readResponse(response);
 
-    sellButton.disabled =
-      !selectedPrice ||
-      !amountInput.value ||
-      amount <= 0 ||
-      amount > Number(selectedWallet.balance);
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Unable to load market prices.");
+    }
+
+    if (!Array.isArray(data.marketPrices)) {
+      throw new Error("Market price information is unavailable.");
+    }
+
+    marketPrices = data.marketPrices;
+    updateSummary();
+  } catch (error) {
+    marketPrices = [];
+    marketPrice.textContent = "Unavailable";
+    updateSummary();
+
+    showMessage(
+      error.message || "Unable to load current market prices. Please refresh the page.",
+      "error"
+    );
+  }
+}
+
+walletSelect.addEventListener("change", updateWalletDetails);
+amountInput.addEventListener("input", updateSummary);
+
+sellButton.addEventListener("click", () => {
+  try {
+    validateSale();
+    openPinPopup();
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+});
+
+cancelPin.addEventListener("click", () => {
+  if (!isSubmitting) closePinPopup();
+});
+
+togglePinVisibility.addEventListener("click", () => {
+  const showPin = pinInput.type === "password";
+
+  pinInput.type = showPin ? "text" : "password";
+  togglePinVisibility.textContent = showPin ? "Hide" : "Show";
+  togglePinVisibility.setAttribute("aria-label", showPin ? "Hide PIN" : "Show PIN");
+  togglePinVisibility.setAttribute("aria-pressed", String(showPin));
+
+  pinInput.focus();
+});
+
+pinInput.addEventListener("input", () => {
+  pinInput.value = pinInput.value.replace(/\D/g, "").slice(0, 6);
+  pinError.textContent = "";
+  pinError.classList.remove("show");
+});
+
+pinPanel.addEventListener("click", event => {
+  if (event.target === pinPanel && !isSubmitting) {
+    closePinPopup();
+  }
+});
+
+successDone.addEventListener("click", closeSuccessModal);
+
+successOverlay.addEventListener("click", event => {
+  if (event.target === successOverlay) closeSuccessModal();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    if (successOverlay.classList.contains("is-open")) {
+      closeSuccessModal();
+    } else if (pinPanel.classList.contains("is-open") && !isSubmitting) {
+      closePinPopup();
+    }
   }
 
-  function updateWalletDetails() {
-    selectedWallet = getSelectedWallet();
+  if (
+    event.key === "Enter" &&
+    pinPanel.classList.contains("is-open") &&
+    !isSubmitting
+  ) {
+    event.preventDefault();
+    confirmSell.click();
+  }
+});
 
+confirmSell.addEventListener("click", async () => {
+  if (isSubmitting) return;
+
+  const pin = pinInput.value.trim();
+
+  if (!/^\d{6}$/.test(pin)) {
+    return showPinError("Enter your 6-digit Transaction PIN.");
+  }
+
+  let saleDetails;
+
+  try {
+    saleDetails = validateSale();
+  } catch (error) {
+    closePinPopup();
+    showMessage(error.message, "error");
+    return;
+  }
+
+  isSubmitting = true;
+  confirmSell.disabled = true;
+  confirmSell.textContent = "Processing...";
+  sellButton.disabled = true;
+
+  try {
+    const response = await fetch("/api/wallet/sell", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify({
+        walletId: saleDetails.wallet.id,
+        amount: saleDetails.rawAmount,
+        pin
+      })
+    });
+
+    const data = await readResponse(response);
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Unable to complete sale.");
+    }
+
+    // The server confirmed the sale. Show success immediately.
+    closePinPopup();
     amountInput.value = "";
-    clearMessage();
-
-    if (!selectedWallet) {
-      amountInput.disabled = true;
-      walletBalance.textContent = "Select a crypto wallet.";
-      amountHint.textContent = "Choose a wallet first.";
-      marketPrice.textContent = "—";
-      summaryAsset.textContent = "—";
-      summaryAmount.textContent = "0";
-      summaryPrice.textContent = "$0.00";
-      estimatedUsd.textContent = "$0.00";
-      sellButton.disabled = true;
-      return;
-    }
-
-    const decimals = Number(selectedWallet.decimal_places || 8);
-
-    amountInput.disabled = false;
-    amountInput.step = "any";
-    amountInput.placeholder = "0.00";
-
-    amountInput.max = selectedWallet.balance;
-
-    walletBalance.textContent =
-      `Available balance: ${formatNumber(selectedWallet.balance, decimals)} ${selectedWallet.symbol}`;
-
-    amountHint.textContent =
-      `Maximum ${decimals} decimal places.`;
-
-    updateSummary();
-  }
-
-  async function loadWallets() {
-    try {
-      const response = await fetch("/api/wallet/balances");
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Unable to load wallets.");
-      }
-
-      wallets = data.wallets.filter(
-        wallet =>
-          wallet.symbol !== "USD" &&
-          Number(wallet.balance) > 0
-      );
-
-      walletSelect.innerHTML =
-        '<option value="">Select a crypto wallet</option>';
-
-      wallets.forEach(wallet => {
-        const option = document.createElement("option");
-
-        option.value = wallet.id;
-        option.textContent =
-          `${wallet.name} (${wallet.symbol}) — ${formatNumber(wallet.balance)} ${wallet.symbol}`;
-
-        walletSelect.appendChild(option);
-      });
-
-      if (!wallets.length) {
-        walletSelect.innerHTML =
-          '<option value="">No crypto balance available</option>';
-      }
-
-      updateWalletDetails();
-
-    } catch (error) {
-      showMessage(error.message, "error");
-    }
-  }
-
-  async function loadMarketPrices() {
-    try {
-      const response = await fetch("/api/market-prices");
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Unable to load market prices.");
-      }
-
-      marketPrices = data.marketPrices || [];
-
-      updateSummary();
-
-    } catch (error) {
-      marketPrice.textContent = "Unavailable";
-      showMessage(
-        "Unable to load current market prices. Please refresh the page.",
-        "error"
-      );
-    }
-  }
-
-  walletSelect.addEventListener("change", updateWalletDetails);
-
-  amountInput.addEventListener("input", updateSummary);
-
-  sellButton.addEventListener("click", () => {
-    selectedWallet = getSelectedWallet();
-
-    if (!selectedWallet || !amountInput.value) {
-      return showMessage("Select a wallet and enter an amount.", "error");
-    }
-
-    const amount = Number(amountInput.value);
-
-    if (!Number.isFinite(amount) || amount <= 0) {
-      return showMessage("Enter an amount greater than zero.", "error");
-    }
-
-    if (amount > Number(selectedWallet.balance)) {
-      return showMessage("You do not have enough available crypto balance.", "error");
-    }
-
-    const decimals = Number(selectedWallet.decimal_places || 8);
-
-    if (
-      amountInput.value.split(".")[1]?.length > decimals
-    ) {
-      return showMessage(
-        `This wallet supports a maximum of ${decimals} decimal places.`,
-        "error"
-      );
-    }
-
-    if (!selectedPrice || Number(selectedPrice.price) <= 0) {
-      return showMessage("Market price is unavailable.", "error");
-    }
 
     clearMessage();
-    pinInput.value = "";
-    pinPanel.style.display = "block";
-    pinInput.focus();
-  });
+    showToast("Crypto sale completed successfully!");
+    openSuccessModal(data.sale, saleDetails);
 
-  cancelPin.addEventListener("click", () => {
-    pinPanel.style.display = "none";
-    pinInput.value = "";
-  });
+    // Refresh balances without refreshing the browser page.
+    await loadWallets();
 
-  confirmSell.addEventListener("click", async () => {
-    const pin = pinInput.value;
-
-    if (!/^\d{6}$/.test(pin)) {
-      return showMessage("Enter your 6-digit Transaction PIN.", "error");
-    }
-
-    selectedWallet = getSelectedWallet();
-
-    confirmSell.disabled = true;
-    confirmSell.textContent = "Processing...";
-
-    try {
-      const response = await fetch("/api/wallet/sell", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          walletId: selectedWallet.id,
-          amount: amountInput.value,
-          pin
-        })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        if (data.locked) {
-          pinPanel.style.display = "none";
-        }
-
-        throw new Error(data.message || "Unable to complete sale.");
-      }
-
-      pinPanel.style.display = "none";
-      pinInput.value = "";
-
-      showMessage(
-        `Successfully sold ${data.sale.sold.amount} ${data.sale.sold.symbol} for ${formatMoney(data.sale.received.amount)}.`,
-        "success"
-      );
-
-      showToast("Crypto sale completed successfully!");
-
-      amountInput.value = "";
-
-      await loadWallets();
-
-    } catch (error) {
-      showMessage(error.message, "error");
-
-    } finally {
-      confirmSell.disabled = false;
-      confirmSell.textContent = "Confirm Sale";
-    }
-  });
-
-  async function initializeSellPage() {
-    await Promise.all([
-      loadWallets(),
-      loadMarketPrices()
-    ]);
-
+  } catch (error) {
+    closePinPopup();
+    showMessage(error.message || "Unable to complete sale. Please try again.", "error");
+  } finally {
+    isSubmitting = false;
+    confirmSell.disabled = false;
+    confirmSell.textContent = "Continue";
     updateSummary();
   }
+});
 
-  initializeSellPage();
+async function initializeSellPage() {
+  await Promise.all([loadWallets(), loadMarketPrices()]);
+  updateSummary();
+}
 
-  // Refresh displayed market prices periodically.
-  setInterval(loadMarketPrices, 120000);
+initializeSellPage();
+
+// Refresh displayed market prices every two minutes.
+setInterval(loadMarketPrices, 120000);
 </script>
+
 <%- include("../partial/pwa-scripts") %>
 </body>
 </html>

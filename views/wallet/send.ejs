@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" data-theme="<%= typeof currentUser !== 'undefined' ? (currentUser.theme_preference || 'dark') : 'dark' %>">
 <head>
@@ -8,678 +7,1119 @@
 
   <link rel="stylesheet" href="/css/global.css">
   <link rel="stylesheet" href="/css/wallet-navigation.css">
-   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  min-height: 100vh;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-}
-
-.wallet-page {
-  width: min(1250px, 100%);
-  margin: 0 auto;
-  padding: 28px 24px 55px;
-}
-
-.wallet-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 28px;
-}
-
-.wallet-heading h1 {
-  font-size: clamp(25px, 4vw, 32px);
-  margin: 0 0 7px;
-  font-weight: 750;
-  letter-spacing: -1px;
-}
-
-.wallet-heading p {
-  color: var(--text-secondary);
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-secondary);
-  text-decoration: none;
-  font-size: 13px;
-  margin-bottom: 20px;
-  transition: color .2s ease;
-}
-
-.back-link:hover {
-  color: #b5f36b;
-}
-
-.send-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.send-card,
-.send-side-card {
-  min-width: 0;
-  padding: 25px;
-  border: 1px solid var(--wallet-border, var(--border-color));
-  border-radius: 20px;
-  background: var(--wallet-panel, var(--bg-card));
-}
-
-.send-card-heading {
-  margin-bottom: 25px;
-}
-
-.send-card-heading h2 {
-  font-size: 18px;
-  margin-bottom: 7px;
-}
-
-.send-card-heading p {
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.field {
-  margin-bottom: 21px;
-}
-
-.field label {
-  display: block;
-  font-size: 12px;
-  font-weight: 650;
-  color: var(--text-secondary);
-  margin-bottom: 9px;
-}
-
-.field input,
-.field select {
-  width: 100%;
-  min-height: 48px;
-  padding: 13px 15px;
-  border-radius: 11px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  color: var(--text-primary);
-  outline: none;
-  font-size: 13px;
-  transition: border-color .2s ease, box-shadow .2s ease;
-}
-
-.field input:focus,
-.field select:focus {
-  border-color: #b5f36b;
-  box-shadow: 0 0 0 3px rgba(181, 243, 107, .10);
-}
-
-.field input::placeholder {
-  color: var(--text-secondary);
-  opacity: .7;
-}
-
-.recipient-input-row {
-  display: flex;
-  gap: 10px;
-}
-
-.recipient-input-row input {
-  flex: 1;
-  min-width: 0;
-}
-
-.scan-wallet-button {
-  width: auto;
-  min-width: 125px;
-  padding: 0 15px;
-  border: 1px solid rgba(181, 243, 107, .3);
-  border-radius: 11px;
-  background: rgba(181, 243, 107, .09);
-  color: #b5f36b;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.scan-wallet-button:hover {
-  background: rgba(181, 243, 107, .16);
-}
-
-.saved-address-link {
-  display: inline-flex;
-  margin-top: 11px;
-  color: #b5f36b;
-  font-size: 12px;
-  text-decoration: none;
-  font-weight: 650;
-}
-
-.saved-address-link:hover {
-  text-decoration: underline;
-}
-
-.send-info-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 23px;
-}
-
-.info-box {
-  min-width: 0;
-  padding: 15px;
-  border: 1px solid var(--border-color);
-  border-radius: 13px;
-  background: var(--bg-card);
-}
-
-.info-box span {
-  display: block;
-  color: var(--text-secondary);
-  font-size: 11px;
-  margin-bottom: 8px;
-}
-
-.info-box strong {
-  display: block;
-  color: #b5f36b;
-  font-size: 13px;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
-}
-
-.wallet-section {
-  border-top: 1px solid var(--border-color);
-  padding-top: 22px;
-  margin-top: 5px;
-}
-
-.wallet-section h3 {
-  font-size: 15px;
-  margin-bottom: 18px;
-}
-
-.status {
-  display: none;
-  padding: 13px 14px;
-  border-radius: 11px;
-  font-size: 12px;
-  line-height: 1.6;
-  margin-bottom: 17px;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-
-.status.success {
-  display: block;
-  background: rgba(34, 197, 94, .10);
-  border: 1px solid rgba(34, 197, 94, .25);
-  color: #22c55e;
-}
-
-.status.error {
-  display: block;
-  background: rgba(239, 68, 68, .10);
-  border: 1px solid rgba(239, 68, 68, .25);
-  color: #ef7777;
-}
-
-.status.info {
-  display: block;
-  background: rgba(59, 130, 246, .10);
-  border: 1px solid rgba(59, 130, 246, .25);
-  color: #60a5fa;
-}
-
-.send-button {
-  width: 100%;
-  min-height: 49px;
-  border: 0;
-  border-radius: 11px;
-  padding: 14px;
-  background: #b5f36b;
-  color: #111b0b;
-  font-size: 13px;
-  font-weight: 750;
-  cursor: pointer;
-  transition: .2s ease;
-}
-
-.send-button:hover:not(:disabled) {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-}
-
-.send-button:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-button:disabled {
-  cursor: not-allowed;
-}
-
-.send-side-card {
-  position: sticky;
-  top: 22px;
-}
-
-.side-card-icon {
-  width: 45px;
-  height: 45px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 14px;
-  background: rgba(181, 243, 107, .12);
-  color: #b5f36b;
-  font-size: 20px;
-  margin-bottom: 18px;
-}
-
-.send-side-card h3 {
-  font-size: 16px;
-  margin-bottom: 9px;
-}
-
-.send-side-card > p {
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.7;
-  margin-bottom: 21px;
-}
-
-.transfer-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.transfer-step {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-}
-
-.transfer-step-number {
-  width: 27px;
-  height: 27px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9px;
-  background: rgba(181, 243, 107, .12);
-  color: #b5f36b;
-  font-size: 11px;
-  font-weight: 750;
-}
-
-.transfer-step strong {
-  display: block;
-  font-size: 12px;
-  margin-bottom: 4px;
-}
-
-.transfer-step span {
-  display: block;
-  color: var(--text-secondary);
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-.simulation-warning {
-  margin-top: 20px;
-  padding: 15px;
-  border: 1px solid rgba(234, 179, 8, .25);
-  border-radius: 13px;
-  background: rgba(234, 179, 8, .07);
-  color: var(--text-secondary);
-  font-size: 11px;
-  line-height: 1.7;
-}
-
-.simulation-warning strong {
-  display: block;
-  color: #eab308;
-  font-size: 12px;
-  margin-bottom: 5px;
-}
-
-.footer {
-  text-align: center;
-  color: var(--text-secondary);
-  font-size: 11px;
-  margin-top: 28px;
-}
-
-/* QR scanner modal */
-
-.scanner-modal,
-.confirm-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
-  background: rgba(0, 0, 0, .78);
-  backdrop-filter: blur(8px);
-}
-
-.scanner-modal.hidden,
-.confirm-modal.hidden {
-  display: none;
-}
-
-.scanner-content,
-.confirm-modal-content {
-  width: 100%;
-  max-width: 440px;
-  max-height: 90vh;
-  overflow-y: auto;
-  padding: 25px;
-  border: 1px solid var(--wallet-border, var(--border-color));
-  border-radius: 20px;
-  background: var(--wallet-panel, var(--bg-card));
-  color: var(--text-primary);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
-}
-
-.scanner-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 12px;
-}
-
-.scanner-header h2,
-.confirm-modal-content h2 {
-  font-size: 20px;
-}
-
-.scanner-close {
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--bg-card);
-  color: var(--text-primary);
-  font-size: 22px;
-  cursor: pointer;
-}
-
-.scanner-description,
-.confirm-modal-content > p {
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.7;
-  margin-bottom: 18px;
-}
-
-#qr-reader {
-  width: 100%;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #080d0a;
-}
-
-#qr-reader video {
-  border-radius: 12px;
-}
-
-#qr-reader__dashboard_section_csr button {
-  width: auto;
-  background: #b5f36b;
-  color: #111b0b;
-  padding: 10px;
-  margin: 5px;
-}
-
-.scanner-message {
-  color: var(--text-secondary);
-  font-size: 11px;
-  line-height: 1.6;
-  margin-top: 13px;
-  text-align: center;
-}
-
-.scanner-actions {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-  margin-top: 17px;
-}
-
-.gallery-button,
-.accept-confirm {
-  background: #b5f36b;
-  color: #111b0b;
-}
-
-.gallery-button,
-.scanner-cancel,
-.cancel-confirm,
-.accept-confirm {
-  border: 0;
-  border-radius: 10px;
-  padding: 13px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.scanner-cancel,
-.cancel-confirm {
-  background: transparent;
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-}
-
-/* Transfer confirmation */
-
-.confirm-modal-content {
-  max-width: 430px;
-}
-
-.confirm-modal-content h2 {
-  margin-bottom: 10px;
-}
-
-.confirm-details {
-  padding: 15px;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: var(--bg-card);
-  margin-bottom: 20px;
-}
-
-.confirm-detail-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  font-size: 12px;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.confirm-detail-row:last-child {
-  border-bottom: none;
-}
-
-.confirm-detail-row span {
-  color: var(--text-secondary);
-}
-
-.confirm-detail-row strong {
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-.confirm-modal-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.confirm-modal-actions button {
-  flex: 1;
-}
-
-/* Transfer notification */
-
-.transfer-toast {
-  position: fixed;
-  top: 24px;
-  left: 24px;
-  z-index: 10001;
-  width: calc(100% - 48px);
-  max-width: 370px;
-  padding: 18px;
-  border: 1px solid var(--wallet-border, var(--border-color));
-  border-radius: 15px;
-  background: var(--wallet-panel, var(--bg-card));
-  color: var(--text-primary);
-  box-shadow: 0 15px 45px rgba(0, 0, 0, .25);
-  display: flex;
-  gap: 13px;
-  align-items: flex-start;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-12px);
-  transition: .25s ease;
-}
-
-.transfer-toast.show {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-
-.transfer-toast-icon {
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(181, 243, 107, .15);
-  color: #b5f36b;
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.transfer-toast-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.transfer-toast-content strong {
-  display: block;
-  font-size: 13px;
-  margin-bottom: 6px;
-}
-
-.transfer-toast-content p {
-  color: var(--text-secondary);
-  font-size: 11px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.transfer-toast-action {
-  display: inline-block;
-  margin-top: 12px;
-  padding: 9px 13px;
-  border-radius: 8px;
-  background: #b5f36b;
-  color: #111b0b;
-  text-decoration: none;
-  font-size: 11px;
-  font-weight: 750;
-}
-
-.transfer-toast.error .transfer-toast-icon {
-  background: rgba(239, 68, 68, .13);
-  color: #ef7777;
-}
-
-@media (max-width: 850px) {
-  .send-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .send-side-card {
-    position: static;
-  }
-}
-
-@media (max-width: 600px) {
-  .wallet-page {
-    padding: 22px 15px 40px;
-  }
-
-  .wallet-heading {
-    align-items: flex-start;
-  }
-
-  .wallet-heading h1 {
-    font-size: 25px;
-  }
-
-  .send-card,
-  .send-side-card {
-    padding: 19px;
-  }
-
-  .send-info-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .recipient-input-row {
-    flex-direction: column;
-  }
-
-  .scan-wallet-button {
-    width: 100%;
-    min-height: 46px;
-  }
-
-  .confirm-modal-actions {
-    flex-direction: column-reverse;
-  }
-
-  .transfer-toast {
-    top: 15px;
-    left: 15px;
-    width: calc(100% - 30px);
-  }
-
-  .scanner-content,
-  .confirm-modal-content {
-    padding: 19px;
-  }
-}
-</style>
-<%- include("../partial/pwa-head") %>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+    }
+
+    .wallet-page {
+      width: min(1250px, 100%);
+      margin: 0 auto;
+      padding: 28px 24px 55px;
+    }
+
+    .wallet-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .wallet-heading h1 {
+      font-size: clamp(25px, 4vw, 32px);
+      margin: 0 0 7px;
+      font-weight: 750;
+      letter-spacing: -1px;
+    }
+
+    .wallet-heading p {
+      color: var(--text-secondary);
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 20px;
+      transition: color .2s ease;
+    }
+
+    .back-link:hover {
+      color: #b5f36b;
+    }
+
+    .send-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .send-card,
+    .send-side-card {
+      min-width: 0;
+      padding: 25px;
+      border: 1px solid var(--wallet-border, var(--border-color));
+      border-radius: 20px;
+      background: var(--wallet-panel, var(--bg-card));
+    }
+
+    .send-card-heading {
+      margin-bottom: 25px;
+    }
+
+    .send-card-heading h2 {
+      font-size: 18px;
+      margin-bottom: 7px;
+    }
+
+    .send-card-heading p {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .field {
+      margin-bottom: 21px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--text-secondary);
+      margin-bottom: 9px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 48px;
+      padding: 13px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      outline: none;
+      font-size: 13px;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: #b5f36b;
+      box-shadow: 0 0 0 3px rgba(181, 243, 107, .10);
+    }
+
+    .field input::placeholder {
+      color: var(--text-secondary);
+      opacity: .7;
+    }
+
+    .recipient-input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .recipient-input-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .scan-wallet-button {
+      width: auto;
+      min-width: 125px;
+      padding: 0 15px;
+      border: 1px solid rgba(181, 243, 107, .3);
+      border-radius: 11px;
+      background: rgba(181, 243, 107, .09);
+      color: #b5f36b;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .scan-wallet-button:hover {
+      background: rgba(181, 243, 107, .16);
+    }
+
+    .saved-address-link {
+      display: inline-flex;
+      margin-top: 11px;
+      color: #b5f36b;
+      font-size: 12px;
+      text-decoration: none;
+      font-weight: 650;
+    }
+
+    .saved-address-link:hover {
+      text-decoration: underline;
+    }
+
+    .send-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 23px;
+    }
+
+    .info-box {
+      min-width: 0;
+      padding: 15px;
+      border: 1px solid var(--border-color);
+      border-radius: 13px;
+      background: var(--bg-card);
+    }
+
+    .info-box span {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+
+    .info-box strong {
+      display: block;
+      color: #b5f36b;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+      line-height: 1.5;
+    }
+
+    .wallet-section {
+      border-top: 1px solid var(--border-color);
+      padding-top: 22px;
+      margin-top: 5px;
+    }
+
+    .status {
+      display: none;
+      padding: 13px 14px;
+      border-radius: 11px;
+      font-size: 12px;
+      line-height: 1.6;
+      margin-bottom: 17px;
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+
+    .status.success {
+      display: block;
+      background: rgba(34, 197, 94, .10);
+      border: 1px solid rgba(34, 197, 94, .25);
+      color: #22c55e;
+    }
+
+    .status.error {
+      display: block;
+      background: rgba(239, 68, 68, .10);
+      border: 1px solid rgba(239, 68, 68, .25);
+      color: #ef7777;
+    }
+
+    .status.info {
+      display: block;
+      background: rgba(59, 130, 246, .10);
+      border: 1px solid rgba(59, 130, 246, .25);
+      color: #60a5fa;
+    }
+
+    .send-button {
+      width: 100%;
+      min-height: 49px;
+      border: 0;
+      border-radius: 11px;
+      padding: 14px;
+      background: #b5f36b;
+      color: #111b0b;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .send-button:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .send-button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    .send-side-card {
+      position: sticky;
+      top: 22px;
+    }
+
+    .side-card-icon {
+      width: 45px;
+      height: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: rgba(181, 243, 107, .12);
+      color: #b5f36b;
+      font-size: 20px;
+      margin-bottom: 18px;
+    }
+
+    .send-side-card h3 {
+      font-size: 16px;
+      margin-bottom: 9px;
+    }
+
+    .send-side-card > p {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.7;
+      margin-bottom: 21px;
+    }
+
+    .transfer-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .transfer-step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .transfer-step-number {
+      width: 27px;
+      height: 27px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      background: rgba(181, 243, 107, .12);
+      color: #b5f36b;
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .transfer-step strong {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .transfer-step span {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .simulation-warning {
+      margin-top: 20px;
+      padding: 15px;
+      border: 1px solid rgba(234, 179, 8, .25);
+      border-radius: 13px;
+      background: rgba(234, 179, 8, .07);
+      color: var(--text-secondary);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .simulation-warning strong {
+      display: block;
+      color: #eab308;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 11px;
+      margin-top: 28px;
+    }
+
+    /* Shared modal styling */
+
+    .scanner-modal,
+    .confirm-modal,
+    .pin-modal,
+    .success-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(0, 0, 0, .78);
+      backdrop-filter: blur(8px);
+    }
+
+    .scanner-modal.hidden,
+    .confirm-modal.hidden,
+    .pin-modal.hidden,
+    .success-modal.hidden {
+      display: none;
+    }
+
+    .scanner-content,
+    .confirm-modal-content {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 25px;
+      border: 1px solid var(--wallet-border, var(--border-color));
+      border-radius: 20px;
+      background: var(--wallet-panel, var(--bg-card));
+      color: var(--text-primary);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+    }
+
+    .scanner-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 12px;
+    }
+
+    .scanner-header h2,
+    .confirm-modal-content h2 {
+      font-size: 20px;
+    }
+
+    .scanner-close {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .scanner-description,
+    .confirm-modal-content > p {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+
+    #qr-reader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #080d0a;
+    }
+
+    #qr-reader video {
+      border-radius: 12px;
+    }
+
+    #qr-reader__dashboard_section_csr button {
+      width: auto;
+      background: #b5f36b;
+      color: #111b0b;
+      padding: 10px;
+      margin: 5px;
+    }
+
+    .scanner-message {
+      color: var(--text-secondary);
+      font-size: 11px;
+      line-height: 1.6;
+      margin-top: 13px;
+      text-align: center;
+    }
+
+    .scanner-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 17px;
+    }
+
+    .gallery-button,
+    .accept-confirm {
+      background: #b5f36b;
+      color: #111b0b;
+    }
+
+    .gallery-button,
+    .scanner-cancel,
+    .cancel-confirm,
+    .accept-confirm {
+      border: 0;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .scanner-cancel,
+    .cancel-confirm {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    /* Transfer confirmation */
+
+    .confirm-modal-content {
+      max-width: 430px;
+    }
+
+    .confirm-modal-content h2 {
+      margin-bottom: 10px;
+    }
+
+    .confirm-details {
+      padding: 15px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--bg-card);
+      margin-bottom: 20px;
+    }
+
+    .confirm-detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .confirm-detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .confirm-detail-row span {
+      color: var(--text-secondary);
+    }
+
+    .confirm-detail-row strong {
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .confirm-modal-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .confirm-modal-actions button {
+      flex: 1;
+    }
+
+    /* Transfer notification */
+
+    .transfer-toast {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      z-index: 10001;
+      width: calc(100% - 48px);
+      max-width: 370px;
+      padding: 18px;
+      border: 1px solid var(--wallet-border, var(--border-color));
+      border-radius: 15px;
+      background: var(--wallet-panel, var(--bg-card));
+      color: var(--text-primary);
+      box-shadow: 0 15px 45px rgba(0, 0, 0, .25);
+      display: flex;
+      gap: 13px;
+      align-items: flex-start;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-12px);
+      transition: .25s ease;
+    }
+
+    .transfer-toast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .transfer-toast-icon {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(181, 243, 107, .15);
+      color: #b5f36b;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .transfer-toast-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .transfer-toast-content strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .transfer-toast-content p {
+      color: var(--text-secondary);
+      font-size: 11px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .transfer-toast-action {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 9px 13px;
+      border-radius: 8px;
+      background: #b5f36b;
+      color: #111b0b;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .transfer-toast.error .transfer-toast-icon {
+      background: rgba(239, 68, 68, .13);
+      color: #ef7777;
+    }
+
+    /* =====================================================
+       PERIFI — STANDARD TRANSACTION PIN MODAL
+    ===================================================== */
+
+    .pin-modal {
+      z-index: 10002;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+
+    .pin-modal:not(.hidden) {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .pin-modal-content {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      padding: 30px;
+      border: 1px solid var(--wallet-border, var(--border-color));
+      border-radius: 23px;
+      background: var(--wallet-panel, var(--bg-card));
+      color: var(--text-primary);
+      text-align: center;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, .4);
+      transform: translateY(15px) scale(.97);
+      transition: transform .25s ease;
+    }
+
+    .pin-modal:not(.hidden) .pin-modal-content {
+      transform: translateY(0) scale(1);
+    }
+
+    .pin-modal-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 35px;
+      height: 35px;
+      padding: 0;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 21px;
+      cursor: pointer;
+    }
+
+    .pin-modal-icon {
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 5px auto 19px;
+      border-radius: 18px;
+      background: rgba(181, 243, 107, .12);
+      color: #b5f36b;
+      font-size: 24px;
+    }
+
+    .pin-eyebrow {
+      display: block;
+      color: #b5f36b;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.7px;
+      margin-bottom: 11px;
+    }
+
+    .pin-modal-content h2 {
+      font-size: 21px;
+      margin-bottom: 9px;
+    }
+
+    .pin-description {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .pin-input-wrapper {
+      position: relative;
+      margin-bottom: 9px;
+    }
+
+    .pin-input-wrapper input {
+      width: 100%;
+      height: 59px;
+      padding: 12px 52px 12px 15px;
+      border: 1px solid var(--border-color);
+      border-radius: 13px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      text-align: center;
+      font-size: 25px;
+      font-weight: 750;
+      letter-spacing: 13px;
+      outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .pin-input-wrapper input:focus {
+      border-color: #b5f36b;
+      box-shadow: 0 0 0 3px rgba(181, 243, 107, .1);
+    }
+
+    .pin-input-wrapper input::placeholder {
+      color: var(--text-secondary);
+      opacity: .45;
+      letter-spacing: 8px;
+    }
+
+    #togglePinVisibility {
+      position: absolute;
+      top: 50%;
+      right: 13px;
+      transform: translateY(-50%);
+      padding: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .pin-hint {
+      color: var(--text-secondary);
+      font-size: 10px;
+      margin-bottom: 17px;
+    }
+
+    .pin-status {
+      display: none;
+      padding: 11px;
+      border-radius: 9px;
+      margin-bottom: 14px;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .pin-status.error {
+      display: block;
+      color: #ff8585;
+      background: rgba(239, 68, 68, .1);
+      border: 1px solid rgba(239, 68, 68, .2);
+    }
+
+    .pin-authorize-button {
+      width: 100%;
+      min-height: 49px;
+      background: #b5f36b;
+      color: #111b0b;
+      font-size: 13px;
+      font-weight: 750;
+      border: 0;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+
+    .pin-authorize-button:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .pin-authorize-button:disabled {
+      opacity: .5;
+    }
+
+    .pin-cancel-button {
+      width: 100%;
+      margin-top: 9px;
+      padding: 10px;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .pin-security-footer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      margin-top: 19px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 10px;
+    }
+
+    .pin-security-footer i {
+      color: #b5f36b;
+    }
+
+    .send-security-note {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      margin-top: 13px;
+      color: var(--text-secondary);
+      font-size: 10px;
+      text-align: center;
+    }
+
+    .send-security-note i {
+      color: #b5f36b;
+    }
+
+    /* =====================================================
+       PERIFI — TRANSFER SUBMITTED SUCCESS MODAL
+    ===================================================== */
+
+    .success-modal {
+      z-index: 10003;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+
+    .success-modal:not(.hidden) {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .success-modal-content {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 32px 27px 26px;
+      border: 1px solid var(--wallet-border, var(--border-color));
+      border-radius: 23px;
+      background: var(--wallet-panel, var(--bg-card));
+      color: var(--text-primary);
+      text-align: center;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, .4);
+      transform: translateY(15px) scale(.97);
+      transition: transform .25s ease;
+    }
+
+    .success-modal:not(.hidden) .success-modal-content {
+      transform: translateY(0) scale(1);
+    }
+
+    .success-animation {
+      width: 76px;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 21px;
+      border-radius: 50%;
+      background: rgba(181, 243, 107, .13);
+      color: #b5f36b;
+      font-size: 34px;
+      animation: successPop .45s ease both;
+    }
+
+    @keyframes successPop {
+      0% {
+        opacity: 0;
+        transform: scale(.5);
+      }
+      70% {
+        transform: scale(1.12);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .success-eyebrow {
+      display: block;
+      color: #b5f36b;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      margin-bottom: 10px;
+    }
+
+    .success-modal-content h2 {
+      font-size: 23px;
+      margin: 0 0 9px;
+    }
+
+    .success-description {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.7;
+      margin-bottom: 22px;
+    }
+
+    .success-details {
+      padding: 14px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 13px;
+      background: var(--bg-card);
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .success-detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 15px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 12px;
+    }
+
+    .success-detail-row:last-child {
+      border-bottom: 0;
+    }
+
+    .success-detail-row span {
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .success-detail-row strong {
+      text-align: right;
+      overflow-wrap: anywhere;
+      max-width: 65%;
+    }
+
+    .success-pending-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 13px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(234, 179, 8, .22);
+      border-radius: 11px;
+      background: rgba(234, 179, 8, .07);
+      color: var(--text-secondary);
+      font-size: 11px;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .success-pending-note i {
+      color: #eab308;
+      margin-top: 2px;
+    }
+
+    .success-done-button {
+      width: 100%;
+      min-height: 49px;
+      border: 0;
+      border-radius: 11px;
+      background: #b5f36b;
+      color: #111b0b;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .success-done-button:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 850px) {
+      .send-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .send-side-card {
+        position: static;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .wallet-page {
+        padding: 22px 15px 40px;
+      }
+
+      .wallet-heading {
+        align-items: flex-start;
+      }
+
+      .wallet-heading h1 {
+        font-size: 25px;
+      }
+
+      .send-card,
+      .send-side-card {
+        border-radius: 17px;
+        padding: 19px 16px;
+      }
+
+      .send-layout {
+        gap: 16px;
+      }
+
+      .send-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+      }
+
+      .info-box {
+        padding: 12px 10px;
+        border-radius: 11px;
+      }
+
+      .info-box span {
+        font-size: 10px;
+      }
+
+      .info-box strong {
+        font-size: 12px;
+      }
+
+      .recipient-input-row {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .recipient-input-row input {
+        min-width: 0;
+      }
+
+      .scan-wallet-button {
+        width: auto;
+        min-width: 105px;
+        min-height: 48px;
+        padding: 0 10px;
+        font-size: 11px;
+      }
+
+      .confirm-modal-actions {
+        flex-direction: column-reverse;
+      }
+
+      .transfer-toast {
+        top: 15px;
+        left: 15px;
+        width: calc(100% - 30px);
+      }
+
+      .scanner-content,
+      .confirm-modal-content {
+        padding: 19px;
+      }
+
+      .pin-modal {
+        padding: 15px;
+      }
+
+      .pin-modal-content {
+        max-width: 100%;
+        padding: 27px 21px 22px;
+        border-radius: 20px;
+      }
+
+      .pin-modal-content h2 {
+        font-size: 19px;
+      }
+
+      .pin-input-wrapper input {
+        height: 56px;
+        font-size: 23px;
+      }
+
+      .pin-authorize-button {
+        min-height: 51px;
+      }
+
+      .success-modal-content {
+        padding: 27px 20px 22px;
+        border-radius: 20px;
+      }
+    }
+
+    @media (max-width: 370px) {
+      .send-info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .recipient-input-row {
+        flex-direction: column;
+      }
+
+      .scan-wallet-button {
+        width: 100%;
+      }
+    }
+  </style>
+
+  <%- include("../partial/pwa-head") %>
 </head>
-
 
 <body data-account-id="<%= accountId %>">
 
@@ -700,8 +1140,6 @@ button:disabled {
     </header>
 
     <div class="send-layout">
-
-      <!-- Main transfer form -->
 
       <section class="send-card">
 
@@ -780,23 +1218,6 @@ button:disabled {
 
           <div class="wallet-section">
 
-            <h3>Authorize transfer</h3>
-
-            <div class="field">
-              <label for="pin">Transaction PIN</label>
-
-              <input
-                type="password"
-                id="pin"
-                placeholder="Enter your 6-digit PIN"
-                inputmode="numeric"
-                maxlength="6"
-                pattern="[0-9]{6}"
-                autocomplete="off"
-                required
-              >
-            </div>
-
             <div id="status" class="status"></div>
 
             <button
@@ -809,13 +1230,16 @@ button:disabled {
               Send transfer
             </button>
 
+            <p class="send-security-note">
+              <i class="fas fa-shield-alt"></i>
+              Your transaction PIN will be requested securely before confirmation.
+            </p>
+
           </div>
 
         </form>
 
       </section>
-
-      <!-- Transfer information panel -->
 
       <aside class="send-side-card">
 
@@ -944,12 +1368,88 @@ button:disabled {
     </div>
   </div>
 
+  <!-- Standard transaction PIN modal -->
+
+  <div id="pinModal" class="pin-modal hidden">
+    <div class="pin-modal-content" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+
+      <button
+        type="button"
+        class="pin-modal-close"
+        id="closePinModal"
+        aria-label="Close PIN window"
+      >
+        &times;
+      </button>
+
+      <div class="pin-modal-icon">
+        <i class="fas fa-shield-alt"></i>
+      </div>
+
+      <span class="pin-eyebrow">SECURE AUTHORIZATION</span>
+
+      <h2 id="pinTitle">Enter your transaction PIN</h2>
+
+      <p class="pin-description">
+        Enter your six-digit PIN to continue with this transaction.
+      </p>
+
+      <div class="pin-input-wrapper">
+        <input
+          type="password"
+          id="pin"
+          inputmode="numeric"
+          maxlength="6"
+          pattern="[0-9]{6}"
+          autocomplete="off"
+          placeholder="••••••"
+          aria-label="Six-digit transaction PIN"
+        >
+
+        <button
+          type="button"
+          id="togglePinVisibility"
+          aria-label="Show PIN"
+        >
+          <i class="fas fa-eye"></i>
+        </button>
+      </div>
+
+      <p class="pin-hint">Enter all six digits</p>
+
+      <div id="pinStatus" class="pin-status" role="alert"></div>
+
+      <button
+        type="button"
+        class="pin-authorize-button"
+        id="authorizePinButton"
+      >
+        Continue
+        <i class="fas fa-arrow-right"></i>
+      </button>
+
+      <button
+        type="button"
+        class="pin-cancel-button"
+        id="cancelPinModal"
+      >
+        Cancel transaction
+      </button>
+
+      <div class="pin-security-footer">
+        <i class="fas fa-lock"></i>
+        Your PIN is used only to authorize this transaction.
+      </div>
+
+    </div>
+  </div>
+
   <!-- Transfer confirmation modal -->
 
   <div id="confirmModal" class="confirm-modal hidden">
-    <div class="confirm-modal-content">
+    <div class="confirm-modal-content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
 
-      <h2>Confirm transfer</h2>
+      <h2 id="confirmTitle">Confirm transfer</h2>
 
       <p>
         Review these details carefully. Your transfer will remain pending
@@ -979,6 +1479,76 @@ button:disabled {
     </div>
   </div>
 
+  <!-- Transfer submitted success modal -->
+
+  <div id="successModal" class="success-modal hidden">
+    <div class="success-modal-content" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+
+      <div class="success-animation">
+        <i class="fas fa-check"></i>
+      </div>
+
+      <span class="success-eyebrow">TRANSFER CONFIRMED</span>
+
+      <h2 id="successTitle">Transfer Submitted</h2>
+
+      <p class="success-description">
+        Your transfer request has been submitted successfully.
+      </p>
+
+      <div class="success-details">
+
+        <div class="success-detail-row">
+          <span>Transaction type</span>
+          <strong>PeriFi transfer</strong>
+        </div>
+
+        <div class="success-detail-row">
+          <span>Amount</span>
+          <strong id="successAmount">--</strong>
+        </div>
+
+        <div class="success-detail-row">
+          <span>Asset</span>
+          <strong id="successAsset">--</strong>
+        </div>
+
+        <div class="success-detail-row">
+          <span>Network</span>
+          <strong id="successNetwork">--</strong>
+        </div>
+
+        <div class="success-detail-row">
+          <span>Recipient</span>
+          <strong id="successRecipient">--</strong>
+        </div>
+
+        <div class="success-detail-row hidden" id="successReferenceRow">
+          <span>Reference</span>
+          <strong id="successReference">--</strong>
+        </div>
+
+      </div>
+
+      <div class="success-pending-note">
+        <i class="fas fa-clock"></i>
+        <span>
+          Your transfer is waiting for recipient approval. Your balance
+          will only be deducted when the recipient approves the transfer.
+        </span>
+      </div>
+
+      <button
+        type="button"
+        class="success-done-button"
+        id="successDoneButton"
+      >
+        Done
+      </button>
+
+    </div>
+  </div>
+
   <!-- Transfer notification popup -->
 
   <div id="transferToast" class="transfer-toast" role="status" aria-live="polite">
@@ -996,6 +1566,7 @@ button:disabled {
   </div>
 
   <!-- QR scanner library -->
+
   <script src="https://unpkg.com/html5-qrcode"></script>
 
   <script>
@@ -1010,10 +1581,20 @@ button:disabled {
     const sendButton = document.getElementById("sendButton");
     const statusBox = document.getElementById("status");
 
+    const pinModal = document.getElementById("pinModal");
+    const pinStatus = document.getElementById("pinStatus");
+    const authorizePinButton = document.getElementById("authorizePinButton");
+    const closePinModalButton = document.getElementById("closePinModal");
+    const cancelPinModalButton = document.getElementById("cancelPinModal");
+    const togglePinVisibility = document.getElementById("togglePinVisibility");
+
     const confirmModal = document.getElementById("confirmModal");
     const confirmDetails = document.getElementById("confirmDetails");
     const cancelConfirm = document.getElementById("cancelConfirm");
     const acceptConfirm = document.getElementById("acceptConfirm");
+
+    const successModal = document.getElementById("successModal");
+    const successDoneButton = document.getElementById("successDoneButton");
 
     const scannerModal = document.getElementById("scannerModal");
     const openScannerButton = document.getElementById("openScannerButton");
@@ -1061,6 +1642,18 @@ button:disabled {
     function clearStatus() {
       statusBox.textContent = "";
       statusBox.className = "status";
+    }
+
+    function updateSendButtonState() {
+      const hasWallet = Boolean(selectedWallet);
+      const hasRecipient = recipientInput.value.trim().length > 0;
+      const hasAmount = amountInput.value.trim().length > 0;
+
+      sendButton.disabled =
+        !hasWallet ||
+        !hasRecipient ||
+        !hasAmount ||
+        isSubmitting;
     }
 
     function showTransferToast(title, message, type = "pending") {
@@ -1131,71 +1724,66 @@ button:disabled {
       balanceDisplay.textContent =
         formatBalance(selectedWallet.balance, selectedWallet.symbol);
 
-      sendButton.disabled = false;
-
+      updateSendButtonState();
       clearStatus();
     }
 
     function applySavedAddressFromUrl() {
-  const params = new URLSearchParams(window.location.search);
+      const params = new URLSearchParams(window.location.search);
 
-  const address = params.get("address");
-  const symbol = params.get("symbol");
-  const network = params.get("network");
+      const address = params.get("address");
+      const symbol = params.get("symbol");
+      const network = params.get("network");
 
-  // No saved address was selected.
-  if (!address && !symbol && !network) return;
+      if (!address && !symbol && !network) return;
 
-  // Remove the parameters after reading them.
-  const cleanUrl = new URL(window.location.href);
+      const cleanUrl = new URL(window.location.href);
 
-  cleanUrl.searchParams.delete("address");
-  cleanUrl.searchParams.delete("symbol");
-  cleanUrl.searchParams.delete("network");
+      cleanUrl.searchParams.delete("address");
+      cleanUrl.searchParams.delete("symbol");
+      cleanUrl.searchParams.delete("network");
 
-  window.history.replaceState(
-    {},
-    document.title,
-    cleanUrl.pathname + cleanUrl.search + cleanUrl.hash
-  );
+      window.history.replaceState(
+        {},
+        document.title,
+        cleanUrl.pathname + cleanUrl.search + cleanUrl.hash
+      );
 
-  if (!address || !symbol || !network) {
-    showStatus("The saved address information is incomplete.", "error");
-    return;
-  }
+      if (!address || !symbol || !network) {
+        showStatus("The saved address information is incomplete.", "error");
+        return;
+      }
 
-  // Find a wallet matching both asset and network.
-  const matchingWallet = wallets.find(wallet =>
-    String(wallet.symbol).toUpperCase() === symbol.toUpperCase() &&
-    String(wallet.network) === network
-  );
+      const matchingWallet = wallets.find(wallet =>
+        String(wallet.symbol).toUpperCase() === symbol.toUpperCase() &&
+        String(wallet.network) === network
+      );
 
-  if (!matchingWallet) {
-    showStatus(
-      `You don't have a ${symbol} wallet on ${networkNames[network] || network}. Please select the correct wallet.`,
-      "error"
-    );
-    return;
-  }
+      if (!matchingWallet) {
+        showStatus(
+          `You don't have a ${symbol} wallet on ${networkNames[network] || network}. Please select the correct wallet.`,
+          "error"
+        );
+        return;
+      }
 
-  // Select the matching wallet.
-  walletSelect.value = String(matchingWallet.id);
+      walletSelect.value = String(matchingWallet.id);
 
-  updateSelectedWallet();
+      updateSelectedWallet();
 
-  // Fill the recipient address.
-  recipientInput.value = address;
+      recipientInput.value = address;
+      updateSendButtonState();
 
-  appliedSavedAddress = {
-    symbol,
-    network
-  };
+      appliedSavedAddress = {
+        symbol,
+        network
+      };
 
-  showStatus(
-    "Saved address loaded successfully. Please check the recipient before continuing.",
-    "success"
-  );
-}
+      showStatus(
+        "Saved address loaded successfully. Please check the recipient before continuing.",
+        "success"
+      );
+    }
 
     async function loadWallets() {
       try {
@@ -1245,7 +1833,6 @@ button:disabled {
 
         updateSelectedWallet();
 
-        // Apply a saved address if one was selected.
         applySavedAddressFromUrl();
 
       } catch (error) {
@@ -1290,28 +1877,31 @@ button:disabled {
     async function handleScannedAddress(decodedText) {
       const address = String(decodedText || "").trim();
 
-      if (!address || address.length > 150) {
-        setScannerMessage("This QR code does not contain a valid wallet address.");
+      if (!address) {
+        setScannerMessage(
+          "No wallet address was found. Please try scanning again."
+        );
         return;
       }
-
-      // PeriFi receive QR codes currently contain the wallet address itself.
-      // Only fill the field; the existing transfer backend validates the recipient.
 
       await stopQrScanner();
 
       recipientInput.value = address;
-      recipientInput.dispatchEvent(new Event("input", { bubbles: true }));
+
+      recipientInput.dispatchEvent(
+        new Event("input", { bubbles: true })
+      );
 
       scannerModal.classList.add("hidden");
       qrImageInput.value = "";
 
       showStatus(
-        "Wallet address scanned. Please check the address before continuing.",
+        "Wallet address scanned successfully. Please verify the recipient before continuing.",
         "success"
       );
 
       recipientInput.focus();
+      updateSendButtonState();
     }
 
     async function openScanner() {
@@ -1349,6 +1939,7 @@ button:disabled {
         );
 
         scannerRunning = true;
+
         setScannerMessage("Point your camera at a PeriFi wallet QR code.");
 
       } catch (error) {
@@ -1421,7 +2012,7 @@ button:disabled {
       }
     });
 
-    /* Existing transfer functions */
+    /* Transfer confirmation */
 
     function openConfirmationModal() {
       const networkName =
@@ -1456,15 +2047,128 @@ button:disabled {
       confirmModal.classList.remove("hidden");
     }
 
+    /* PIN modal functions */
+
+    function openPinModal() {
+      pinInput.value = "";
+      pinInput.type = "password";
+
+      togglePinVisibility.innerHTML = '<i class="fas fa-eye"></i>';
+      togglePinVisibility.setAttribute("aria-label", "Show PIN");
+
+      pinStatus.textContent = "";
+      pinStatus.className = "pin-status";
+
+      authorizePinButton.disabled = false;
+      authorizePinButton.innerHTML =
+        'Continue <i class="fas fa-arrow-right"></i>';
+
+      pinModal.classList.remove("hidden");
+
+      setTimeout(() => pinInput.focus(), 150);
+    }
+
+    function closePinModal() {
+      if (isSubmitting) return;
+
+      pinModal.classList.add("hidden");
+      pinInput.value = "";
+      pendingTransferDetails = null;
+
+      pinStatus.textContent = "";
+      pinStatus.className = "pin-status";
+    }
+
+    function authorizeTransferWithPin() {
+      const pin = pinInput.value.trim();
+
+      if (!/^\d{6}$/.test(pin)) {
+        pinStatus.textContent = "Please enter your complete 6-digit PIN.";
+        pinStatus.className = "pin-status error";
+        pinInput.focus();
+        return;
+      }
+
+      if (!selectedWallet || !pendingTransferDetails) return;
+
+      pendingTransferDetails.pin = pin;
+
+      pinModal.classList.add("hidden");
+
+      openConfirmationModal();
+    }
+
     function closeConfirmationModal() {
       confirmModal.classList.add("hidden");
       pendingTransferDetails = null;
+      pinInput.value = "";
     }
+
+    /* Successful transfer submission */
+
+    function showTransferSuccess(transfer) {
+      const networkName =
+        networkNames[selectedWallet?.network] ||
+        selectedWallet?.network ||
+        "--";
+
+      const reference =
+        transfer?.sentTransaction?.reference ||
+        transfer?.reference ||
+        transfer?.transaction?.reference ||
+        null;
+
+      document.getElementById("successAmount").textContent =
+        `${transfer.amount} ${transfer.symbol}`;
+
+      document.getElementById("successAsset").textContent =
+        transfer.symbol || selectedWallet?.symbol || "--";
+
+      document.getElementById("successNetwork").textContent =
+        networkName;
+
+      document.getElementById("successRecipient").textContent =
+        transfer.recipientAddress ||
+        transfer.recipient_address ||
+        pendingTransferDetails?.recipientAddress ||
+        "--";
+
+      const referenceRow =
+        document.getElementById("successReferenceRow");
+
+      const referenceValue =
+        document.getElementById("successReference");
+
+      if (reference) {
+        referenceValue.textContent = reference;
+        referenceRow.classList.remove("hidden");
+      } else {
+        referenceValue.textContent = "";
+        referenceRow.classList.add("hidden");
+      }
+
+      successModal.classList.remove("hidden");
+    }
+
+    function closeSuccessModal() {
+      successModal.classList.add("hidden");
+    }
+
+    successDoneButton.addEventListener("click", closeSuccessModal);
+
+    successModal.addEventListener("click", event => {
+      if (event.target === successModal) {
+        closeSuccessModal();
+      }
+    });
+
+    /* Submit transfer */
 
     async function submitTransfer() {
       if (!pendingTransferDetails || isSubmitting) return;
 
       isSubmitting = true;
+
       acceptConfirm.disabled = true;
       cancelConfirm.disabled = true;
       acceptConfirm.textContent = "Submitting...";
@@ -1490,13 +2194,17 @@ button:disabled {
         const transfer = data.transfer;
 
         const outgoingReference =
-          transfer.sentTransaction.reference;
+          transfer?.sentTransaction?.reference;
 
         closeConfirmationModal();
 
         recipientInput.value = "";
         amountInput.value = "";
         pinInput.value = "";
+
+        clearStatus();
+
+        showTransferSuccess(transfer);
 
         showTransferToast(
           "Transfer submitted",
@@ -1510,16 +2218,23 @@ button:disabled {
 
       } catch (error) {
         showStatus(error.message, "error");
+        closeConfirmationModal();
 
       } finally {
         isSubmitting = false;
+
         acceptConfirm.disabled = false;
         cancelConfirm.disabled = false;
         acceptConfirm.textContent = "Confirm transfer";
-        sendButton.disabled = !selectedWallet;
-        sendButton.textContent = "Send";
+
+        sendButton.innerHTML =
+          '<i class="fas fa-paper-plane"></i> Send transfer';
+
+        updateSendButtonState();
       }
     }
+
+    /* Check recipient approval status */
 
     function startTransferStatusCheck(reference) {
       if (transferStatusInterval) {
@@ -1581,26 +2296,30 @@ button:disabled {
       transferStatusInterval = setInterval(checkStatus, 5000);
     }
 
+    /* Wallet selection */
+
     walletSelect.addEventListener("change", () => {
-  updateSelectedWallet();
+      updateSelectedWallet();
 
-  if (!appliedSavedAddress || !selectedWallet) return;
+      if (!appliedSavedAddress || !selectedWallet) return;
 
-  const matchesSavedAddress =
-    String(selectedWallet.symbol).toUpperCase() ===
-      appliedSavedAddress.symbol.toUpperCase() &&
-    String(selectedWallet.network) === appliedSavedAddress.network;
+      const matchesSavedAddress =
+        String(selectedWallet.symbol).toUpperCase() ===
+          appliedSavedAddress.symbol.toUpperCase() &&
+        String(selectedWallet.network) === appliedSavedAddress.network;
 
-  if (!matchesSavedAddress) {
-    recipientInput.value = "";
-    appliedSavedAddress = null;
+      if (!matchesSavedAddress) {
+        recipientInput.value = "";
+        appliedSavedAddress = null;
 
-    showStatus(
-      "Recipient address cleared because you selected a different asset or network.",
-      "info"
-    );
-  }
-});
+        showStatus(
+          "Recipient address cleared because you selected a different asset or network.",
+          "info"
+        );
+      }
+    });
+
+    /* Send form validation */
 
     document.getElementById("sendForm").addEventListener(
       "submit",
@@ -1616,7 +2335,6 @@ button:disabled {
 
         const recipientAddress = recipientInput.value.trim();
         const amount = amountInput.value.trim();
-        const pin = pinInput.value;
 
         if (!recipientAddress) {
           showStatus("Enter the recipient's wallet address.", "error");
@@ -1642,21 +2360,69 @@ button:disabled {
           return;
         }
 
-        if (!/^\d{6}$/.test(pin)) {
-          showStatus("Enter your 6-digit Transaction PIN.", "error");
-          return;
-        }
-
         pendingTransferDetails = {
           walletId: selectedWallet.id,
           recipientAddress,
-          amount,
-          pin
+          amount
         };
 
-        openConfirmationModal();
+        openPinModal();
       }
     );
+
+    /* PIN event listeners */
+
+    authorizePinButton.addEventListener(
+      "click",
+      authorizeTransferWithPin
+    );
+
+    closePinModalButton.addEventListener(
+      "click",
+      closePinModal
+    );
+
+    cancelPinModalButton.addEventListener(
+      "click",
+      closePinModal
+    );
+
+    togglePinVisibility.addEventListener("click", () => {
+      const showingPin = pinInput.type === "text";
+
+      pinInput.type = showingPin ? "password" : "text";
+
+      togglePinVisibility.innerHTML = showingPin
+        ? '<i class="fas fa-eye"></i>'
+        : '<i class="fas fa-eye-slash"></i>';
+
+      togglePinVisibility.setAttribute(
+        "aria-label",
+        showingPin ? "Show PIN" : "Hide PIN"
+      );
+    });
+
+    pinInput.addEventListener("input", () => {
+      pinInput.value = pinInput.value.replace(/\D/g, "").slice(0, 6);
+
+      pinStatus.textContent = "";
+      pinStatus.className = "pin-status";
+    });
+
+    pinInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        authorizeTransferWithPin();
+      }
+    });
+
+    pinModal.addEventListener("click", event => {
+      if (event.target === pinModal) {
+        closePinModal();
+      }
+    });
+
+    /* Confirmation modal event listeners */
 
     cancelConfirm.addEventListener("click", () => {
       closeConfirmationModal();
@@ -1672,9 +2438,42 @@ button:disabled {
       }
     });
 
+    /* Form input listeners */
+
+    recipientInput.addEventListener("input", updateSendButtonState);
+    amountInput.addEventListener("input", updateSendButtonState);
+
+    /* Keyboard handling */
+
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+
+      if (!successModal.classList.contains("hidden")) {
+        closeSuccessModal();
+        return;
+      }
+
+      if (!scannerModal.classList.contains("hidden")) {
+        closeScanner();
+        return;
+      }
+
+      if (!pinModal.classList.contains("hidden")) {
+        closePinModal();
+        return;
+      }
+
+      if (!confirmModal.classList.contains("hidden") && !isSubmitting) {
+        closeConfirmationModal();
+      }
+    });
+
+    /* Load the user's wallets */
+
     loadWallets();
   </script>
 
-<%- include("../partial/pwa-scripts") %>
+  <%- include("../partial/pwa-scripts") %>
+
 </body>
 </html>

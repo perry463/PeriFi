@@ -1,101 +1,11 @@
 
-/* WALLET NAVIGATION */
-
-/* .wallet-navigation {
-  width: 100%;
-  margin-bottom: 32px;
-  padding: 16px 22px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-}
-
-.wallet-navigation .brand {
-  flex-shrink: 0;
-  color: var(--text-primary);
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: -1px;
-}
-
-.wallet-navigation .brand span {
-  color: #b5f36b;
-}
-
-.wallet-navigation .navigation-links {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.wallet-navigation .navigation-links a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 9px 13px;
-  border-radius: var(--radius-sm);
-
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 600;
-
-  transition: var(--transition);
-}
-
-.wallet-navigation .navigation-links a:hover {
-  color: #b5f36b;
-  background: rgba(181, 243, 107, 0.08);
-}
-
-.wallet-navigation .navigation-links a.active {
-  color: #b5f36b;
-  background: rgba(181, 243, 107, 0.10);
-}
-
-@media (max-width: 850px) {
-  .wallet-navigation {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 15px;
-  }
-
-  .wallet-navigation .navigation-links {
-    justify-content: flex-start;
-    width: 100%;
-  }
-}
-
-@media (max-width: 520px) {
-  .wallet-navigation {
-    padding: 15px;
-  }
-
-  .wallet-navigation .navigation-links {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-  }
-
-  .wallet-navigation .navigation-links a {
-    padding: 10px 6px;
-    font-size: 12px;
-  }
-} */
-
 
 /* =========================================================
    PERIFI WALLET NAVIGATION
    Independent lemon-green wallet identity
 ========================================================= */
 
-.topbar {
+/* .topbar {
   width: min(1440px, calc(100% - 48px));
   min-height: 76px;
   margin: 18px auto 0;
@@ -214,7 +124,6 @@
   outline-offset: 3px;
 }
 
-/* Notification controls */
 .notification-wrapper {
   position: relative;
 }
@@ -396,6 +305,456 @@
     width: 35px;
     height: 35px;
   }
+} */
+
+
+
+
+/* =========================================================
+   PERIFI — WALLET NAVIGATION
+   Premium charcoal and lime-green design
+   Responsive / Dark / Light theme compatible
+========================================================= */
+
+/* ---------------------------------------------------------
+   MAIN NAVIGATION
+--------------------------------------------------------- */
+
+.topbar {
+  width: min(1440px, calc(100% - 48px));
+  min-height: 76px;
+  margin: 18px auto 0;
+  padding: 12px 22px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+
+  position: relative;
+  z-index: 100;
+
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
 }
 
+.topbar .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  border-radius: 11px;
+  background: linear-gradient(135deg, #d0ff91, #8fce45);
+  color: #17220e;
+
+  font-size: 18px;
+  font-weight: 850;
+  box-shadow: 0 5px 18px rgba(181, 243, 107, 0.2);
+}
+
+.brand-name > span {
+  color: #b5f36b;
+}
+
+/* ---------------------------------------------------------
+   NAVIGATION LINKS
+--------------------------------------------------------- */
+
+.topbar-nav {
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.topbar-nav a {
+  position: relative;
+
+  padding: 11px 13px;
+  border-radius: 10px;
+
+  color: var(--text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.topbar-nav a:hover {
+  color: #b5f36b;
+  background: rgba(181, 243, 107, 0.07);
+}
+
+.topbar-nav a.active {
+  color: #b5f36b;
+  background: rgba(181, 243, 107, 0.11);
+}
+
+/* ---------------------------------------------------------
+   RIGHT-SIDE CONTROLS
+--------------------------------------------------------- */
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.theme-toggle-form {
+  margin: 0;
+}
+
+.theme-toggle-button,
+.settings-link {
+  width: 39px;
+  height: 39px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  border: 1px solid var(--border-color);
+  border-radius: 11px;
+
+  background: var(--bg-card);
+  color: var(--text-primary);
+  text-decoration: none;
+
+  font-size: 17px;
+  cursor: pointer;
+
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.theme-toggle-button:hover,
+.settings-link:hover {
+  color: #b5f36b;
+  border-color: #b5f36b;
+  background: rgba(181, 243, 107, 0.08);
+  transform: translateY(-2px);
+}
+
+/* Keyboard accessibility */
+
+.topbar button:focus-visible,
+.topbar a:focus-visible {
+  outline: 2px solid #b5f36b;
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------
+   NOTIFICATION CONTROLS
+--------------------------------------------------------- */
+
+.notification-wrapper {
+  position: relative;
+}
+
+.notification-bell {
+  width: 39px;
+  height: 39px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  position: relative;
+
+  border: 1px solid var(--border-color);
+  border-radius: 11px;
+
+  background: var(--bg-card);
+  color: var(--text-primary);
+
+  cursor: pointer;
+
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.notification-bell:hover {
+  color: #b5f36b;
+  border-color: #b5f36b;
+  background: rgba(181, 243, 107, 0.08);
+}
+
+.notification-count {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+
+  display: grid;
+  place-items: center;
+
+  position: absolute;
+  top: -6px;
+  right: -6px;
+
+  border: 2px solid var(--bg-secondary);
+  border-radius: 20px;
+
+  background: #ef4444;
+  color: #ffffff;
+
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.notification-dropdown {
+  width: min(350px, calc(100vw - 35px));
+
+  position: absolute;
+  top: calc(100% + 13px);
+  right: 0;
+  z-index: 200;
+
+  overflow: hidden;
+
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+
+  background: var(--bg-secondary);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.2);
+}
+
+.notification-dropdown.hidden,
+.notification-count.hidden {
+  display: none;
+}
+
+/* Notification heading */
+
+.notification-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  padding: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.notification-header h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.notification-header span,
+.notification-empty {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+/* Notification list */
+
+.notification-list {
+  max-height: 330px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.notification-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.notification-list::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 10px;
+}
+
+.notification-empty {
+  padding: 22px 16px;
+  text-align: center;
+}
+
+.notification-item {
+  padding: 14px 16px;
+
+  border-bottom: 1px solid var(--border-color);
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.notification-item:hover {
+  background: rgba(181, 243, 107, 0.05);
+}
+
+.notification-item.unread {
+  background: rgba(181, 243, 107, 0.06);
+}
+
+.notification-item strong {
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.notification-item p {
+  margin: 5px 0;
+
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.notification-item small {
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+/* View all notifications */
+
+.notification-view-all {
+  display: block;
+  padding: 13px;
+
+  color: #b5f36b;
+  text-align: center;
+  text-decoration: none;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  transition: background 0.2s ease;
+}
+
+.notification-view-all:hover {
+  background: rgba(181, 243, 107, 0.07);
+}
+
+/* ---------------------------------------------------------
+   TABLET NAVIGATION
+--------------------------------------------------------- */
+
+@media (max-width: 1000px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .topbar-nav {
+    order: 3;
+    width: 100%;
+
+    justify-content: flex-start;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    padding: 5px 0 2px;
+
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .topbar-nav::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------
+   MOBILE NAVIGATION
+--------------------------------------------------------- */
+
+@media (max-width: 560px) {
+  .topbar {
+    width: calc(100% - 24px);
+    min-height: auto;
+
+    margin-top: 12px;
+    padding: 13px;
+
+    border-radius: 15px;
+    gap: 10px;
+  }
+
+  .topbar .brand {
+    gap: 8px;
+    font-size: 21px;
+  }
+
+  .brand-mark {
+    width: 33px;
+    height: 33px;
+    font-size: 16px;
+  }
+
+  .topbar-right {
+    gap: 6px;
+  }
+
+  .topbar-nav {
+    gap: 3px;
+    margin: 0 -2px;
+  }
+
+  .topbar-nav a {
+    padding: 10px 11px;
+    font-size: 12px;
+  }
+
+  .theme-toggle-button,
+  .settings-link,
+  .notification-bell {
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
+    font-size: 15px;
+  }
+
+  .notification-dropdown {
+    right: -5px;
+    width: min(350px, calc(100vw - 24px));
+  }
+}
+
+/* ---------------------------------------------------------
+   REDUCED MOTION
+--------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar *,
+  .topbar *::before,
+  .topbar *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

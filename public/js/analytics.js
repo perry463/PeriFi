@@ -598,18 +598,18 @@ function renderActivityChart(transactions) {
     </div>
   `;
 
+ 
   /* -------------------------------------------------------
      CHART DRAG AND SWIPE NAVIGATION
 
-     Desktop:
-     - Hold and drag left/right to move through the timeline.
-
      Mobile:
-     - Swipe left/right to move through the timeline.
-     - Vertical page scrolling remains available.
+     - Uses native browser touch scrolling.
+     - Allows smooth horizontal finger swiping.
+     - Keeps normal vertical page scrolling.
 
-     Transaction clicks are preserved when the user taps
-     an event without dragging.
+     Desktop:
+     - Supports click-and-drag with the mouse.
+     - Preserves transaction event clicks.
   ------------------------------------------------------- */
 
   const chartScroll = elements.chart.querySelector(
@@ -624,40 +624,34 @@ function renderActivityChart(transactions) {
 
   let activePointerId = null;
   let startX = 0;
-  let startY = 0;
   let startScrollLeft = 0;
-
   let clickResetTimer = null;
 
   chartScroll.addEventListener("pointerdown", event => {
-    if (event.pointerType === "mouse" && event.button !== 0) {
-      return;
-    }
+    // Let mobile devices and pens use native scrolling.
+    if (event.pointerType !== "mouse") return;
+
+    if (event.button !== 0) return;
 
     pointerIsDown = true;
     isDragging = false;
 
     activePointerId = event.pointerId;
     startX = event.clientX;
-    startY = event.clientY;
     startScrollLeft = chartScroll.scrollLeft;
   });
 
   chartScroll.addEventListener("pointermove", event => {
-    if (!pointerIsDown || event.pointerId !== activePointerId) {
+    if (
+      !pointerIsDown ||
+      event.pointerId !== activePointerId
+    ) {
       return;
     }
 
     const distanceX = event.clientX - startX;
-    const distanceY = event.clientY - startY;
 
-    // Only begin horizontal dragging when horizontal movement
-    // is clearly greater than vertical movement.
-    if (
-      !isDragging &&
-      Math.abs(distanceX) > 6 &&
-      Math.abs(distanceX) > Math.abs(distanceY)
-    ) {
+    if (!isDragging && Math.abs(distanceX) > 5) {
       isDragging = true;
       suppressNextClick = true;
 
@@ -667,16 +661,11 @@ function renderActivityChart(transactions) {
         clearTimeout(clickResetTimer);
       }
 
-      if (chartScroll.setPointerCapture) {
-        chartScroll.setPointerCapture(event.pointerId);
-      }
+      chartScroll.setPointerCapture(event.pointerId);
     }
 
     if (isDragging) {
-      const dragSpeed = 1.35;
-
-      chartScroll.scrollLeft =
-        startScrollLeft - (distanceX * dragSpeed);
+      chartScroll.scrollLeft = startScrollLeft - distanceX;
     }
   });
 
@@ -697,13 +686,31 @@ function renderActivityChart(transactions) {
     if (isDragging) {
       isDragging = false;
 
-      // The browser may dispatch a click immediately after
-      // pointerup. Suppress that click only after a real drag.
       clickResetTimer = setTimeout(() => {
         suppressNextClick = false;
-      }, 450);
+        clickResetTimer = null;
+      }, 350);
     }
   }
+
+  chartScroll.addEventListener("pointerup", stopChartDragging);
+  chartScroll.addEventListener("pointercancel", stopChartDragging);
+  chartScroll.addEventListener("lostpointercapture", stopChartDragging);
+
+  chartScroll.addEventListener("click", event => {
+    if (!suppressNextClick) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    suppressNextClick = false;
+
+    if (clickResetTimer) {
+      clearTimeout(clickResetTimer);
+      clickResetTimer = null;
+    }
+  }, true);
+
 
   chartScroll.addEventListener("pointerup", stopChartDragging);
   chartScroll.addEventListener("pointercancel", stopChartDragging);

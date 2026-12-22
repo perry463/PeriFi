@@ -4,1144 +4,957 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>PeriFi | Swap Crypto</title>
-
   <link rel="stylesheet" href="/css/global.css">
   <link rel="stylesheet" href="/css/wallet-navigation.css">
 
   <style>
-   
-* {
-  box-sizing: border-box;
-}
-
-body {
-  min-height: 100vh;
-  margin: 0;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-}
-
-:root {
-  --swap-accent: #b5f36b;
-  --swap-accent-soft: rgba(181, 243, 107, .12);
-  --swap-panel: var(--wallet-panel, var(--bg-card));
-  --swap-border: var(--wallet-border, var(--border-color));
-}
-
-.swap-page {
-  width: min(1250px, 100%);
-  margin: 0 auto;
-  padding: 30px 24px 55px;
-}
-
-.page-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 28px;
-}
-
-.page-heading h1 {
-  margin: 0 0 9px;
-  font-size: clamp(25px, 3vw, 32px);
-  font-weight: 750;
-  letter-spacing: -.8px;
-}
-
-.page-heading p {
-  color: var(--text-secondary);
-  font-size: 14px;
-  line-height: 1.7;
-  margin: 0;
-  max-width: 650px;
-}
-
-.secondary-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 11px 16px;
-  border-radius: 11px;
-  border: 1px solid var(--swap-border);
-  background: var(--swap-panel);
-  color: var(--text-primary);
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 650;
-  white-space: nowrap;
-  transition: .2s ease;
-}
-
-.secondary-btn:hover {
-  border-color: var(--swap-accent);
-  color: var(--swap-accent);
-}
-
-.swap-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(270px, .75fr);
-  align-items: start;
-  gap: 20px;
-}
-
-.swap-card,
-.swap-info-card {
-  min-width: 0;
-  background: var(--swap-panel);
-  border: 1px solid var(--swap-border);
-  border-radius: 20px;
-  padding: 26px;
-}
-
-.card-eyebrow {
-  display: inline-block;
-  color: var(--swap-accent);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  margin-bottom: 11px;
-}
-
-.card-heading {
-  margin-bottom: 25px;
-}
-
-.card-heading h2,
-.swap-info-card h2 {
-  font-size: 18px;
-  font-weight: 700;
-  margin: 0 0 8px;
-}
-
-.card-heading p,
-.swap-info-card p {
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.7;
-  margin: 0;
-}
-
-.field {
-  margin-bottom: 21px;
-}
-
-.field label {
-  display: block;
-  margin-bottom: 9px;
-  font-size: 12px;
-  font-weight: 650;
-  color: var(--text-secondary);
-}
-
-.field select,
-.field input {
-  width: 100%;
-  min-height: 48px;
-  padding: 13px 14px;
-  border-radius: 11px;
-  border: 1px solid var(--swap-border);
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  outline: none;
-  font-size: 13px;
-  transition: .2s ease;
-}
-
-.field select:focus,
-.field input:focus {
-  border-color: var(--swap-accent);
-  box-shadow: 0 0 0 3px rgba(181, 243, 107, .09);
-}
-
-.field input:disabled {
-  opacity: .55;
-  cursor: not-allowed;
-}
-
-.field small {
-  display: block;
-  color: var(--text-secondary);
-  margin-top: 8px;
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-.swap-direction {
-  display: flex;
-  justify-content: center;
-  margin: -5px 0 20px;
-}
-
-.switch-btn {
-  width: 43px;
-  height: 43px;
-  border-radius: 50%;
-  border: 1px solid var(--swap-border);
-  background: var(--bg-primary);
-  color: var(--swap-accent);
-  font-size: 22px;
-  cursor: pointer;
-  transition: .2s ease;
-}
-
-.switch-btn:hover {
-  transform: rotate(180deg);
-  border-color: var(--swap-accent);
-}
-
-.summary {
-  padding: 19px;
-  border-radius: 14px;
-  background: var(--bg-primary);
-  border: 1px solid var(--swap-border);
-  margin: 25px 0;
-}
-
-.summary h3 {
-  margin: 0 0 18px;
-  font-size: 14px;
-  color: var(--text-primary);
-}
-
-.summary-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-  margin: 14px 0;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.summary-row strong {
-  color: var(--text-primary);
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-.summary-row.total {
-  border-top: 1px solid var(--swap-border);
-  padding-top: 16px;
-  margin-top: 19px;
-}
-
-.summary-row.total strong {
-  color: var(--swap-accent);
-  font-size: 20px;
-}
-
-.notice {
-  padding: 15px;
-  border-radius: 12px;
-  background: var(--swap-accent-soft);
-  border: 1px solid rgba(181, 243, 107, .2);
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.8;
-  margin-bottom: 20px;
-}
-
-.primary-btn {
-  width: 100%;
-  min-height: 49px;
-  padding: 14px;
-  border: none;
-  border-radius: 11px;
-  background: var(--swap-accent);
-  color: #101809;
-  font-size: 13px;
-  font-weight: 750;
-  cursor: pointer;
-  transition: .2s ease;
-}
-
-.primary-btn:hover:not(:disabled) {
-  background: #c8ff83;
-  transform: translateY(-1px);
-}
-
-.primary-btn:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-.message {
-  display: none;
-  padding: 13px 14px;
-  border-radius: 11px;
-  margin-bottom: 18px;
-  font-size: 12px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.message.error {
-  display: block;
-  color: #ff8585;
-  background: rgba(255, 100, 100, .1);
-  border: 1px solid rgba(255, 100, 100, .3);
-}
-
-.message.success {
-  display: block;
-  color: #65d995;
-  background: rgba(60, 180, 110, .1);
-  border: 1px solid rgba(60, 180, 110, .3);
-}
-
-.pin-panel {
-  display: none;
-  margin-top: 22px;
-  padding: 21px;
-  border: 1px solid var(--swap-border);
-  border-radius: 14px;
-  background: var(--bg-primary);
-}
-
-.pin-panel h3 {
-  margin: 0 0 8px;
-  font-size: 16px;
-  color: var(--text-primary);
-}
-
-.pin-panel p {
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.pin-panel input {
-  width: 100%;
-  min-height: 52px;
-  padding: 14px;
-  border-radius: 11px;
-  border: 1px solid var(--swap-border);
-  background: var(--swap-panel);
-  color: var(--text-primary);
-  text-align: center;
-  letter-spacing: 9px;
-  font-size: 20px;
-  margin: 10px 0 15px;
-}
-
-.pin-panel input:focus {
-  border-color: var(--swap-accent);
-  outline: none;
-}
-
-.pin-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.cancel-btn,
-.confirm-btn {
-  min-height: 45px;
-  padding: 12px;
-  border-radius: 10px;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
-  transition: .2s ease;
-}
-
-.cancel-btn {
-  flex: 1;
-  border: 1px solid var(--swap-border);
-  background: transparent;
-  color: var(--text-primary);
-}
-
-.cancel-btn:hover {
-  background: var(--swap-panel);
-}
-
-.confirm-btn {
-  flex: 2;
-  border: none;
-  background: var(--swap-accent);
-  color: #101809;
-}
-
-.confirm-btn:hover:not(:disabled) {
-  background: #c8ff83;
-}
-
-.confirm-btn:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
-
-.swap-info-card {
-  padding: 24px;
-}
-
-.swap-info-card h2 {
-  margin-bottom: 12px;
-}
-
-.swap-info-card p {
-  margin-bottom: 19px;
-}
-
-.swap-info-list {
-  display: grid;
-  gap: 15px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.swap-info-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.info-dot {
-  width: 7px;
-  height: 7px;
-  flex-shrink: 0;
-  margin-top: 6px;
-  border-radius: 50%;
-  background: var(--swap-accent);
-}
-
-.info-divider {
-  height: 1px;
-  background: var(--swap-border);
-  margin: 22px 0;
-}
-
-.swap-detail {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 14px;
-  font-size: 12px;
-}
-
-.swap-detail:last-child {
-  margin-bottom: 0;
-}
-
-.swap-detail span {
-  color: var(--text-secondary);
-}
-
-.swap-detail strong {
-  color: var(--text-primary);
-  text-align: right;
-  font-weight: 650;
-}
-
-.toast {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  max-width: 340px;
-  padding: 15px 20px;
-  border-radius: 11px;
-  background: var(--swap-accent);
-  color: #101809;
-  font-size: 12px;
-  font-weight: 750;
-  display: none;
-  z-index: 9999;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, .2);
-}
-
-.wallet-footer {
-  text-align: center;
-  color: var(--text-secondary);
-  font-size: 12px;
-  margin-top: 30px;
-}
-
-@media (max-width: 850px) {
-  .swap-layout {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 600px) {
-  .swap-page {
-    padding: 23px 15px 40px;
-  }
-
-  .page-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .page-heading h1 {
-    font-size: 26px;
-  }
-
-  .swap-card,
-  .swap-info-card {
-    padding: 20px;
-    border-radius: 16px;
-  }
-
-  .pin-actions {
-    flex-direction: column;
-  }
-}
-
+    * { box-sizing: border-box; }
+    body { min-height:100vh; margin:0; background:var(--bg-primary); color:var(--text-primary); }
+    :root { --swap-accent:#b5f36b; --swap-accent-soft:rgba(181,243,107,.12); --swap-panel:var(--wallet-panel,var(--bg-card)); --swap-border:var(--wallet-border,var(--border-color)); }
+
+    .swap-page { width:min(1250px,100%); margin:0 auto; padding:30px 24px 55px; }
+    .page-heading { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom:28px; }
+    .page-heading h1 { margin:0 0 9px; font-size:clamp(25px,3vw,32px); font-weight:750; letter-spacing:-.8px; }
+    .page-heading p { color:var(--text-secondary); font-size:14px; line-height:1.7; margin:0; max-width:650px; }
+    .secondary-btn { display:inline-flex; align-items:center; justify-content:center; padding:11px 16px; border-radius:11px; border:1px solid var(--swap-border); background:var(--swap-panel); color:var(--text-primary); text-decoration:none; font-size:13px; font-weight:650; white-space:nowrap; transition:.2s ease; }
+    .secondary-btn:hover { border-color:var(--swap-accent); color:var(--swap-accent); }
+    .swap-layout { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(270px,.75fr); align-items:start; gap:20px; }
+    .swap-card,.swap-info-card { min-width:0; background:var(--swap-panel); border:1px solid var(--swap-border); border-radius:20px; padding:26px; }
+    .card-eyebrow { display:inline-block; color:var(--swap-accent); font-size:10px; font-weight:800; letter-spacing:1.5px; margin-bottom:11px; }
+    .card-heading { margin-bottom:25px; }
+    .card-heading h2,.swap-info-card h2 { font-size:18px; font-weight:700; margin:0 0 8px; }
+    .card-heading p,.swap-info-card p { color:var(--text-secondary); font-size:13px; line-height:1.7; margin:0; }
+    .field { margin-bottom:21px; }
+    .field label { display:block; margin-bottom:9px; font-size:12px; font-weight:650; color:var(--text-secondary); }
+    .field select,.field input { width:100%; min-height:48px; padding:13px 14px; border-radius:11px; border:1px solid var(--swap-border); background:var(--bg-primary); color:var(--text-primary); outline:none; font-size:13px; transition:.2s ease; }
+    .field select:focus,.field input:focus { border-color:var(--swap-accent); box-shadow:0 0 0 3px rgba(181,243,107,.09); }
+    .field input:disabled { opacity:.55; cursor:not-allowed; }
+    .field small { display:block; color:var(--text-secondary); margin-top:8px; font-size:11px; line-height:1.6; }
+    .swap-direction { display:flex; justify-content:center; margin:-5px 0 20px; }
+    .switch-btn { width:43px; height:43px; border-radius:50%; border:1px solid var(--swap-border); background:var(--bg-primary); color:var(--swap-accent); font-size:22px; cursor:pointer; transition:.2s ease; }
+    .switch-btn:hover { transform:rotate(180deg); border-color:var(--swap-accent); }
+    .summary { padding:19px; border-radius:14px; background:var(--bg-primary); border:1px solid var(--swap-border); margin:25px 0; }
+    .summary h3 { margin:0 0 18px; font-size:14px; }
+    .summary-row { display:flex; justify-content:space-between; gap:15px; margin:14px 0; font-size:12px; color:var(--text-secondary); }
+    .summary-row strong { color:var(--text-primary); text-align:right; overflow-wrap:anywhere; }
+    .summary-row.total { border-top:1px solid var(--swap-border); padding-top:16px; margin-top:19px; }
+    .summary-row.total strong { color:var(--swap-accent); font-size:20px; }
+    .notice { padding:15px; border-radius:12px; background:var(--swap-accent-soft); border:1px solid rgba(181,243,107,.2); color:var(--text-secondary); font-size:12px; line-height:1.8; margin-bottom:20px; }
+    .primary-btn { width:100%; min-height:49px; padding:14px; border:0; border-radius:11px; background:var(--swap-accent); color:#101809; font-size:13px; font-weight:750; cursor:pointer; transition:.2s ease; }
+    .primary-btn:hover:not(:disabled) { background:#c8ff83; transform:translateY(-1px); }
+    .primary-btn:disabled { opacity:.45; cursor:not-allowed; }
+    .message { display:none; padding:13px 14px; border-radius:11px; margin-bottom:18px; font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
+    .message.error { display:block; color:#ff8585; background:rgba(255,100,100,.1); border:1px solid rgba(255,100,100,.3); }
+    .message.success { display:block; color:#65d995; background:rgba(60,180,110,.1); border:1px solid rgba(60,180,110,.3); }
+
+    /* Transaction PIN popup */
+    .pin-overlay {
+      position:fixed; inset:0; z-index:10000; display:none;
+      align-items:center; justify-content:center; padding:20px;
+      background:rgba(5,8,5,.72); backdrop-filter:blur(6px);
+      -webkit-backdrop-filter:blur(6px);
+    }
+    .pin-overlay.is-open { display:flex; }
+    .pin-dialog {
+      position:relative; width:min(100%,420px); padding:26px;
+      border:1px solid var(--swap-border); border-radius:18px;
+      background:var(--swap-panel); box-shadow:0 24px 80px rgba(0,0,0,.35);
+      animation:pinAppear .18s ease-out;
+    }
+    @keyframes pinAppear {
+      from { opacity:0; transform:translateY(10px) scale(.98); }
+      to { opacity:1; transform:translateY(0) scale(1); }
+    }
+    .pin-icon { width:46px; height:46px; display:grid; place-items:center; margin-bottom:17px; border-radius:14px; background:var(--swap-accent-soft); color:var(--swap-accent); font-size:21px; }
+    .pin-eyebrow { display:block; color:var(--swap-accent); font-size:10px; font-weight:800; letter-spacing:1.5px; margin-bottom:9px; }
+    .pin-dialog h3 { margin:0 0 8px; font-size:19px; color:var(--text-primary); }
+    .pin-dialog p { margin:0 0 15px; color:var(--text-secondary); font-size:12px; line-height:1.7; }
+    .pin-field { position:relative; margin:10px 0 18px; }
+    .pin-field input {
+      width:100%; min-height:52px; padding:14px 65px 14px 16px;
+      border:1px solid var(--swap-border); border-radius:11px;
+      outline:none; background:var(--bg-primary); color:var(--text-primary);
+      text-align:center; letter-spacing:9px; font-size:20px;
+    }
+    .pin-field input:focus { border-color:var(--swap-accent); box-shadow:0 0 0 3px rgba(181,243,107,.09); }
+    .pin-toggle {
+      position:absolute; top:50%; right:10px; transform:translateY(-50%);
+      min-height:38px; padding:0 11px; border:1px solid var(--swap-border);
+      border-radius:9px; background:transparent; color:var(--text-primary);
+      cursor:pointer; font-size:12px; font-weight:650;
+    }
+    .pin-toggle:hover { border-color:var(--swap-accent); color:var(--swap-accent); }
+    .pin-hint { display:block; margin:-9px 0 15px; color:var(--text-secondary); font-size:11px; }
+    .pin-error { display:none; margin:0 0 14px; color:#ff8585; font-size:12px; line-height:1.5; }
+    .pin-error.show { display:block; }
+    .pin-actions { display:flex; gap:10px; }
+    .cancel-btn,.confirm-btn { min-height:45px; padding:12px; border-radius:10px; cursor:pointer; font-size:12px; font-weight:700; transition:.2s ease; }
+    .cancel-btn { flex:1; border:1px solid var(--swap-border); background:transparent; color:var(--text-primary); }
+    .cancel-btn:hover { background:var(--bg-primary); }
+    .confirm-btn { flex:2; border:0; background:var(--swap-accent); color:#101809; }
+    .confirm-btn:hover:not(:disabled) { background:#c8ff83; }
+    .confirm-btn:disabled { opacity:.5; cursor:not-allowed; }
+    .pin-security-footer {
+      display:flex; align-items:flex-start; gap:9px; margin-top:18px;
+      padding-top:15px; border-top:1px solid var(--swap-border);
+      color:var(--text-secondary); font-size:11px; line-height:1.6;
+    }
+    .pin-security-footer span { color:var(--swap-accent); }
+
+    /* Transaction success popup */
+    .success-overlay {
+      position:fixed; inset:0; z-index:12000; display:none;
+      align-items:center; justify-content:center; padding:20px;
+      background:rgba(5,8,5,.76); backdrop-filter:blur(7px);
+      -webkit-backdrop-filter:blur(7px);
+    }
+    .success-overlay.is-open { display:flex; }
+    .success-dialog {
+      width:min(100%,440px); padding:30px 26px;
+      border:1px solid var(--swap-border); border-radius:22px;
+      background:var(--swap-panel); box-shadow:0 24px 90px rgba(0,0,0,.4);
+      text-align:center; animation:successAppear .22s ease-out;
+    }
+    @keyframes successAppear {
+      from { opacity:0; transform:translateY(12px) scale(.97); }
+      to { opacity:1; transform:translateY(0) scale(1); }
+    }
+    .success-check {
+      width:68px; height:68px; display:grid; place-items:center;
+      margin:0 auto 19px; border-radius:50%;
+      background:var(--swap-accent-soft); color:var(--swap-accent);
+      font-size:31px; border:1px solid rgba(181,243,107,.25);
+      animation:checkPop .35s ease-out;
+    }
+    @keyframes checkPop {
+      from { transform:scale(.65); opacity:.3; }
+      to { transform:scale(1); opacity:1; }
+    }
+    .success-eyebrow { color:var(--swap-accent); font-size:10px; font-weight:800; letter-spacing:1.6px; }
+    .success-dialog h2 { margin:9px 0 8px; font-size:23px; color:var(--text-primary); }
+    .success-subtitle { margin:0 0 22px; color:var(--text-secondary); font-size:13px; line-height:1.7; }
+    .success-amount {
+      padding:18px; margin-bottom:18px; border:1px solid var(--swap-border);
+      border-radius:14px; background:var(--bg-primary);
+    }
+    .success-amount span { display:block; color:var(--text-secondary); font-size:11px; margin-bottom:8px; }
+    .success-amount strong { display:block; color:var(--swap-accent); font-size:22px; overflow-wrap:anywhere; }
+    .success-details { padding:15px; border:1px solid var(--swap-border); border-radius:13px; background:var(--bg-primary); text-align:left; }
+    .success-detail { display:flex; justify-content:space-between; gap:15px; margin:0 0 13px; font-size:12px; }
+    .success-detail:last-child { margin-bottom:0; }
+    .success-detail span { color:var(--text-secondary); }
+    .success-detail strong { color:var(--text-primary); text-align:right; overflow-wrap:anywhere; }
+    .success-done {
+      width:100%; min-height:48px; margin-top:20px; padding:13px;
+      border:0; border-radius:11px; background:var(--swap-accent);
+      color:#101809; font-size:13px; font-weight:750; cursor:pointer;
+      transition:.2s ease;
+    }
+    .success-done:hover { background:#c8ff83; transform:translateY(-1px); }
+
+    .swap-info-card { padding:24px; }
+    .swap-info-card h2 { margin-bottom:12px; }
+    .swap-info-card p { margin-bottom:19px; }
+    .swap-info-list { display:grid; gap:15px; list-style:none; padding:0; margin:0; }
+    .swap-info-list li { display:flex; align-items:flex-start; gap:10px; color:var(--text-secondary); font-size:12px; line-height:1.7; }
+    .info-dot { width:7px; height:7px; flex-shrink:0; margin-top:6px; border-radius:50%; background:var(--swap-accent); }
+    .info-divider { height:1px; background:var(--swap-border); margin:22px 0; }
+    .swap-detail { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px; font-size:12px; }
+    .swap-detail:last-child { margin-bottom:0; }
+    .swap-detail span { color:var(--text-secondary); }
+    .swap-detail strong { color:var(--text-primary); text-align:right; font-weight:650; }
+    .toast { position:fixed; top:20px; right:20px; max-width:340px; padding:15px 20px; border-radius:11px; background:var(--swap-accent); color:#101809; font-size:12px; font-weight:750; display:none; z-index:11000; box-shadow:0 8px 30px rgba(0,0,0,.2); }
+    .wallet-footer { text-align:center; color:var(--text-secondary); font-size:12px; margin-top:30px; }
+
+    @media(max-width:850px) { .swap-layout { grid-template-columns:1fr; } }
+    @media(max-width:600px) {
+      .swap-page { padding:23px 15px 40px; }
+      .page-heading { align-items:flex-start; flex-direction:column; }
+      .page-heading h1 { font-size:26px; }
+      .swap-card,.swap-info-card { padding:20px; border-radius:16px; }
+      .pin-dialog { padding:23px; }
+      .pin-actions { flex-direction:column-reverse; }
+      .success-dialog { padding:25px 20px; }
+    }
   </style>
   <%- include("../partial/pwa-head") %>
 </head>
 
-
 <body>
-
   <%- include('../partial/wallet-navigation', { activePage: 'swap' }) %>
 
   <main class="swap-page">
-
     <header class="page-heading">
       <div>
         <h1>Swap Crypto</h1>
-        <p>
-          Exchange one cryptocurrency for another directly within
-          your PeriFi wallets.
-        </p>
+        <p>Exchange one cryptocurrency for another directly within your PeriFi wallets.</p>
       </div>
-
-      <a href="/wallets" class="secondary-btn">
-        ← My Wallets
-      </a>
+      <a href="/wallets" class="secondary-btn">← My Wallets</a>
     </header>
 
     <div class="swap-layout">
-
       <section class="swap-card">
-
         <div class="card-heading">
           <span class="card-eyebrow">ASSET EXCHANGE</span>
           <h2>Convert Your Crypto</h2>
-          <p>
-            Choose the wallets you want to exchange between
-            and enter the amount.
-          </p>
+          <p>Choose the wallets you want to exchange between and enter the amount.</p>
         </div>
 
-        <div id="pageMessage" class="message"></div>
+        <div id="pageMessage" class="message" role="alert" aria-live="polite"></div>
 
         <div class="field">
           <label for="fromWallet">You send</label>
-
-          <select id="fromWallet">
-            <option value="">Loading wallets...</option>
-          </select>
-
-          <small id="fromBalance">
-            Select the wallet you want to swap from.
-          </small>
+          <select id="fromWallet"><option value="">Loading wallets...</option></select>
+          <small id="fromBalance">Select the wallet you want to swap from.</small>
         </div>
 
         <div class="swap-direction">
-          <button
-            type="button"
-            class="switch-btn"
-            id="switchWallets"
-            title="Switch wallets"
-          >
-            ⇅
-          </button>
+          <button type="button" class="switch-btn" id="switchWallets" title="Switch wallets" aria-label="Switch source and destination wallets">⇅</button>
         </div>
 
         <div class="field">
           <label for="toWallet">You receive</label>
-
-          <select id="toWallet">
-            <option value="">Select destination wallet</option>
-          </select>
-
-          <small id="toBalance">
-            Select the wallet you want to receive into.
-          </small>
+          <select id="toWallet"><option value="">Select destination wallet</option></select>
+          <small id="toBalance">Select the wallet you want to receive into.</small>
         </div>
 
         <div class="field">
           <label for="amountInput">Amount to swap</label>
-
-          <input
-            type="number"
-            id="amountInput"
-            placeholder="0.00"
-            min="0"
-            step="any"
-            disabled
-          >
-
-          <small id="amountHint">
-            Choose your source wallet first.
-          </small>
+          <input type="number" id="amountInput" placeholder="0.00" min="0" step="any" disabled>
+          <small id="amountHint">Choose your source wallet first.</small>
         </div>
 
         <div class="summary">
-
           <h3>Swap Summary</h3>
-
-          <div class="summary-row">
-            <span>Exchange rate</span>
-            <strong id="exchangeRate">—</strong>
-          </div>
-
-          <div class="summary-row">
-            <span>You send</span>
-            <strong id="summarySend">0</strong>
-          </div>
-
-          <div class="summary-row">
-            <span>Estimated USD value</span>
-            <strong id="usdValue">$0.00</strong>
-          </div>
-
-          <div class="summary-row total">
-            <span>You receive</span>
-            <strong id="estimatedReceive">0</strong>
-          </div>
-
+          <div class="summary-row"><span>Exchange rate</span><strong id="exchangeRate">—</strong></div>
+          <div class="summary-row"><span>You send</span><strong id="summarySend">0</strong></div>
+          <div class="summary-row"><span>Estimated USD value</span><strong id="usdValue">$0.00</strong></div>
+          <div class="summary-row total"><span>You receive</span><strong id="estimatedReceive">0</strong></div>
         </div>
 
         <div class="notice">
-          Your selected source wallet will be debited and your
-          destination wallet credited after confirmation. The estimated
-          amount is based on the latest available market prices.
-          The final amount is calculated securely when you confirm
-          the swap. This exchange takes place within PeriFi and does
-          not initiate a blockchain transaction.
+          Your selected source wallet will be debited and your destination wallet credited after confirmation. The estimated amount is based on the latest available market prices. The final amount is calculated securely when you confirm the swap. This exchange takes place within PeriFi and does not initiate a blockchain transaction.
         </div>
 
-        <button
-          type="button"
-          id="swapButton"
-          class="primary-btn"
-          disabled
-        >
-          Continue to Swap
-        </button>
-
-        <div class="pin-panel" id="pinPanel">
-
-          <h3>Confirm Swap</h3>
-
-          <p>
-            Enter your 6-digit Transaction PIN to complete this swap.
-          </p>
-
-          <input
-            type="password"
-            id="pinInput"
-            maxlength="6"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            placeholder="••••••"
-            autocomplete="off"
-          >
-
-          <div class="pin-actions">
-
-            <button type="button" class="cancel-btn" id="cancelPin">
-              Cancel
-            </button>
-
-            <button type="button" class="confirm-btn" id="confirmSwap">
-              Confirm Swap
-            </button>
-
-          </div>
-
-        </div>
-
+        <button type="button" id="swapButton" class="primary-btn" disabled>Continue to Swap</button>
       </section>
 
       <aside class="swap-info-card">
-
         <span class="card-eyebrow">SWAP INFORMATION</span>
-
         <h2>Before you swap</h2>
-
-        <p>
-          Review your selected wallets, exchange rate and estimated
-          amount before confirming your transaction.
-        </p>
+        <p>Review your selected wallets, exchange rate and estimated amount before confirming your transaction.</p>
 
         <ul class="swap-info-list">
-
-          <li>
-            <span class="info-dot"></span>
-            <span>
-              Select the cryptocurrency wallet you want to exchange from.
-            </span>
-          </li>
-
-          <li>
-            <span class="info-dot"></span>
-            <span>
-              Choose a different cryptocurrency wallet to receive into.
-            </span>
-          </li>
-
-          <li>
-            <span class="info-dot"></span>
-            <span>
-              You cannot swap more than your available source balance.
-            </span>
-          </li>
-
-          <li>
-            <span class="info-dot"></span>
-            <span>
-              Your Transaction PIN is required to confirm the swap.
-            </span>
-          </li>
-
+          <li><span class="info-dot"></span><span>Select the cryptocurrency wallet you want to exchange from.</span></li>
+          <li><span class="info-dot"></span><span>Choose a different cryptocurrency wallet to receive into.</span></li>
+          <li><span class="info-dot"></span><span>You cannot swap more than your available source balance.</span></li>
+          <li><span class="info-dot"></span><span>Your Transaction PIN is required to confirm the swap.</span></li>
         </ul>
 
         <div class="info-divider"></div>
+        <div class="swap-detail"><span>Transaction type</span><strong>Crypto swap</strong></div>
+        <div class="swap-detail"><span>Exchange method</span><strong>Internal exchange</strong></div>
+        <div class="swap-detail"><span>Confirmation</span><strong>Transaction PIN</strong></div>
+      </aside>
+    </div>
 
-        <div class="swap-detail">
+    <footer class="wallet-footer">PeriFi · Your money, your control.</footer>
+  </main>
+
+  <!-- Standard PeriFi Transaction PIN popup -->
+  <div class="pin-overlay" id="pinOverlay" aria-hidden="true">
+    <section class="pin-dialog" role="dialog" aria-modal="true" aria-labelledby="pinTitle" aria-describedby="pinDescription">
+      <div class="pin-icon" aria-hidden="true">⌑</div>
+      <span class="pin-eyebrow">SECURE AUTHORIZATION</span>
+      <h3 id="pinTitle">Enter your transaction PIN</h3>
+      <p id="pinDescription">Enter your six-digit PIN to continue with this swap.</p>
+
+      <div class="pin-field">
+        <input
+          type="password"
+          id="pinInput"
+          maxlength="6"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          autocomplete="off"
+          placeholder="••••••"
+          aria-label="Six-digit Transaction PIN"
+        >
+        <button type="button" class="pin-toggle" id="togglePin" aria-label="Show PIN" aria-pressed="false">Show</button>
+      </div>
+
+      <small class="pin-hint">Enter all six digits</small>
+      <div class="pin-error" id="pinError" role="alert" aria-live="polite"></div>
+
+      <div class="pin-actions">
+        <button type="button" class="cancel-btn" id="cancelPin">Cancel</button>
+        <button type="button" class="confirm-btn" id="confirmSwap">Continue</button>
+      </div>
+
+      <div class="pin-security-footer">
+        <span aria-hidden="true">●</span>
+        <span>Your PIN is used only to authorize this transaction.</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- Transaction success popup -->
+  <div class="success-overlay" id="successOverlay" aria-hidden="true">
+    <section class="success-dialog" role="dialog" aria-modal="true" aria-labelledby="successTitle" aria-describedby="successSubtitle">
+      <div class="success-check" aria-hidden="true">✓</div>
+      <span class="success-eyebrow">TRANSACTION CONFIRMED</span>
+      <h2 id="successTitle">Transaction Successful</h2>
+      <p class="success-subtitle" id="successSubtitle">Your crypto swap has been completed successfully.</p>
+
+      <div class="success-amount">
+        <span>You received</span>
+        <strong id="successReceived">—</strong>
+      </div>
+
+      <div class="success-details">
+        <div class="success-detail">
           <span>Transaction type</span>
           <strong>Crypto swap</strong>
         </div>
-
-        <div class="swap-detail">
-          <span>Exchange method</span>
-          <strong>Internal exchange</strong>
+        <div class="success-detail">
+          <span>You sent</span>
+          <strong id="successSent">—</strong>
         </div>
-
-        <div class="swap-detail">
-          <span>Confirmation</span>
-          <strong>Transaction PIN</strong>
+        <div class="success-detail">
+          <span>Reference</span>
+          <strong id="successReference">Not provided</strong>
         </div>
+        <div class="success-detail">
+          <span>Confirmed at</span>
+          <strong id="successTime">—</strong>
+        </div>
+      </div>
 
-      </aside>
+      <button type="button" class="success-done" id="successDone">Done</button>
+    </section>
+  </div>
 
-    </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <footer class="wallet-footer">
-      PeriFi · Your money, your control.
-    </footer>
+  <script>
+    "use strict";
 
-  </main>
+    const fromWalletSelect = document.getElementById("fromWallet");
+    const toWalletSelect = document.getElementById("toWallet");
+    const amountInput = document.getElementById("amountInput");
+    const fromBalance = document.getElementById("fromBalance");
+    const toBalance = document.getElementById("toBalance");
+    const amountHint = document.getElementById("amountHint");
+    const exchangeRate = document.getElementById("exchangeRate");
+    const summarySend = document.getElementById("summarySend");
+    const usdValue = document.getElementById("usdValue");
+    const estimatedReceive = document.getElementById("estimatedReceive");
+    const swapButton = document.getElementById("swapButton");
+    const switchWallets = document.getElementById("switchWallets");
 
-  <div class="toast" id="toast"></div>
-</body>
+    const pinOverlay = document.getElementById("pinOverlay");
+    const pinInput = document.getElementById("pinInput");
+    const confirmSwap = document.getElementById("confirmSwap");
+    const cancelPin = document.getElementById("cancelPin");
+    const togglePin = document.getElementById("togglePin");
+    const pinError = document.getElementById("pinError");
 
+    const successOverlay = document.getElementById("successOverlay");
+    const successReceived = document.getElementById("successReceived");
+    const successSent = document.getElementById("successSent");
+    const successReference = document.getElementById("successReference");
+    const successTime = document.getElementById("successTime");
+    const successDone = document.getElementById("successDone");
 
-<script>
-  const fromWalletSelect = document.getElementById("fromWallet");
-  const toWalletSelect = document.getElementById("toWallet");
-  const amountInput = document.getElementById("amountInput");
+    const pageMessage = document.getElementById("pageMessage");
+    const toast = document.getElementById("toast");
 
-  const fromBalance = document.getElementById("fromBalance");
-  const toBalance = document.getElementById("toBalance");
-  const amountHint = document.getElementById("amountHint");
+    let wallets = [];
+    let marketPrices = [];
+    let isSubmitting = false;
+    let toastTimer = null;
 
-  const exchangeRate = document.getElementById("exchangeRate");
-  const summarySend = document.getElementById("summarySend");
-  const usdValue = document.getElementById("usdValue");
-  const estimatedReceive = document.getElementById("estimatedReceive");
-
-  const swapButton = document.getElementById("swapButton");
-  const switchWallets = document.getElementById("switchWallets");
-
-  const pinPanel = document.getElementById("pinPanel");
-  const pinInput = document.getElementById("pinInput");
-  const confirmSwap = document.getElementById("confirmSwap");
-  const cancelPin = document.getElementById("cancelPin");
-
-  const pageMessage = document.getElementById("pageMessage");
-  const toast = document.getElementById("toast");
-
-  let wallets = [];
-  let marketPrices = [];
-
-  function formatMoney(value) {
-    return Number(value || 0).toLocaleString("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
-  }
-
-  function formatNumber(value, decimals = 8) {
-    return Number(value || 0).toLocaleString("en-US", {
-      maximumFractionDigits: decimals
-    });
-  }
-
-  function showMessage(message, type) {
-    pageMessage.textContent = message;
-    pageMessage.className = "message " + type;
-  }
-
-  function clearMessage() {
-    pageMessage.textContent = "";
-    pageMessage.className = "message";
-  }
-
-  function showToast(message) {
-    toast.textContent = message;
-    toast.style.display = "block";
-
-    setTimeout(() => {
-      toast.style.display = "none";
-    }, 3500);
-  }
-
-  function getWallet(walletId) {
-    return wallets.find(
-      wallet => String(wallet.id) === String(walletId)
-    );
-  }
-
-  function getCoinPrice(symbol) {
-    return marketPrices.find(
-      coin => coin.symbol.toUpperCase() === symbol.toUpperCase()
-    );
-  }
-
-  function updateDestinationOptions() {
-    const previousValue = toWalletSelect.value;
-    const fromWallet = getWallet(fromWalletSelect.value);
-
-    toWalletSelect.innerHTML =
-      '<option value="">Select destination wallet</option>';
-
-    const availableWallets = wallets.filter(wallet =>
-      wallet.symbol !== "USD" &&
-      (!fromWallet || wallet.symbol !== fromWallet.symbol)
-    );
-
-    availableWallets.forEach(wallet => {
-      const option = document.createElement("option");
-
-      option.value = wallet.id;
-      option.textContent =
-        `${wallet.name} (${wallet.symbol}) — ${formatNumber(wallet.balance)} ${wallet.symbol}`;
-
-      toWalletSelect.appendChild(option);
-    });
-
-    if (
-      availableWallets.some(
-        wallet => String(wallet.id) === String(previousValue)
-      )
-    ) {
-      toWalletSelect.value = previousValue;
+    function formatMoney(value) {
+      const number = Number(value);
+      return (Number.isFinite(number) ? number : 0).toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
     }
-  }
 
-  function updateSummary() {
-    const fromWallet = getWallet(fromWalletSelect.value);
-    const toWallet = getWallet(toWalletSelect.value);
+    function formatNumber(value, decimals = 8) {
+      const number = Number(value);
+      const safeDecimals = Number.isInteger(Number(decimals)) &&
+        Number(decimals) >= 0 && Number(decimals) <= 12
+        ? Number(decimals)
+        : 8;
 
-    if (!fromWallet || !toWallet) {
+      return (Number.isFinite(number) ? number : 0).toLocaleString("en-US", {
+        maximumFractionDigits: safeDecimals
+      });
+    }
+
+    async function readResponse(response) {
+      const text = await response.text();
+      let data;
+
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        throw new Error("The server returned an unexpected response. Please try again.");
+      }
+
+      return data;
+    }
+
+    function showMessage(message, type = "error") {
+      pageMessage.textContent = message;
+      pageMessage.className = `message ${type}`;
+    }
+
+    function clearMessage() {
+      pageMessage.textContent = "";
+      pageMessage.className = "message";
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.style.display = "block";
+
+      if (toastTimer) clearTimeout(toastTimer);
+
+      toastTimer = setTimeout(() => {
+        toast.style.display = "none";
+        toastTimer = null;
+      }, 3500);
+    }
+
+    function getWallet(walletId) {
+      return wallets.find(wallet => String(wallet.id) === String(walletId));
+    }
+
+    function getCoinPrice(symbol) {
+      if (!Array.isArray(marketPrices)) return null;
+
+      const wanted = String(symbol || "").toUpperCase();
+
+      return marketPrices.find(coin =>
+        String(coin?.symbol || "").toUpperCase() === wanted
+      ) || null;
+    }
+
+    function getDecimals(wallet) {
+      const value = Number(wallet?.decimal_places);
+
+      return Number.isInteger(value) && value >= 0 && value <= 12
+        ? value
+        : 8;
+    }
+
+    function resetSummary() {
       exchangeRate.textContent = "—";
       summarySend.textContent = "0";
       usdValue.textContent = "$0.00";
       estimatedReceive.textContent = "0";
-      swapButton.disabled = true;
-      return;
     }
 
-    const fromCoin = getCoinPrice(fromWallet.symbol);
-    const toCoin = getCoinPrice(toWallet.symbol);
+    function updateDestinationOptions() {
+      const previousValue = toWalletSelect.value;
+      const fromWallet = getWallet(fromWalletSelect.value);
 
-    const fromPrice = Number(fromCoin?.price || 0);
-    const toPrice = Number(toCoin?.price || 0);
-    const amount = Number(amountInput.value);
+      toWalletSelect.innerHTML = '<option value="">Select destination wallet</option>';
 
-    if (fromPrice <= 0 || toPrice <= 0) {
-      exchangeRate.textContent = "Unavailable";
-      swapButton.disabled = true;
-      return;
-    }
-
-    const rate = fromPrice / toPrice;
-    const value = amount > 0 ? amount * fromPrice : 0;
-    const receive = amount > 0 ? value / toPrice : 0;
-
-    exchangeRate.textContent =
-      `1 ${fromWallet.symbol} ≈ ${formatNumber(rate)} ${toWallet.symbol}`;
-
-    summarySend.textContent =
-      `${formatNumber(amount)} ${fromWallet.symbol}`;
-
-    usdValue.textContent = formatMoney(value);
-
-    estimatedReceive.textContent =
-      `${formatNumber(receive, Number(toWallet.decimal_places))} ${toWallet.symbol}`;
-
-    swapButton.disabled =
-      !amountInput.value ||
-      !Number.isFinite(amount) ||
-      amount <= 0 ||
-      amount > Number(fromWallet.balance);
-  }
-
-  function updateWalletDetails() {
-    const from = getWallet(fromWalletSelect.value);
-    const to = getWallet(toWalletSelect.value);
-
-    amountInput.value = "";
-    clearMessage();
-
-    if (!from) {
-      amountInput.disabled = true;
-      fromBalance.textContent = "Select a source wallet.";
-      amountHint.textContent = "Choose your source wallet first.";
-      toBalance.textContent = "Select a destination wallet.";
-      updateSummary();
-      return;
-    }
-
-    const decimals = Number(from.decimal_places || 8);
-
-    amountInput.disabled = false;
-    amountInput.step = "any";
-    amountInput.max = from.balance;
-    amountInput.placeholder = "0.00";
-
-    fromBalance.textContent =
-      `Available balance: ${formatNumber(from.balance, decimals)} ${from.symbol}`;
-
-    amountHint.textContent =
-      `Maximum ${decimals} decimal places.`;
-
-    toBalance.textContent = to
-      ? `Available balance: ${formatNumber(to.balance, Number(to.decimal_places))} ${to.symbol}`
-      : "Select a destination wallet.";
-
-    updateSummary();
-  }
-
-  async function loadWallets() {
-    try {
-      const response = await fetch("/api/wallet/balances");
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Unable to load wallets.");
-      }
-
-      wallets = data.wallets.filter(
-        wallet => wallet.symbol !== "USD"
+      // Keep different wallet IDs available, including the same token on another network.
+      const availableWallets = wallets.filter(wallet =>
+        String(wallet.id) !== String(fromWallet?.id || "")
       );
 
-      fromWalletSelect.innerHTML =
-        '<option value="">Select source wallet</option>';
-
-      wallets.forEach(wallet => {
+      availableWallets.forEach(wallet => {
         const option = document.createElement("option");
-
         option.value = wallet.id;
         option.textContent =
-          `${wallet.name} (${wallet.symbol}) — ${formatNumber(wallet.balance)} ${wallet.symbol}`;
-
-        fromWalletSelect.appendChild(option);
+          `${wallet.name} (${wallet.symbol}) — ${formatNumber(wallet.balance, getDecimals(wallet))} ${wallet.symbol}`;
+        toWalletSelect.appendChild(option);
       });
 
-      if (!wallets.length) {
-        fromWalletSelect.innerHTML =
-          '<option value="">No crypto wallets available</option>';
+      if (availableWallets.some(wallet => String(wallet.id) === String(previousValue))) {
+        toWalletSelect.value = previousValue;
+      }
+    }
+
+    function updateSummary() {
+      const fromWallet = getWallet(fromWalletSelect.value);
+      const toWallet = getWallet(toWalletSelect.value);
+
+      if (!fromWallet || !toWallet) {
+        resetSummary();
+        swapButton.disabled = true;
+        return;
       }
 
-      updateDestinationOptions();
-      updateWalletDetails();
+      const fromCoin = getCoinPrice(fromWallet.symbol);
+      const toCoin = getCoinPrice(toWallet.symbol);
+      const fromPrice = Number(fromCoin?.price);
+      const toPrice = Number(toCoin?.price);
+      const amount = Number(amountInput.value);
 
-    } catch (error) {
-      showMessage(error.message, "error");
-    }
-  }
-
-  async function loadMarketPrices() {
-    try {
-      const response = await fetch("/api/market-prices");
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Unable to load market prices.");
+      if (
+        !Number.isFinite(fromPrice) || fromPrice <= 0 ||
+        !Number.isFinite(toPrice) || toPrice <= 0
+      ) {
+        exchangeRate.textContent = "Unavailable";
+        summarySend.textContent = `${formatNumber(amount)} ${fromWallet.symbol}`;
+        usdValue.textContent = "—";
+        estimatedReceive.textContent = "—";
+        swapButton.disabled = true;
+        return;
       }
 
-      marketPrices = data.marketPrices || [];
+      const rate = fromPrice / toPrice;
+      const value = Number.isFinite(amount) && amount > 0 ? amount * fromPrice : 0;
+      const receive = value / toPrice;
 
-      updateSummary();
+      exchangeRate.textContent =
+        `1 ${fromWallet.symbol} ≈ ${formatNumber(rate)} ${toWallet.symbol}`;
+      summarySend.textContent = `${formatNumber(amount)} ${fromWallet.symbol}`;
+      usdValue.textContent = formatMoney(value);
+      estimatedReceive.textContent =
+        `${formatNumber(receive, getDecimals(toWallet))} ${toWallet.symbol}`;
 
-    } catch (error) {
-      showMessage(
-        "Unable to load current market prices. Please refresh the page.",
-        "error"
-      );
-    }
-  }
+      const balance = Number(fromWallet.balance);
+      const validAmount =
+        amountInput.value.trim() !== "" &&
+        Number.isFinite(amount) &&
+        amount > 0 &&
+        Number.isFinite(balance) &&
+        amount <= balance;
 
-  fromWalletSelect.addEventListener("change", () => {
-    updateDestinationOptions();
-    updateWalletDetails();
-  });
+      const precisionValid =
+        !amountInput.value.includes(".") ||
+        amountInput.value.split(".")[1].length <= getDecimals(fromWallet);
 
-  toWalletSelect.addEventListener("change", updateWalletDetails);
-
-  amountInput.addEventListener("input", updateSummary);
-
-  switchWallets.addEventListener("click", () => {
-    const fromValue = fromWalletSelect.value;
-    const toValue = toWalletSelect.value;
-
-    if (!fromValue || !toValue) return;
-
-    fromWalletSelect.value = toValue;
-
-    updateDestinationOptions();
-
-    toWalletSelect.value = fromValue;
-
-    updateWalletDetails();
-  });
-
-  swapButton.addEventListener("click", () => {
-    const from = getWallet(fromWalletSelect.value);
-    const to = getWallet(toWalletSelect.value);
-    const amount = Number(amountInput.value);
-
-    if (!from || !to) {
-      return showMessage(
-        "Select both source and destination wallets.",
-        "error"
-      );
+      swapButton.disabled = !validAmount || !precisionValid || isSubmitting;
     }
 
-    if (!Number.isFinite(amount) || amount <= 0) {
-      return showMessage("Enter an amount greater than zero.", "error");
-    }
-
-    if (amount > Number(from.balance)) {
-      return showMessage("Insufficient available balance.", "error");
-    }
-
-    const decimals = Number(from.decimal_places || 8);
-
-    if (amountInput.value.split(".")[1]?.length > decimals) {
-      return showMessage(
-        `This wallet supports a maximum of ${decimals} decimal places.`,
-        "error"
-      );
-    }
-
-    if (
-      !getCoinPrice(from.symbol) ||
-      !getCoinPrice(to.symbol)
-    ) {
-      return showMessage("Market prices are unavailable.", "error");
-    }
-
-    clearMessage();
-    pinInput.value = "";
-    pinPanel.style.display = "block";
-    pinInput.focus();
-  });
-
-  cancelPin.addEventListener("click", () => {
-    pinPanel.style.display = "none";
-    pinInput.value = "";
-  });
-
-  confirmSwap.addEventListener("click", async () => {
-    const pin = pinInput.value;
-
-    if (!/^\d{6}$/.test(pin)) {
-      return showMessage("Enter your 6-digit Transaction PIN.", "error");
-    }
-
-    const from = getWallet(fromWalletSelect.value);
-    const to = getWallet(toWalletSelect.value);
-
-    if (!from || !to) return;
-
-    confirmSwap.disabled = true;
-    confirmSwap.textContent = "Processing...";
-
-    try {
-      const response = await fetch("/api/wallet/swap", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          fromWalletId: from.id,
-          toWalletId: to.id,
-          amount: amountInput.value,
-          pin
-        })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        if (data.locked) {
-          pinPanel.style.display = "none";
-        }
-
-        throw new Error(data.message || "Unable to complete swap.");
-      }
-
-      pinPanel.style.display = "none";
-      pinInput.value = "";
-
-      showMessage(
-        `Successfully swapped ${data.swap.sent.amount} ${data.swap.sent.symbol} for ${data.swap.received.amount} ${data.swap.received.symbol}.`,
-        "success"
-      );
-
-      showToast("Crypto swap completed successfully!");
+    function updateWalletDetails() {
+      const from = getWallet(fromWalletSelect.value);
+      const to = getWallet(toWalletSelect.value);
 
       amountInput.value = "";
+      clearMessage();
 
-      await loadWallets();
+      if (!from) {
+        amountInput.disabled = true;
+        fromBalance.textContent = "Select a source wallet.";
+        amountHint.textContent = "Choose your source wallet first.";
+        toBalance.textContent = "Select a destination wallet.";
+        resetSummary();
+        swapButton.disabled = true;
+        return;
+      }
 
-      fromWalletSelect.value = String(data.swap.sent.walletId);
-      updateDestinationOptions();
+      const decimals = getDecimals(from);
 
-      toWalletSelect.value = String(data.swap.received.walletId);
+      amountInput.disabled = false;
+      amountInput.step = decimals === 0
+        ? "1"
+        : `0.${"0".repeat(Math.max(0, decimals - 1))}1`;
+      amountInput.max = String(from.balance);
+      amountInput.placeholder = "0.00";
 
-      updateWalletDetails();
+      fromBalance.textContent =
+        `Available balance: ${formatNumber(from.balance, decimals)} ${from.symbol}`;
+      amountHint.textContent = `Maximum ${decimals} decimal places.`;
 
-    } catch (error) {
-      showMessage(error.message, "error");
+      toBalance.textContent = to
+        ? `Available balance: ${formatNumber(to.balance, getDecimals(to))} ${to.symbol}`
+        : "Select a destination wallet.";
 
-    } finally {
-      confirmSwap.disabled = false;
-      confirmSwap.textContent = "Confirm Swap";
+      updateSummary();
     }
-  });
 
-  async function initializeSwapPage() {
-    await Promise.all([
-      loadWallets(),
-      loadMarketPrices()
-    ]);
+    async function loadWallets() {
+      try {
+        const response = await fetch("/api/wallet/balances", {
+          headers: { Accept: "application/json" }
+        });
 
-    updateSummary();
-  }
+        const data = await readResponse(response);
 
-  initializeSwapPage();
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Unable to load wallets.");
+        }
 
-  setInterval(loadMarketPrices, 120000);
-</script>
+        if (!Array.isArray(data.wallets)) {
+          throw new Error("Wallet information is unavailable.");
+        }
 
-<%- include("../partial/pwa-scripts") %>
+        wallets = data.wallets.filter(wallet =>
+          wallet &&
+          wallet.symbol &&
+          String(wallet.symbol).toUpperCase() !== "USD"
+        );
+
+        fromWalletSelect.innerHTML = '<option value="">Select source wallet</option>';
+
+        wallets.forEach(wallet => {
+          const option = document.createElement("option");
+          option.value = wallet.id;
+          option.textContent =
+            `${wallet.name} (${wallet.symbol}) — ${formatNumber(wallet.balance, getDecimals(wallet))} ${wallet.symbol}`;
+          fromWalletSelect.appendChild(option);
+        });
+
+        if (!wallets.length) {
+          fromWalletSelect.innerHTML =
+            '<option value="">No crypto wallets available</option>';
+        }
+
+        updateDestinationOptions();
+        updateWalletDetails();
+      } catch (error) {
+        showMessage(error.message || "Unable to load wallets.", "error");
+      }
+    }
+
+    async function loadMarketPrices() {
+      try {
+        const response = await fetch("/api/market-prices", {
+          headers: { Accept: "application/json" }
+        });
+
+        const data = await readResponse(response);
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Unable to load market prices.");
+        }
+
+        if (!Array.isArray(data.marketPrices)) {
+          throw new Error("Market price information is unavailable.");
+        }
+
+        marketPrices = data.marketPrices;
+        updateSummary();
+      } catch (error) {
+        showMessage(
+          "Unable to load current market prices. Please refresh the page.",
+          "error"
+        );
+        updateSummary();
+      }
+    }
+
+    function openPinPopup() {
+      clearMessage();
+      pinError.textContent = "";
+      pinError.classList.remove("show");
+      pinInput.value = "";
+      pinInput.type = "password";
+      togglePin.textContent = "Show";
+      togglePin.setAttribute("aria-label", "Show PIN");
+      togglePin.setAttribute("aria-pressed", "false");
+
+      pinOverlay.classList.add("is-open");
+      pinOverlay.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+
+      setTimeout(() => pinInput.focus(), 50);
+    }
+
+    function closePinPopup(force = false) {
+      if (isSubmitting && !force) return;
+
+      pinOverlay.classList.remove("is-open");
+      pinOverlay.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+
+      pinInput.value = "";
+      pinInput.type = "password";
+      pinError.textContent = "";
+      pinError.classList.remove("show");
+
+      togglePin.textContent = "Show";
+      togglePin.setAttribute("aria-label", "Show PIN");
+      togglePin.setAttribute("aria-pressed", "false");
+    }
+
+    function showPinError(message) {
+      pinError.textContent = message;
+      pinError.classList.add("show");
+      pinInput.focus();
+    }
+
+    function openSuccessModal(swap) {
+      const sentAmount = swap?.sent?.amount;
+      const sentSymbol = swap?.sent?.symbol;
+      const receivedAmount = swap?.received?.amount;
+      const receivedSymbol = swap?.received?.symbol;
+
+      successSent.textContent =
+        sentAmount != null && sentSymbol
+          ? `${sentAmount} ${sentSymbol}`
+          : "Swap completed";
+
+      successReceived.textContent =
+        receivedAmount != null && receivedSymbol
+          ? `${receivedAmount} ${receivedSymbol}`
+          : "Swap completed";
+
+      // Display a reference only if the server actually returned one.
+      const reference =
+        swap?.reference ||
+        swap?.transaction?.reference ||
+        swap?.sent?.reference ||
+        swap?.received?.reference;
+
+      successReference.textContent = reference || "Not provided";
+      successTime.textContent = new Date().toLocaleString();
+
+      successOverlay.classList.add("is-open");
+      successOverlay.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+
+      setTimeout(() => successDone.focus(), 50);
+    }
+
+    function closeSuccessModal() {
+      successOverlay.classList.remove("is-open");
+      successOverlay.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    function validateSwap() {
+      const from = getWallet(fromWalletSelect.value);
+      const to = getWallet(toWalletSelect.value);
+      const amountText = amountInput.value.trim();
+      const amount = Number(amountText);
+
+      if (!from || !to) {
+        throw new Error("Select both source and destination wallets.");
+      }
+
+      if (String(from.id) === String(to.id)) {
+        throw new Error("Choose two different wallets.");
+      }
+
+      if (!amountText || !Number.isFinite(amount) || amount <= 0) {
+        throw new Error("Enter an amount greater than zero.");
+      }
+
+      if (!Number.isFinite(Number(from.balance)) || amount > Number(from.balance)) {
+        throw new Error("Insufficient available balance.");
+      }
+
+      if (
+        amountText.includes(".") &&
+        amountText.split(".")[1].length > getDecimals(from)
+      ) {
+        throw new Error(
+          `This wallet supports a maximum of ${getDecimals(from)} decimal places.`
+        );
+      }
+
+      const fromPrice = Number(getCoinPrice(from.symbol)?.price);
+      const toPrice = Number(getCoinPrice(to.symbol)?.price);
+
+      if (
+        !Number.isFinite(fromPrice) || fromPrice <= 0 ||
+        !Number.isFinite(toPrice) || toPrice <= 0
+      ) {
+        throw new Error("Market prices are unavailable. Please try again shortly.");
+      }
+
+      return { from, to, amountText };
+    }
+
+    swapButton.addEventListener("click", () => {
+      try {
+        validateSwap();
+        openPinPopup();
+      } catch (error) {
+        showMessage(error.message, "error");
+      }
+    });
+
+    fromWalletSelect.addEventListener("change", () => {
+      closePinPopup();
+      updateDestinationOptions();
+      updateWalletDetails();
+    });
+
+    toWalletSelect.addEventListener("change", () => {
+      closePinPopup();
+      updateWalletDetails();
+    });
+
+    amountInput.addEventListener("input", () => {
+      closePinPopup();
+      updateSummary();
+    });
+
+    switchWallets.addEventListener("click", () => {
+      const fromValue = fromWalletSelect.value;
+      const toValue = toWalletSelect.value;
+
+      if (!fromValue || !toValue) return;
+
+      fromWalletSelect.value = toValue;
+      updateDestinationOptions();
+      toWalletSelect.value = fromValue;
+
+      closePinPopup();
+      updateWalletDetails();
+    });
+
+    cancelPin.addEventListener("click", () => closePinPopup());
+
+    pinOverlay.addEventListener("click", event => {
+      if (event.target === pinOverlay) closePinPopup();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && pinOverlay.classList.contains("is-open")) {
+        closePinPopup();
+      }
+
+      if (
+        event.key === "Enter" &&
+        pinOverlay.classList.contains("is-open") &&
+        !isSubmitting
+      ) {
+        event.preventDefault();
+        confirmSwap.click();
+      }
+
+      if (
+        event.key === "Escape" &&
+        successOverlay.classList.contains("is-open")
+      ) {
+        closeSuccessModal();
+      }
+    });
+
+    togglePin.addEventListener("click", () => {
+      const showing = pinInput.type === "text";
+
+      pinInput.type = showing ? "password" : "text";
+      togglePin.textContent = showing ? "Show" : "Hide";
+      togglePin.setAttribute("aria-label", showing ? "Show PIN" : "Hide PIN");
+      togglePin.setAttribute("aria-pressed", String(!showing));
+
+      pinInput.focus();
+    });
+
+    pinInput.addEventListener("input", () => {
+      pinInput.value = pinInput.value.replace(/\D/g, "").slice(0, 6);
+      pinError.textContent = "";
+      pinError.classList.remove("show");
+    });
+
+    successDone.addEventListener("click", closeSuccessModal);
+
+    successOverlay.addEventListener("click", event => {
+      if (event.target === successOverlay) closeSuccessModal();
+    });
+
+    confirmSwap.addEventListener("click", async () => {
+      if (isSubmitting) return;
+
+      const pin = pinInput.value.trim();
+
+      if (!/^\d{6}$/.test(pin)) {
+        return showPinError("Enter your 6-digit Transaction PIN.");
+      }
+
+      let selection;
+
+      try {
+        selection = validateSwap();
+      } catch (error) {
+        closePinPopup();
+        showMessage(error.message, "error");
+        return;
+      }
+
+      isSubmitting = true;
+      confirmSwap.disabled = true;
+      confirmSwap.textContent = "Processing...";
+      swapButton.disabled = true;
+
+      try {
+        const response = await fetch("/api/wallet/swap", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify({
+            fromWalletId: selection.from.id,
+            toWalletId: selection.to.id,
+            amount: selection.amountText,
+            pin
+          })
+        });
+
+        const data = await readResponse(response);
+
+        if (!response.ok || !data.success) {
+          const error = new Error(data.message || "Unable to complete swap.");
+          error.locked = Boolean(data.locked);
+          throw error;
+        }
+
+        // The API has confirmed success. Close the PIN popup immediately.
+        closePinPopup(true);
+
+        amountInput.value = "";
+
+        // Refresh wallet information in the background without reloading the page.
+        await Promise.all([
+          loadWallets(),
+          loadMarketPrices()
+        ]);
+
+        if (
+          data.swap?.sent?.walletId != null &&
+          data.swap?.received?.walletId != null
+        ) {
+          fromWalletSelect.value = String(data.swap.sent.walletId);
+          updateDestinationOptions();
+          toWalletSelect.value = String(data.swap.received.walletId);
+          updateWalletDetails();
+        }
+
+        // Show success only after the backend confirms the swap.
+        openSuccessModal(data.swap || {});
+      } catch (error) {
+        closePinPopup(true);
+        showMessage(
+          error.message || "Unable to complete swap. Please try again.",
+          "error"
+        );
+      } finally {
+        isSubmitting = false;
+        confirmSwap.disabled = false;
+        confirmSwap.textContent = "Continue";
+        updateSummary();
+      }
+    });
+
+    async function initializeSwapPage() {
+      await Promise.all([loadWallets(), loadMarketPrices()]);
+      updateSummary();
+    }
+
+    initializeSwapPage();
+
+    // Refresh displayed market prices every two minutes.
+    setInterval(loadMarketPrices, 120000);
+  </script>
+
+  <%- include("../partial/pwa-scripts") %>
 </body>
 </html>

@@ -1,11 +1,23 @@
 
 /* =========================================================
    PERIFI — WALLET WORKSPACE
-   Premium charcoal and lemon-green design
+   Premium charcoal and lime-green design
+   Desktop / Tablet / Mobile
+   Dark / Light theme compatible
 ========================================================= */
 
+/* ---------------------------------------------------------
+   BASE
+--------------------------------------------------------- */
+
 body {
-  background: var(--bg-primary);
+  background:
+    radial-gradient(
+      ellipse at 50% -12%,
+      color-mix(in srgb, #b5f36b 7%, transparent),
+      transparent 48%
+    ),
+    var(--bg-primary);
   color: var(--text-primary);
 }
 
@@ -15,7 +27,9 @@ body {
   padding: 38px 25px 65px;
 }
 
-/* Page heading */
+/* ---------------------------------------------------------
+   PAGE HEADING
+--------------------------------------------------------- */
 
 .wallet-heading {
   display: flex;
@@ -63,7 +77,7 @@ body {
 .primary-btn:hover {
   background: #c8ff8a;
   transform: translateY(-2px);
-  box-shadow: 0 7px 22px rgba(181,243,107,.17);
+  box-shadow: 0 7px 22px rgba(181, 243, 107, .17);
 }
 
 .secondary-btn {
@@ -72,26 +86,40 @@ body {
   color: var(--text-primary);
 }
 
-/* Portfolio overview */
+.secondary-btn:hover {
+  border-color: #b5f36b;
+  color: #b5f36b;
+}
+
+/* ---------------------------------------------------------
+   PORTFOLIO OVERVIEW
+--------------------------------------------------------- */
 
 .portfolio-hero {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(270px, .85fr);
-  gap: 30px;
+  gap: 28px;
   overflow: hidden;
   padding: 32px;
   border: 1px solid var(--border-color);
   border-radius: 23px;
   background:
-    radial-gradient(ellipse at 10% 0%, rgba(181,243,107,.12), transparent 43%),
+    radial-gradient(
+      ellipse at 10% 0%,
+      rgba(181, 243, 107, .12),
+      transparent 43%
+    ),
     var(--bg-secondary);
-  box-shadow: 0 18px 50px rgba(0,0,0,.08);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .08);
 }
 
 .portfolio-main {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   min-width: 0;
 }
 
@@ -114,6 +142,7 @@ body {
 .total-balance {
   font-size: clamp(34px, 5vw, 49px);
   font-weight: 850;
+  line-height: 1.12;
   letter-spacing: -2px;
   overflow-wrap: anywhere;
 }
@@ -123,6 +152,7 @@ body {
   height: 36px;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   border: 1px solid var(--border-color);
   border-radius: 11px;
   background: var(--bg-card);
@@ -140,16 +170,18 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  width: fit-content;
+  max-width: 100%;
   padding: 7px 11px;
   border-radius: 30px;
-  background: rgba(181,243,107,.12);
+  background: rgba(181, 243, 107, .12);
   color: #b5f36b;
   font-size: 12px;
   font-weight: 750;
 }
 
 .portfolio-change.negative {
-  background: rgba(239,68,68,.12);
+  background: rgba(239, 68, 68, .12);
   color: #ef4444;
 }
 
@@ -166,8 +198,11 @@ body {
   line-height: 1.6;
 }
 
+/* Portfolio statistics */
+
 .hero-stats {
   display: flex;
+  align-items: stretch;
   flex-wrap: wrap;
   gap: 42px;
   margin-top: 35px;
@@ -177,6 +212,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 7px;
+  min-width: 105px;
 }
 
 .hero-stat span {
@@ -187,10 +223,16 @@ body {
 .hero-stat strong {
   font-size: 20px;
   font-weight: 800;
+  letter-spacing: -.5px;
 }
+
+/* ---------------------------------------------------------
+   PORTFOLIO ALLOCATION CHART
+--------------------------------------------------------- */
 
 .hero-chart {
   min-width: 0;
+  min-height: 250px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -208,8 +250,9 @@ body {
 
 .donut-wrapper {
   position: relative;
-  width: min(190px, 100%);
+  width: min(185px, 100%);
   aspect-ratio: 1;
+  flex-shrink: 0;
 }
 
 .donut-wrapper canvas {
@@ -240,7 +283,7 @@ body {
 
 .allocation-legend {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 11px 14px;
   width: 100%;
   margin-top: 19px;
@@ -267,7 +310,9 @@ body {
   color: var(--text-primary);
 }
 
-/* Asset section */
+/* ---------------------------------------------------------
+   ASSET TOOLBAR
+--------------------------------------------------------- */
 
 .wallet-toolbar {
   display: flex;
@@ -291,14 +336,20 @@ body {
 }
 
 #assetStatus {
+  flex-shrink: 0;
   padding: 7px 11px;
   border: 1px solid var(--border-color);
   border-radius: 30px;
   background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 700;
   letter-spacing: .3px;
 }
 
-/* Wallet cards */
+/* ---------------------------------------------------------
+   WALLET GRID
+--------------------------------------------------------- */
 
 .wallet-grid {
   display: grid;
@@ -306,19 +357,30 @@ body {
   gap: 17px;
 }
 
+/* ---------------------------------------------------------
+   WALLET CARDS
+--------------------------------------------------------- */
+
 .asset-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  overflow: hidden;
   padding: 21px;
   border: 1px solid var(--border-color);
   border-radius: 19px;
   background: var(--bg-secondary);
-  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+  transition:
+    transform .22s ease,
+    border-color .22s ease,
+    box-shadow .22s ease;
 }
 
 .asset-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(181,243,107,.55);
-  box-shadow: 0 15px 35px rgba(0,0,0,.10);
+  border-color: rgba(181, 243, 107, .5);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .09);
 }
 
 .asset-top {
@@ -331,13 +393,14 @@ body {
 .asset-identity {
   display: flex;
   align-items: center;
+  flex: 1;
   gap: 11px;
   min-width: 0;
 }
 
 .asset-icon {
-  width: 44px;
-  height: 44px;
+  width: 45px;
+  height: 45px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -352,6 +415,7 @@ body {
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 800;
+  line-height: 1.3;
 }
 
 .asset-symbol {
@@ -362,20 +426,25 @@ body {
 
 .network-badge {
   max-width: 48%;
+  flex-shrink: 0;
   overflow: hidden;
   padding: 6px 9px;
-  border: 1px solid rgba(181,243,107,.15);
+  border: 1px solid rgba(181, 243, 107, .15);
   border-radius: 30px;
-  background: rgba(181,243,107,.08);
+  background: rgba(181, 243, 107, .08);
   color: #b5f36b;
   font-size: 9px;
   font-weight: 750;
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* Wallet balance */
+
 .asset-balance-area {
   margin: 27px 0 21px;
+  padding: 2px 0 0;
 }
 
 .asset-balance-label {
@@ -388,6 +457,7 @@ body {
   color: var(--text-primary);
   font-size: 24px;
   font-weight: 850;
+  line-height: 1.25;
   letter-spacing: -.6px;
   overflow-wrap: anywhere;
 }
@@ -398,11 +468,14 @@ body {
   font-size: 11px;
 }
 
+/* Wallet address */
+
 .asset-address {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  min-width: 0;
   margin-top: 5px;
   padding-top: 15px;
   border-top: 1px solid var(--border-color);
@@ -424,6 +497,7 @@ body {
 
 .address-content code {
   display: block;
+  max-width: 100%;
   overflow: hidden;
   color: var(--text-primary);
   font-size: 10px;
@@ -450,8 +524,15 @@ body {
   border-color: #b5f36b;
 }
 
+.copy-address:active {
+  transform: scale(.94);
+}
+
+/* Wallet actions */
+
 .asset-actions {
   display: flex;
+  align-items: stretch;
   gap: 9px;
   margin-top: 17px;
 }
@@ -459,11 +540,17 @@ body {
 .wallet-action {
   flex: 1;
   min-width: 0;
+  min-height: 40px;
   padding: 10px;
   border: 1px solid var(--border-color);
+  border-radius: 10px;
   background: var(--bg-card);
   color: var(--text-primary);
   font-size: 11px;
+  transition:
+    background .2s ease,
+    color .2s ease,
+    border-color .2s ease;
 }
 
 .wallet-action:hover {
@@ -482,7 +569,13 @@ body {
   color: #17220e;
 }
 
-/* Notices and states */
+.wallet-action:active {
+  transform: scale(.98);
+}
+
+/* ---------------------------------------------------------
+   NOTICES AND EMPTY STATES
+--------------------------------------------------------- */
 
 .wallet-notice {
   display: flex;
@@ -490,9 +583,9 @@ body {
   gap: 13px;
   margin-top: 27px;
   padding: 17px 19px;
-  border: 1px solid rgba(234,179,8,.2);
+  border: 1px solid rgba(234, 179, 8, .2);
   border-radius: 15px;
-  background: rgba(234,179,8,.055);
+  background: rgba(234, 179, 8, .055);
 }
 
 .notice-icon {
@@ -530,10 +623,14 @@ body {
   color: var(--text-primary);
 }
 
+/* Hide sensitive balances */
+
 .balances-hidden .sensitive-balance {
   filter: blur(8px);
   user-select: none;
 }
+
+/* Toast message */
 
 .wallet-toast {
   position: fixed;
@@ -548,7 +645,7 @@ body {
   border-radius: 11px;
   background: var(--bg-secondary);
   color: var(--text-primary);
-  box-shadow: 0 8px 30px rgba(0,0,0,.2);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .2);
   font-size: 12px;
   transition: .25s ease;
 }
@@ -558,39 +655,303 @@ body {
   opacity: 1;
 }
 
-/* Responsive layout */
+/* ---------------------------------------------------------
+   TABLET
+--------------------------------------------------------- */
 
 @media (max-width: 1050px) {
   .wallet-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
 
-@media (max-width: 760px) {
   .portfolio-hero {
-    grid-template-columns: 1fr;
-    gap: 25px;
-    padding: 25px;
+    grid-template-columns: minmax(0, 1fr) minmax(230px, .8fr);
+    gap: 22px;
+    padding: 26px;
   }
 
+  .hero-stats {
+    gap: 28px;
+  }
+}
+
+/* ---------------------------------------------------------
+   MOBILE
+--------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .wallet-page {
+    padding-top: 25px;
+  }
+
+  .wallet-heading {
+    margin-bottom: 23px;
+  }
+
+  .wallet-heading h1 {
+    font-size: 26px;
+    letter-spacing: -1px;
+  }
+
+  .wallet-heading p {
+    max-width: 290px;
+    line-height: 1.55;
+  }
+
+  /* Portfolio layout */
+
+  .portfolio-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 23px;
+    padding: 23px 20px;
+    border-radius: 19px;
+  }
+
+  .portfolio-main {
+    width: 100%;
+  }
+
+  .eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.2px;
+  }
+
+  .balance-line {
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0 11px;
+  }
+
+  .total-balance {
+    min-width: 0;
+    font-size: clamp(29px, 8.5vw, 39px);
+    letter-spacing: -1.5px;
+  }
+
+  .balance-toggle {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .portfolio-change {
+    flex-wrap: wrap;
+    font-size: 11px;
+    padding: 7px 10px;
+  }
+
+  .portfolio-subtext {
+    max-width: 100%;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  /* Statistics tiles */
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 23px;
+  }
+
+  .hero-stat {
+    min-width: 0;
+    gap: 6px;
+    padding: 13px;
+    border: 1px solid var(--border-color);
+    border-radius: 13px;
+    background: var(--bg-card);
+  }
+
+  .hero-stat span {
+    font-size: 10px;
+  }
+
+  .hero-stat strong {
+    font-size: 19px;
+  }
+
+  /* Allocation chart */
+
   .hero-chart {
-    padding: 23px 0 0;
+    width: 100%;
+    min-height: 0;
+    padding: 20px 0 0;
     border-top: 1px solid var(--border-color);
     border-left: 0;
   }
 
   .hero-chart h3 {
-    align-self: center;
+    align-self: flex-start;
+    margin-bottom: 16px;
+    font-size: 13px;
+  }
+
+  .donut-wrapper {
+    width: 158px;
+    max-width: 100%;
+  }
+
+  .donut-center strong {
+    font-size: 21px;
+  }
+
+  .donut-center span {
+    font-size: 10px;
   }
 
   .allocation-legend {
-    max-width: 420px;
+    gap: 12px 15px;
+    margin-top: 19px;
+  }
+
+  .legend-item {
+    gap: 6px;
+    font-size: 9px;
+  }
+
+  .legend-item strong {
+    font-size: 10px;
+  }
+
+  /* Asset toolbar */
+
+  .wallet-toolbar {
+    align-items: center;
+    gap: 10px;
+    margin: 29px 0 15px;
+  }
+
+  .wallet-toolbar h2 {
+    font-size: 17px;
+  }
+
+  .wallet-toolbar p {
+    max-width: 240px;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  #assetStatus {
+    padding: 6px 9px;
+    font-size: 9px;
+  }
+
+  /* Wallet cards */
+
+  .wallet-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .asset-card {
+    padding: 18px;
+    border-radius: 17px;
+  }
+
+  .asset-top {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .asset-identity {
+    gap: 10px;
+  }
+
+  .asset-icon {
+    width: 41px;
+    height: 41px;
+    border-radius: 12px;
+    font-size: 20px;
+  }
+
+  .asset-name {
+    font-size: 12px;
+  }
+
+  .network-badge {
+    max-width: 47%;
+    padding: 6px 8px;
+    font-size: 8px;
+  }
+
+  .asset-balance-area {
+    margin: 22px 0 18px;
+  }
+
+  .asset-balance-label {
+    font-size: 10px;
+  }
+
+  .asset-balance {
+    font-size: clamp(22px, 6vw, 26px);
+  }
+
+  .asset-fiat {
+    font-size: 10px;
+  }
+
+  .asset-address {
+    gap: 8px;
+    padding-top: 13px;
+  }
+
+  .address-content span {
+    font-size: 9px;
+  }
+
+  .address-content code {
+    font-size: 10px;
+  }
+
+  .copy-address {
+    width: 35px;
+    height: 35px;
+  }
+
+  .asset-actions {
+    gap: 10px;
+    margin-top: 15px;
+  }
+
+  .wallet-action {
+    min-height: 41px;
+    padding: 10px 8px;
+    font-size: 11px;
+  }
+
+  /* Notice */
+
+  .wallet-notice {
+    gap: 11px;
+    margin-top: 21px;
+    padding: 15px;
+    border-radius: 13px;
+  }
+
+  .notice-icon {
+    font-size: 16px;
+  }
+
+  .wallet-notice strong {
+    font-size: 11px;
+  }
+
+  .wallet-notice p {
+    font-size: 10px;
+    line-height: 1.65;
   }
 }
 
+/* ---------------------------------------------------------
+   SMALL PHONES
+--------------------------------------------------------- */
+
 @media (max-width: 600px) {
   .wallet-page {
-    padding: 27px 15px 45px;
+    padding: 25px 15px 45px;
   }
 
   .wallet-heading {
@@ -603,7 +964,6 @@ body {
 
   .wallet-heading p {
     max-width: 230px;
-    line-height: 1.5;
   }
 
   .wallet-heading .primary-btn {
@@ -611,34 +971,14 @@ body {
     font-size: 10px;
     white-space: nowrap;
   }
-
-  .wallet-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .portfolio-hero {
-    padding: 21px;
-    border-radius: 18px;
-  }
-
-  .total-balance {
-    font-size: 34px;
-  }
-
-  .hero-stats {
-    gap: 30px;
-  }
-
-  .wallet-toolbar {
-    align-items: flex-end;
-  }
-
-  .asset-card {
-    padding: 19px;
-  }
 }
 
 @media (max-width: 380px) {
+  .wallet-page {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+
   .wallet-heading {
     flex-direction: column;
   }
@@ -647,11 +987,198 @@ body {
     width: 100%;
   }
 
+  .portfolio-hero {
+    padding: 19px 15px;
+  }
+
+  .total-balance {
+    font-size: 29px;
+  }
+
+  .hero-stats {
+    gap: 9px;
+  }
+
+  .hero-stat {
+    padding: 11px;
+  }
+
+  .asset-card {
+    padding: 15px;
+  }
+
   .asset-top {
     align-items: flex-start;
   }
 
   .network-badge {
-    max-width: 45%;
+    max-width: 43%;
+    white-space: normal;
+    line-height: 1.35;
+  }
+
+  .allocation-legend {
+    gap: 10px;
+  }
+}
+
+/* ---------------------------------------------------------
+   REDUCED MOTION
+--------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .asset-card,
+  .wallet-action,
+  .copy-address,
+  .balance-toggle,
+  .primary-btn,
+  .secondary-btn {
+    transition: none;
+  }
+
+  .asset-card:hover,
+  .primary-btn:hover {
+    transform: none;
+  }
+}
+
+
+
+
+
+
+/* =========================================================
+   PERIFI — WALLET MOBILE LAYOUT
+   Free-standing balance + separate chart panel
+   Desktop styling remains unchanged
+========================================================= */
+
+@media (max-width: 760px) {
+
+  .wallet-page {
+    padding: 25px 18px 45px;
+  }
+
+  /* Remove the outer portfolio card on mobile */
+  .portfolio-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  /* Balance stands freely on the page */
+  .portfolio-main {
+    width: 100%;
+    min-width: 0;
+    padding: 4px 2px 0;
+  }
+
+  .balance-line {
+    margin-bottom: 12px;
+  }
+
+  .total-balance {
+    font-size: clamp(34px, 9vw, 43px);
+    line-height: 1.12;
+    letter-spacing: -1.8px;
+    overflow-wrap: anywhere;
+  }
+
+  .portfolio-change {
+    margin-top: 12px;
+  }
+
+  .portfolio-subtext {
+    margin-top: 7px;
+  }
+
+  /* Keep statistics compact and free-standing */
+  .hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 22px;
+    margin-top: 24px;
+    padding: 0;
+  }
+
+  .hero-stat {
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  /* Chart gets its own subtle panel */
+  .hero-chart {
+    width: 100%;
+    min-width: 0;
+    min-height: unset;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+
+    padding: 22px 16px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 19px;
+    box-shadow: none;
+  }
+
+  .hero-chart .donut-chart {
+    width: 175px;
+    height: 175px;
+    max-width: 100%;
+  }
+
+  .hero-chart .chart-legend {
+    width: 100%;
+  }
+
+  /* Wallet assets */
+  .wallet-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .asset-card {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 420px) {
+
+  .wallet-page {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  .total-balance {
+    font-size: 35px;
+  }
+
+  .hero-stats {
+    gap: 17px;
+  }
+
+  .hero-chart {
+    padding: 19px 13px;
+  }
+
+  .hero-chart .donut-chart {
+    width: 155px;
+    height: 155px;
   }
 }

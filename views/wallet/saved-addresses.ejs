@@ -709,7 +709,7 @@ let copyToastTimer;
     }
 
     async function loadWalletTypes() {
-      const response = await fetch("/api/wallet/demo-balances", {
+      const response = await fetch("/api/wallet/balances", {
         cache: "no-store"
       });
 
